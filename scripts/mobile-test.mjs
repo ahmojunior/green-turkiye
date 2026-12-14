@@ -64,6 +64,11 @@ if (shotDir) mkdirSync(shotDir, { recursive: true });
 // Is the element on screen, big enough to tap, and the topmost thing under its
 // own centre (so a tap reaches it and not a panel lying over it)?
 async function tappable(page, locator, label, failures, { minSize = minTap } = {}) {
+    // Let entrance animations (a card scaling in) finish: mid-fade a 40 px
+    // button measures smaller than it is. Endless ones (pulses) are skipped.
+    await page.evaluate(() => Promise.all(document.getAnimations()
+        .filter(an => an.effect?.getComputedTiming().iterations !== Infinity)
+        .map(an => an.finished.catch(() => {}))));
     const box = await locator.boundingBox();
     if (!box) { failures.push(`${label}: not rendered`); return; }
     const vw = page.viewportSize().width;
@@ -113,6 +118,24 @@ async function sweep(page, when, failures) {
         return out;
     });
     failures.push(...overlaps.map(o => `${when}: ${o}`));
+
+    // Mikey's hint must not sit on the played region or on a HUD panel.
+    const hintClash = await page.evaluate(() => {
+        const hint = document.querySelector('.mikey-bubble')?.closest('button');
+        if (!hint || getComputedStyle(hint).visibility === 'hidden') return [];
+        const h = hint.getBoundingClientRect();
+        const hits = (r) => Math.min(h.right, r.right) - Math.max(h.left, r.left) > 2 && Math.min(h.bottom, r.bottom) - Math.max(h.top, r.top) > 2;
+        const out = [];
+        const clip = document.querySelector('path[data-selected]')?.closest('.overflow-hidden')?.getBoundingClientRect();
+        for (const p of document.querySelectorAll('path[data-selected]')) {
+            const r = p.getBoundingClientRect();
+            const vis = clip ? { left: Math.max(r.left, clip.left), top: Math.max(r.top, clip.top), right: Math.min(r.right, clip.right), bottom: Math.min(r.bottom, clip.bottom) } : r;
+            if (vis.right > vis.left && vis.bottom > vis.top && hits(vis)) { out.push('Mikey hint covers the played region'); break; }
+        }
+        for (const g of document.querySelectorAll('.glass-panel')) if (!hint.contains(g) && hits(g.getBoundingClientRect())) { out.push('Mikey hint covers a panel'); break; }
+        return out;
+    });
+    failures.push(...hintClash.map(o => `${when}: ${o}`));
 }
 
 async function runViewport(vp, seed, failures, metrics) {
@@ -130,13 +153,20 @@ async function runViewport(vp, seed, failures, metrics) {
     page.on('pageerror', e => errors.push(e.message));
     // React warnings (keys, state updates, nesting) and failed requests show
     // up as console errors; a clean run has none.
-    page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.text().slice(0, 160)}`); });
+    // Resource failures are judged by URL below: the Google Fonts request can
+    // fail on a flaky connection without anything being wrong with the game.
+    page.on('console', m => {
+        if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(`console: ${m.text().slice(0, 160)}`);
+    });
+    page.on('requestfailed', r => { if (r.url().startsWith(base)) errors.push(`request failed: ${r.url()}`); });
 
-    // Same start every time: Turkish, sounds and Mikey's hints off so a hint
-    // bubble does not move around between runs.
+    // Same start every time: Turkish and sounds off. Mikey's hints stay on
+    // when the screen is held upright, where they must find a free spot (the
+    // sweep checks they cover nothing); elsewhere they are muted.
     // Math.random and the clock are pinned so every run starts from the same
     // seed and lands its first crisis on the same spot; SEED picks another.
-    await page.addInitScript(seed => {
+    const upright = vp.height > vp.width && vp.width < 1024;
+    await page.addInitScript(({ seed, upright }) => {
         let t = seed >>> 0;
         Math.random = () => {
             t = (t + 0x6d2b79f5) | 0;
@@ -147,9 +177,9 @@ async function runViewport(vp, seed, failures, metrics) {
         Date.now = () => 1767225600000;
         try {
             localStorage.setItem('gt_sfx_muted', '1');
-            localStorage.setItem('greenTurkiye_mikeyMuted', '1');
+            if (!upright) localStorage.setItem('greenTurkiye_mikeyMuted', '1');
         } catch { /* fine */ }
-    }, seed);
+    }, { seed, upright });
     await page.goto(base);
     // The menu should work the way the phone is held. If it does not, note it
     // and go through the menu turned the other way, so the game screen in this

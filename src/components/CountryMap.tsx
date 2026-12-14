@@ -85,6 +85,7 @@ export const CountryMap = memo(function CountryMap({ provincePaths, viewBoxWidth
                 <path
                   key={`${province.name}-${index}`}
                   d={province.d}
+                  data-selected={isSelected || undefined}
                   className={`
                         stroke-white stroke-[0.5] transition-colors duration-200 ease-in-out touch-manipulation
                         ${fillClass}
