@@ -166,7 +166,7 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'menu.credits.p2': { tr: 'Oyuncu olarak bir bölgenin yönetimini üstlenir, çevre politikaları belirler ve doğal afetlerle mücadele edersiniz.', en: 'As the player, you take charge of managing a region, set environmental policies, and battle natural disasters.', de: 'Als Spieler übernimmst du die Verwaltung einer Region, legst Umweltpolitiken fest und bekämpfst Naturkatastrophen.' },
   'menu.credits.p3': { tr: 'Oyun şu an geliştirme sürecindedir. Oyuna katkı sağlamak isterseniz, oyunun {link} göz atabilirsiniz.', en: 'The game is currently under development. If you’d like to contribute, feel free to check out its {link}.', de: 'Das Spiel befindet sich derzeit in der Entwicklung. Wenn du dazu beitragen möchtest, wirf gerne einen Blick auf das {link}.' },
   'menu.credits.githubRepo': { tr: 'GitHub deposuna', en: 'GitHub repository', de: 'GitHub-Repository' },
-  'menu.credits.designDev': { tr: 'Tasarım & Geliştirme —', en: 'Design & Development —', de: 'Design & Entwicklung —' },
+  'menu.credits.designDev': { tr: 'Tasarım, Geliştirme & Mobil port —', en: 'Design, Development & Mobile port —', de: 'Design, Entwicklung & Mobile-Port —' },
   'menu.back': { tr: 'Geri', en: 'Back', de: 'Zurück' },
   'menu.countrySelect.title': { tr: 'Bir ülke seç', en: 'Choose a country', de: 'Wähle ein Land' },
   'menu.selectRegionHint': { tr: 'Başlamak için haritadan bir bölge seçin', en: 'Select a region from the map to begin', de: 'Wähle eine Region auf der Karte, um zu beginnen' },
