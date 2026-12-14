@@ -90,7 +90,8 @@ export function ManagementPanel() {
                             </div>
                             <button
                                 onClick={() => { sfx.click(); setShowProjects(false); }}
-                                className="p-2 mobile-landscape:p-1 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-all"
+                                aria-label={t('menu.back')}
+                                className="w-11 h-11 flex items-center justify-center shrink-0 mobile-landscape:w-10 mobile-landscape:h-10 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition-all"
                             >
                                 <X className="w-5 h-5 mobile-landscape:w-4 mobile-landscape:h-4" />
                             </button>

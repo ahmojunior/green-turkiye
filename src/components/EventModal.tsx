@@ -194,14 +194,14 @@ export function EventModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 mobile-landscape:p-2">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 mobile-landscape:p-2 animate-overlay-in">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-modal-title"
         aria-describedby={outcome ? 'event-modal-outcome' : 'event-modal-description'}
-        className="bg-slate-950/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-in fade-in zoom-in duration-300 mobile-landscape:max-h-[calc(100dvh-1rem)]"
+        className="bg-slate-950/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-fade-in mobile-landscape:max-h-[calc(100dvh-1rem)]"
       >
 
         {/* Current stats — visible while deciding, not just on the HUD behind the backdrop */}

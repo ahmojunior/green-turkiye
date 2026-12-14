@@ -111,7 +111,7 @@ export function QuestPanel({ quests, toast }: QuestPanelProps) {
 
             {/* Toast Notification */}
             {toast && (
-                <div className="absolute top-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full flex items-center gap-3 z-50 glass-panel text-white animate-in fade-in slide-in-from-top-4 duration-500 max-w-md bg-emerald-500/20 border-emerald-500/30">
+                <div className="absolute top-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full flex items-center gap-3 z-50 glass-panel text-white animate-fade-in max-w-md bg-emerald-500/20 border-emerald-500/30">
                     <CheckCircle className="w-5 h-5 shrink-0" />
                     <span className="font-bold text-sm">{`${toast.text[lang]} ${t('quest.completedToast')}`}</span>
                 </div>

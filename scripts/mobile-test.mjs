@@ -128,6 +128,9 @@ async function runViewport(vp, seed, failures, metrics) {
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    // React warnings (keys, state updates, nesting) and failed requests show
+    // up as console errors; a clean run has none.
+    page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.text().slice(0, 160)}`); });
 
     // Same start every time: Turkish, sounds and Mikey's hints off so a hint
     // bubble does not move around between runs.

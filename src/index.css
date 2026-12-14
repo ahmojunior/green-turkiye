@@ -91,6 +91,21 @@ body {
   animation: slide-up 0.35s ease-out both;
 }
 
+/* Dimmed backdrop behind a dialog. It fades its colour, never its opacity:
+   an ancestor with opacity below 1 cuts every backdrop-filter inside it off
+   from the page, so a frosted (glass-panel) card would show no blur at all
+   for the whole fade and then snap blurry at the end. The card fades itself
+   with animate-fade-in, which keeps its blur. */
+@keyframes overlay-in {
+  from {
+    background-color: transparent;
+  }
+}
+
+.animate-overlay-in {
+  animation: overlay-in 0.5s ease-out both;
+}
+
 /* Respect the OS "reduce motion" setting. The pulsing crisis nodes, the floating
    numbers and the map filters are decorative, and a permanently pinging alarm is
    exactly the kind of motion that causes trouble for motion-sensitive players.

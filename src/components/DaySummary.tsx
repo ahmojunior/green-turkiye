@@ -21,13 +21,13 @@ export function DaySummary({ state, onOpenLetter, onClose }: {
         <span className={v > 0.5 ? 'text-emerald-400' : v < -0.5 ? 'text-red-400' : 'text-slate-400'}>{v > 0 ? '+' : ''}{fmt(v)}</span>;
 
     return (
-        <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/50 p-4 animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/50 p-4 animate-overlay-in" onClick={onClose}>
             <section
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('day.ended').replace('{day}', String(report.day))}
                 onClick={e => e.stopPropagation()}
-                className={`glass-panel w-full max-h-[90dvh] overflow-y-auto p-5 text-white mobile-landscape:p-3 mobile-landscape:text-sm ${headlines.length ? 'max-w-sm mobile-landscape:max-w-2xl mobile-landscape:grid mobile-landscape:grid-cols-2 mobile-landscape:gap-3' : 'max-w-sm'}`}
+                className={`glass-panel animate-fade-in w-full max-h-[90dvh] overflow-y-auto p-5 text-white mobile-landscape:p-3 mobile-landscape:text-sm ${headlines.length ? 'max-w-sm mobile-landscape:max-w-2xl mobile-landscape:grid mobile-landscape:grid-cols-2 mobile-landscape:gap-3' : 'max-w-sm'}`}
             >
                 {/* On a phone in landscape the TV sits left of the report. */}
                 {headlines.length > 0 && <div className="mb-3 mobile-landscape:mb-0 mobile-landscape:row-span-4"><NewsTV news={headlines} /></div>}
