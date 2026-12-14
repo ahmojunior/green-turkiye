@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "validate:events": "node scripts/validate-events.mjs",
     "sim": "rolldown scripts/sim.ts --format esm --platform node -o node_modules/.cache/sim.mjs && node node_modules/.cache/sim.mjs",
+    "test:loop": "rolldown scripts/loop-test.ts --format esm --platform node -o node_modules/.cache/loop-test.mjs && node node_modules/.cache/loop-test.mjs",
+    "test:mobile": "node scripts/mobile-test.mjs",
     "test": "rolldown scripts/replay-test.ts --format esm --platform node -o node_modules/.cache/replay-test.mjs && node node_modules/.cache/replay-test.mjs",
     "preview": "vite preview"
   },
@@ -30,6 +32,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "playwright-core": "^1.66.0",
     "postcss": "^8.5.6",
     "potrace": "^2.1.8",
     "tailwindcss": "^4.1.18",

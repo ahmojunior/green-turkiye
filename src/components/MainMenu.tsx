@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { Country, Region } from '../types';
 import { COUNTRIES } from '../data/countries';
 import { TUNING } from '../utils/gameLogic';
 import { CountryMap } from './CountryMap';
 import { TacticalBackground } from './TacticalBackground';
-import { Map, ArrowLeft, ArrowRight, Play, HelpCircle, Users, X, Target, AlertTriangle, Scale, Siren, Lightbulb, RotateCw } from 'lucide-react';
+import { Map, ArrowLeft, ArrowRight, Play, HelpCircle, Users, X, Target, AlertTriangle, Scale, Siren, Lightbulb } from 'lucide-react';
 import { sfx } from '../utils/sfx';
 import { useLanguage } from '../contexts/language-context';
 
@@ -25,21 +25,6 @@ export function MainMenu({ onStart }: MainMenuProps) {
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const { lang, setLang, t } = useLanguage();
-
-  // The menu is portrait-only — actively lock back to portrait (undoing the game
-  // screen's landscape lock), covering every path back here (game over, victory,
-  // or a fresh load). Falls back to unlock() so the device can at least rotate
-  // freely if a hard portrait lock isn't supported (e.g. outside fullscreen).
-  useEffect(() => {
-    const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void };
-    try {
-      orientation?.lock?.('portrait')?.catch(() => {
-        try { orientation?.unlock?.(); } catch { /* non-critical */ }
-      });
-    } catch {
-      try { orientation?.unlock?.(); } catch { /* non-critical */ }
-    }
-  }, []);
 
   const handlePlayClick = () => {
     sfx.menuConfirm();
@@ -77,12 +62,6 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
   return (
     <div className="flex flex-col h-full w-full bg-slate-950 overflow-hidden relative">
-      {/* Rotate-to-portrait nudge — fallback for browsers that can't be orientation-locked (e.g. iOS Safari) */}
-      <div className="hidden mobile-landscape:flex fixed inset-0 z-[100] flex-col items-center justify-center gap-4 bg-slate-950 text-center p-8">
-        <RotateCw className="w-12 h-12 text-emerald-400 animate-pulse" />
-        <p className="text-white font-bold text-lg">{t('menu.rotatePortrait')}</p>
-      </div>
-
       <TacticalBackground />
 
       {/* ===================== SPLASH SCREEN ===================== */}
@@ -157,11 +136,12 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
       {/* ===================== HELP MODAL ===================== */}
       {phase === 'HELP' && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="glass-panel max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
+        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
+          <div className="glass-panel animate-fade-in max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              aria-label={t('menu.back')}
+              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-6 h-6" />
             </button>
@@ -266,11 +246,12 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
       {/* ===================== CREDITS MODAL ===================== */}
       {phase === 'CREDITS' && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="glass-panel max-w-lg w-full px-8 py-8 relative">
+        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
+          <div className="glass-panel animate-fade-in max-w-lg w-full px-8 py-8 relative">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              aria-label={t('menu.back')}
+              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-6 h-6" />
             </button>
@@ -289,7 +270,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
               </p>
               <hr className="border-white/10 my-3" />
               <p className="text-slate-400 text-xs">
-                {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a>
+                {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a> / <a href="https://github.com/duman-dev" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>duman-dev</a>
               </p>
               <p className="text-slate-500 text-xs">v0.2 • 2026</p>
             </div>
@@ -367,12 +348,14 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
           {/* Selected Region Info Panel */}
           {selectedRegion && (
-            <div className="absolute bottom-0 left-0 w-full glass-panel !rounded-none !rounded-t-2xl p-8 z-50 animate-slide-up">
-              <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="absolute bottom-0 left-0 w-full glass-panel !rounded-none !rounded-t-2xl p-8 max-sm:p-5 mobile-landscape:px-5 mobile-landscape:py-3 z-50 animate-slide-up">
+              {/* On a phone on its side the card is one short row, so the map
+                  above stays visible and another region can still be tapped. */}
+              <div className="max-w-4xl mx-auto flex flex-col md:flex-row mobile-landscape:flex-row items-center justify-between gap-6 max-sm:gap-4 mobile-landscape:gap-4">
                 <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-center gap-3 mb-2 mobile-landscape:mb-1">
                     <Map className="w-6 h-6 text-green-400" />
-                    <h3 className="text-3xl font-bold text-white">{selectedRegion.name[lang]}</h3>
+                    <h3 className="text-3xl font-bold text-white max-sm:text-2xl mobile-landscape:text-lg">{selectedRegion.name[lang]}</h3>
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-bold ml-2 ${selectedRegion.difficulty === 'Kolay'
                         ? 'bg-green-500/20 text-green-400 border border-green-500/30'
@@ -384,7 +367,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
                       {t(`difficulty.${selectedRegion.difficulty}`)}
                     </span>
                   </div>
-                  <p className="text-slate-300 text-lg leading-relaxed">
+                  <p className="text-slate-300 text-lg leading-relaxed max-sm:text-base mobile-landscape:text-sm mobile-landscape:leading-snug">
                     {selectedRegion.description[lang]}
                   </p>
                 </div>
@@ -392,12 +375,9 @@ export function MainMenu({ onStart }: MainMenuProps) {
                 <button
                   onClick={() => {
                     sfx.menuConfirm();
-                    try {
-                      (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('landscape')?.catch(() => { });
-                    } catch { /* orientation lock unsupported/denied — non-critical */ }
                     onStart(selectedCountry, selectedRegion);
                   }}
-                  className="group flex items-center gap-3 menu-btn menu-btn-primary !px-8 !py-4 !text-xl min-w-[200px] justify-center"
+                  className="group flex items-center gap-3 menu-btn menu-btn-primary !px-8 !py-4 !text-xl min-w-[200px] justify-center shrink-0 mobile-landscape:!px-5 mobile-landscape:!py-2.5 mobile-landscape:!text-base mobile-landscape:min-w-0"
                 >
                   {t('menu.startGame')}
                   <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />

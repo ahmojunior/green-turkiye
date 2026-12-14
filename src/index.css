@@ -3,6 +3,8 @@
 /* Phone-in-landscape: orientation alone also matches a wide desktop window,
    so pair it with a short-viewport check to target actual handsets. */
 @custom-variant mobile-landscape (@media (orientation: landscape) and (max-height: 500px));
+/* A phone or tablet held upright: the HUD stacks instead of sharing one row. */
+@custom-variant upright (@media (orientation: portrait) and (max-width: 1023.98px));
 
 @theme {
   --color-brand-green: #2ecc71;
@@ -87,6 +89,21 @@ body {
 
 .animate-slide-up {
   animation: slide-up 0.35s ease-out both;
+}
+
+/* Dimmed backdrop behind a dialog. It fades its colour, never its opacity:
+   an ancestor with opacity below 1 cuts every backdrop-filter inside it off
+   from the page, so a frosted (glass-panel) card would show no blur at all
+   for the whole fade and then snap blurry at the end. The card fades itself
+   with animate-fade-in, which keeps its blur. */
+@keyframes overlay-in {
+  from {
+    background-color: transparent;
+  }
+}
+
+.animate-overlay-in {
+  animation: overlay-in 0.5s ease-out both;
 }
 
 /* Respect the OS "reduce motion" setting. The pulsing crisis nodes, the floating

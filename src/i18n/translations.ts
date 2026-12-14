@@ -7,7 +7,6 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'app.controls.unmute': { tr: 'Sesi Aç', en: 'Unmute', de: 'Ton an' },
   'app.controls.mute': { tr: 'Sesi Kapat', en: 'Mute', de: 'Ton aus' },
   'app.unknownRegion': { tr: 'Bilinmeyen Bölge', en: 'Unknown Region', de: 'Unbekannte Region' },
-  'app.rotateDevice': { tr: 'En iyi deneyim için lütfen cihazınızı yatay çevirin', en: 'Please rotate your device to landscape for the best experience', de: 'Bitte drehe dein Gerät für die beste Erfahrung ins Querformat' },
   'app.severity.critical': { tr: 'Kritik kriz', en: 'Critical crisis', de: 'Kritische Krise' },
   'app.severity.growing': { tr: 'Büyüyen kriz', en: 'Growing crisis', de: 'Wachsende Krise' },
   'app.severity.new': { tr: 'Yeni kriz', en: 'New crisis', de: 'Neue Krise' },
@@ -23,6 +22,8 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'news.next': { tr: 'Sonraki haber', en: 'Next story', de: 'Nächste Meldung' },
   'day.ended': { tr: '{day}. gün bitti', en: 'Day {day} is over', de: 'Tag {day} ist vorbei' },
   'day.continue': { tr: 'Yeni güne başla', en: 'Start the next day', de: 'Nächsten Tag beginnen' },
+  'day.erupted': { tr: '{n} kriz bekletildiği için patladı.', en: 'Crises that erupted after being left too long: {n}', de: 'Krisen, die zu lange liegen blieben und ausgebrochen sind: {n}' },
+  'day.eruptTomorrow': { tr: '{n} kriz bugün açılmazsa yarın patlayacak.', en: 'Crises that erupt tomorrow unless you open them today: {n}', de: 'Krisen, die morgen ausbrechen, wenn du sie heute nicht öffnest: {n}' },
   'app.controls.mikeyOff': { tr: "Mikey'i sustur", en: 'Mute Mikey', de: 'Mikey stummschalten' },
   'app.controls.mikeyOn': { tr: "Mikey'i aç", en: 'Unmute Mikey', de: 'Mikey einschalten' },
 
@@ -120,7 +121,6 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   // --- MainMenu.tsx ---
   'menu.logoAlt': { tr: 'Yeşil Türkiye', en: 'Yeşil Türkiye', de: 'Yeşil Türkiye' },
   'menu.title': { tr: 'YEŞİL TÜRKİYE', en: 'YEŞİL TÜRKİYE', de: 'YEŞİL TÜRKİYE' },
-  'menu.rotatePortrait': { tr: 'Devam etmek için lütfen cihazınızı dikey çevirin', en: 'Please rotate your device to portrait to continue', de: 'Bitte drehe dein Gerät ins Hochformat, um fortzufahren' },
   'menu.tagline': { tr: 'Bölgeni seç, çevreyi koru, geleceği inşa et.', en: 'Choose your region, protect the environment, build the future.', de: 'Wähle deine Region, schütze die Umwelt, gestalte die Zukunft.' },
   'menu.play': { tr: 'Oyna', en: 'Play', de: 'Spielen' },
   'menu.howToPlay': { tr: 'Nasıl Oynanır?', en: 'How to Play?', de: 'Wie spielt man?' },
@@ -166,7 +166,7 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'menu.credits.p2': { tr: 'Oyuncu olarak bir bölgenin yönetimini üstlenir, çevre politikaları belirler ve doğal afetlerle mücadele edersiniz.', en: 'As the player, you take charge of managing a region, set environmental policies, and battle natural disasters.', de: 'Als Spieler übernimmst du die Verwaltung einer Region, legst Umweltpolitiken fest und bekämpfst Naturkatastrophen.' },
   'menu.credits.p3': { tr: 'Oyun şu an geliştirme sürecindedir. Oyuna katkı sağlamak isterseniz, oyunun {link} göz atabilirsiniz.', en: 'The game is currently under development. If you’d like to contribute, feel free to check out its {link}.', de: 'Das Spiel befindet sich derzeit in der Entwicklung. Wenn du dazu beitragen möchtest, wirf gerne einen Blick auf das {link}.' },
   'menu.credits.githubRepo': { tr: 'GitHub deposuna', en: 'GitHub repository', de: 'GitHub-Repository' },
-  'menu.credits.designDev': { tr: 'Tasarım & Geliştirme —', en: 'Design & Development —', de: 'Design & Entwicklung —' },
+  'menu.credits.designDev': { tr: 'Tasarım, Geliştirme & Mobile Optimization —', en: 'Design, Development & Mobile Optimization —', de: 'Design, Entwicklung & Mobile Optimization —' },
   'menu.back': { tr: 'Geri', en: 'Back', de: 'Zurück' },
   'menu.countrySelect.title': { tr: 'Bir ülke seç', en: 'Choose a country', de: 'Wähle ein Land' },
   'menu.selectRegionHint': { tr: 'Başlamak için haritadan bir bölge seçin', en: 'Select a region from the map to begin', de: 'Wähle eine Region auf der Karte, um zu beginnen' },

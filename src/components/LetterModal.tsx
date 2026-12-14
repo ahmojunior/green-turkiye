@@ -8,13 +8,13 @@ export function LetterModal({ letter, onClose }: { letter: Letter; onClose: () =
     const { lang, t } = useLanguage();
     const l = letterText(letter, lang);
     return (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in" onClick={onClose}>
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-overlay-in" onClick={onClose}>
             <article
                 role="dialog"
                 aria-modal="true"
                 aria-label={`${t('letter.from')} ${l.name}`}
                 onClick={e => e.stopPropagation()}
-                className="max-w-md w-full max-h-[90dvh] overflow-y-auto rounded-lg bg-[#fbf7ea] text-[#2A2622] shadow-2xl p-6 mobile-landscape:p-4 mobile-landscape:text-sm"
+                className="max-w-md w-full max-h-[90dvh] animate-fade-in overflow-y-auto rounded-lg bg-[#fbf7ea] text-[#2A2622] shadow-2xl p-6 mobile-landscape:p-4 mobile-landscape:text-sm"
             >
                 <p className="text-xs text-[#6b6150] mb-3">{t('letter.dayLabel').replace('{day}', String(letter.day))}</p>
                 <p className="mb-2">{t('letter.greeting')}</p>

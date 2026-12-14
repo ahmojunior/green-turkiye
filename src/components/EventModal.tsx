@@ -194,14 +194,14 @@ export function EventModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 mobile-landscape:p-2">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 mobile-landscape:p-2 animate-overlay-in">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-modal-title"
         aria-describedby={outcome ? 'event-modal-outcome' : 'event-modal-description'}
-        className="bg-slate-950/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in duration-300 mobile-landscape:max-h-[92dvh] mobile-landscape:overflow-y-auto"
+        className="bg-slate-950/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-fade-in mobile-landscape:max-h-[calc(100dvh-1rem)]"
       >
 
         {/* Current stats — visible while deciding, not just on the HUD behind the backdrop */}
@@ -304,7 +304,7 @@ export function EventModal({
 
             <button
               onClick={() => { sfx.click(); onContinue(); }}
-              className="w-full rounded-xl bg-emerald-600/80 hover:bg-emerald-600 border border-emerald-400/40 px-4 py-3 mobile-landscape:py-2 font-bold text-white transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 mobile-landscape:text-xs"
+              className="w-full rounded-xl bg-emerald-600/80 hover:bg-emerald-600 border border-emerald-400/40 px-4 py-3 min-h-11 mobile-landscape:py-2 mobile-landscape:min-h-10 font-bold text-white transition-all active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 mobile-landscape:text-xs"
             >
               {t('event.continue')}
             </button>
