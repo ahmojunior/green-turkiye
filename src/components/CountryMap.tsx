@@ -1,4 +1,4 @@
-import { useState, memo, type ReactNode } from 'react';
+import { useState, memo, type CSSProperties, type ReactNode } from 'react';
 import type { ProvincePath } from '../types';
 import { MapWildlife } from './MapWildlife';
 
@@ -11,13 +11,16 @@ interface CountryMapProps {
   interactive?: boolean;
   cleanliness?: number;
   showWildlife?: boolean; // ambient planes/boats — Turkey-only flourish, see MapWildlife
+  // Zoom on one spot of the map (x, y in map percent). The map and everything
+  // drawn on it scale together, so overlay coordinates stay true.
+  focus?: { x: number; y: number; scale: number } | null;
   // Map overlays (crisis nodes, project sites). They are rendered *inside* the
   // aspect-locked box that holds the SVG, so their percentage coordinates are
   // measured against exactly the same rectangle the map is drawn in.
   children?: ReactNode;
 }
 
-export const CountryMap = memo(function CountryMap({ provincePaths, viewBoxWidth, viewBoxHeight, onRegionSelect, selectedRegionId, interactive = true, cleanliness = 100, showWildlife = false, children }: CountryMapProps) {
+export const CountryMap = memo(function CountryMap({ provincePaths, viewBoxWidth, viewBoxHeight, onRegionSelect, selectedRegionId, interactive = true, cleanliness = 100, showWildlife = false, focus = null, children }: CountryMapProps) {
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
 
   // Calculate Visual Filters
@@ -53,7 +56,16 @@ export const CountryMap = memo(function CountryMap({ provincePaths, viewBoxWidth
         style={{
           width: `min(100cqw, calc(100cqh * ${aspectRatio}))`,
           height: `min(100cqh, calc(100cqw / ${aspectRatio}))`,
-        }}
+          // scale() after translate(): the focus point is moved to the centre
+          // of the box first (translate % is of the box itself), then the box
+          // grows around its centre.
+          transform: focus && focus.scale > 1
+            ? `scale(${focus.scale}) translate(${50 - focus.x}%, ${50 - focus.y}%)`
+            : undefined,
+          transition: 'transform 600ms ease-in-out',
+          // Markers read this to stay the same size on screen when zoomed.
+          '--map-zoom': focus && focus.scale > 1 ? focus.scale : 1,
+        } as CSSProperties}
       >
         <svg
           viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}

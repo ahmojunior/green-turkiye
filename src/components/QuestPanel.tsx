@@ -26,13 +26,15 @@ export function QuestPanel({ quests, toast }: QuestPanelProps) {
         <>
             {/* Quest Panel - Top Right Overlay */}
             <div
-                className={`absolute top-28 right-4 w-72 z-30 pointer-events-auto transition-transform duration-500 ease-in-out max-sm:top-72 max-sm:w-[min(75vw,280px)] ${isOpen ? 'translate-x-0' : 'translate-x-[calc(100%+1rem)]'
+                className={`absolute top-28 right-4 w-72 z-30 pointer-events-auto transition-transform duration-500 ease-in-out upright:top-0 max-sm:w-[min(75vw,280px)] ${isOpen ? 'translate-x-0' : 'translate-x-[calc(100%+1rem)]'
                     }`}
             >
                 {/* The Toggle Button */}
                 <button
                     onClick={() => setIsOpen(!isOpen)}
-                    className="absolute -left-10 top-4 w-10 h-10 glass-panel flex items-center justify-center rounded-l-xl border-r-0 cursor-pointer hover:bg-white/10"
+                    aria-label={t('quest.goals')}
+                    aria-expanded={isOpen}
+                    className="absolute -left-11 top-4 w-11 h-11 glass-panel flex items-center justify-center rounded-l-xl border-r-0 cursor-pointer hover:bg-white/10"
                 >
                     {isOpen ? <ChevronRight className="w-5 h-5 text-slate-300" /> : <ChevronLeft className="w-5 h-5 text-slate-300" />}
                 </button>

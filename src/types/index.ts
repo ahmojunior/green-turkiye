@@ -261,5 +261,8 @@ export interface GameState {
   // First stat to fall below the critical line, for the debrief diagnosis.
   firstCritical: { stat: StatKey; day: number } | null;
   // How the day that just ended moved each stat (for the end-of-day screen).
-  dayReport: { day: number; budget: number; happiness: number; cleanliness: number } | null;
+  // erupted: crises that blew up overnight because they were left too long.
+  // eruptTomorrow: crises still on the map that blow up at the end of the
+  // coming day unless they are opened.
+  dayReport: { day: number; budget: number; happiness: number; cleanliness: number; erupted: number; eruptTomorrow: number } | null;
 }

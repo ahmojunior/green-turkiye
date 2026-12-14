@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+import { AlertTriangle, Flame, Mail } from 'lucide-react';
 import type { GameState, Letter } from '../types';
 import { useLanguage } from '../contexts/language-context';
 import { formatBudget } from '../utils/format';
@@ -39,6 +39,25 @@ export function DaySummary({ state, onOpenLetter, onClose }: {
                     <div><dt className="text-slate-400 text-xs">{t('hud.cleanliness')}</dt><dd className="font-bold">{delta(report.cleanliness)}</dd></div>
                 </dl>
 
+                {/* What waiting cost, and what it is about to cost: the turn's
+                    real choice is which crisis to put off. */}
+                {(report.erupted > 0 || report.eruptTomorrow > 0) && (
+                    <ul className="space-y-1.5 mb-3 text-sm mobile-landscape:mb-1.5 mobile-landscape:text-xs">
+                        {report.erupted > 0 && (
+                            <li className="flex gap-2 items-start rounded-lg bg-red-500/15 border border-red-400/30 px-2.5 py-1.5 text-red-200">
+                                <Flame className="w-4 h-4 mt-0.5 shrink-0 text-red-400" />
+                                {t('day.erupted').replace('{n}', String(report.erupted))}
+                            </li>
+                        )}
+                        {report.eruptTomorrow > 0 && (
+                            <li className="flex gap-2 items-start rounded-lg bg-amber-500/15 border border-amber-400/30 px-2.5 py-1.5 text-amber-200">
+                                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
+                                {t('day.eruptTomorrow').replace('{n}', String(report.eruptTomorrow))}
+                            </li>
+                        )}
+                    </ul>
+                )}
+
                 {letters.length > 0 && (
                     <ul className="space-y-2 mb-2">
                         {letters.map(l => {
@@ -55,7 +74,7 @@ export function DaySummary({ state, onOpenLetter, onClose }: {
                     </ul>
                 )}
 
-                <button onClick={onClose} autoFocus className="mt-2 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 transition-colors mobile-landscape:py-1.5">
+                <button onClick={onClose} autoFocus className="mt-2 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 min-h-11 transition-colors mobile-landscape:py-1.5 mobile-landscape:min-h-10">
                     {t('day.continue')}
                 </button>
             </section>
