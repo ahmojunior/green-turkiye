@@ -500,7 +500,8 @@ function reduce(state: GameState, action: GameAction): GameState {
                     happiness: nextHappiness - state.happiness,
                     cleanliness: nextCleanliness - state.cleanliness,
                     erupted: eruptions,
-                    eruptTomorrow,
+                    // No tomorrow once the run has ended.
+                    eruptTomorrow: isGameOver ? 0 : eruptTomorrow,
                 },
                 isPlaying: !isGameOver,
                 isGameOver,

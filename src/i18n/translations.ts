@@ -89,6 +89,7 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'mgmt.taxRate.normalEffect': { tr: '+8 Bütçe / Gün', en: '+8 Budget / Day', de: '+8 Budget / Tag' },
   'mgmt.taxRate.highEffect': { tr: '+18 Bütçe, -2 Mutluluk / Gün', en: '+18 Budget, -2 Happiness / Day', de: '+18 Budget, -2 Zufriedenheit / Tag' },
   'mgmt.projectsButton': { tr: 'Projeler & Yatırımlar', en: 'Projects & Investments', de: 'Projekte & Investitionen' },
+  'mgmt.closeProjects': { tr: 'Projeleri kapat', en: 'Close projects', de: 'Projekte schließen' },
   'mgmt.active': { tr: 'Aktif', en: 'Active', de: 'Aktiv' },
   'mgmt.modalTitle': { tr: 'Şehir Projeleri', en: 'City Projects', de: 'Stadtprojekte' },
   'mgmt.modalSubtitle': { tr: 'Bütçeni kullanarak şehrini geliştir.', en: 'Use your budget to develop your city.', de: 'Nutze dein Budget, um deine Stadt weiterzuentwickeln.' },

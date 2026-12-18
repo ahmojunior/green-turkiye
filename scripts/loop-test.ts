@@ -137,6 +137,16 @@ check('the day report warns about crises that erupt tomorrow', () => {
     assert.ok(warned, 'setup: never reached the day before eruption');
 });
 
+check('the final day report warns about no tomorrow', () => {
+    let s = start();
+    // Age the first crisis to the day before it erupts, then end the run.
+    for (let d = 0; d < TUNING.nodeEruptionDays - 2; d++) s = run({ ...s, happiness: 100, cleanliness: 100, budget: 10000 }, { type: 'TICK' });
+    s = run({ ...s, happiness: 1 }, { type: 'TICK' });
+    assert.ok(s.isGameOver, 'setup: run should be over');
+    assert.ok(s.activeNodes.some(n => s.day + 1 - n.spawnDay >= TUNING.nodeEruptionDays), 'setup: no crisis due tomorrow');
+    assert.equal(s.dayReport?.eruptTomorrow, 0);
+});
+
 check('replaying the action log still rebuilds the run', () => {
     let s = withNodes(2);
     s = run(open(s), { type: 'HANDLE_CHOICE', payload: 99 }, { type: 'HANDLE_CHOICE', payload: 0 }, { type: 'DISMISS_OUTCOME' }, { type: 'TICK' });
