@@ -84,14 +84,13 @@ Follow these steps to get the project up and running on your local machine.
 * `npm run lint`: Run ESLint to check for code quality issues.
 * `npm test`: Replay test (a run's action log rebuilds the same state).
 * `npm run test:loop`: Game loop rules (one crisis card at a time, no double purchases, nothing changes after game over, eruption warnings in the day report).
-* `npm run test:mobile`: Plays the opening of a run in headless Chrome at phone, tablet and laptop sizes and checks every control can be tapped. Uses the Chrome installed on the machine (`CHROME_PATH` to point elsewhere).
 
 ## <div align="center">To-Do</div>
 
 - [x] ~~English Language Support~~
 - [x] ~~New Country Maps~~ (added Germany & UK)
 - [x] ~~Taxation 🤑🤑🤑~~
-- [x] ~~Mobile Optimization~~ (portrait and landscape, region zoom on phones)
+- [x] ~~Mobile Optimization~~ (landscape layout, 40 px+ touch targets)
 - [x] ~~Game Loop Improvements~~ (loop guards, eruption warnings)
 
 ---

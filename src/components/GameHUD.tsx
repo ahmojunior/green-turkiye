@@ -1,4 +1,4 @@
-import { useState, type Ref } from 'react';
+import { useState } from 'react';
 import type { GameState } from '../types';
 import { Wallet, Smile, Leaf, Calendar, Trophy } from 'lucide-react';
 import { TUNING } from '../utils/gameLogic';
@@ -8,33 +8,27 @@ import { useLanguage } from '../contexts/language-context';
 interface GameHUDProps {
   state: GameState;
   regionName: string;
-  // The HUD's own block, so App can lay the map out below it when the HUD
-  // stacks on a screen held upright.
-  ref?: Ref<HTMLDivElement>;
 }
 
-export function GameHUD({ state, regionName, ref }: GameHUDProps) {
+export function GameHUD({ state, regionName }: GameHUDProps) {
   const { t } = useLanguage();
   // Tapping a stat shows one line about it; tapping again (or another) swaps it.
   const [info, setInfo] = useState<'budget' | 'happiness' | 'cleanliness' | null>(null);
   const toggle = (k: 'budget' | 'happiness' | 'cleanliness') => setInfo(info === k ? null : k);
   return (
     <div className="absolute top-0 left-0 w-full p-4 mobile-landscape:p-2 pointer-events-none z-20">
-      <div ref={ref} className="flex justify-between items-start upright:flex-col upright:gap-2 upright:mt-16 mobile-landscape:gap-1.5">
+      <div className="flex justify-between items-start max-sm:flex-col max-sm:gap-2 max-sm:mt-14 mobile-landscape:gap-1.5">
 
         {/* Region Info */}
-        <div className="glass-panel !rounded-xl p-4 pointer-events-auto min-w-[200px] upright:w-full max-sm:min-w-0 max-sm:p-2.5 mobile-landscape:min-w-0 mobile-landscape:p-2">
-          {/* Upright, name and day share a line to leave the map more room. */}
-          <div className="upright:flex upright:items-baseline upright:justify-between upright:gap-2">
-            <h2 className="text-xl font-bold text-white max-sm:text-base mobile-landscape:text-sm">{regionName}</h2>
-            <div className="flex items-center gap-2 text-slate-400 max-sm:text-sm mobile-landscape:gap-1 mobile-landscape:text-xs">
-              <Calendar className="w-4 h-4 mobile-landscape:w-3 mobile-landscape:h-3" />
-              <span>{t('hud.day')} {state.day}</span>
-            </div>
+        <div className="glass-panel !rounded-xl p-4 pointer-events-auto min-w-[200px] max-sm:w-full max-sm:min-w-0 max-sm:p-3 mobile-landscape:min-w-0 mobile-landscape:p-2">
+          <h2 className="text-xl font-bold text-white mobile-landscape:text-sm">{regionName}</h2>
+          <div className="flex items-center gap-2 text-slate-400 mobile-landscape:gap-1 mobile-landscape:text-xs">
+            <Calendar className="w-4 h-4 mobile-landscape:w-3 mobile-landscape:h-3" />
+            <span>{t('hud.day')} {state.day}</span>
           </div>
 
           {/* Sustainability streak — the path to victory */}
-          <div className="mt-3 max-sm:mt-1.5 mobile-landscape:mt-1.5">
+          <div className="mt-3 mobile-landscape:mt-1.5">
             <div className="flex items-center justify-between gap-2 text-xs mb-1 mobile-landscape:text-[9px] mobile-landscape:mb-0.5">
               <span className="flex items-center gap-1 text-amber-400 font-medium">
                 <Trophy className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {t('hud.sustainability')}
@@ -51,9 +45,9 @@ export function GameHUD({ state, regionName, ref }: GameHUDProps) {
         </div>
 
         {/* Stats */}
-        <div className="flex gap-3 pointer-events-auto upright:w-full max-sm:gap-2 mobile-landscape:gap-1.5">
+        <div className="flex gap-3 pointer-events-auto max-sm:w-full max-sm:gap-2 mobile-landscape:gap-1.5">
           {/* Budget */}
-          <button type="button" onClick={() => toggle('budget')} aria-expanded={info === 'budget'} data-hint="stat-budget" className="flex flex-col items-center glass-panel !rounded-xl p-3 min-w-[100px] upright:min-w-0 upright:flex-1 max-sm:p-2 mobile-landscape:min-w-0 mobile-landscape:p-1.5">
+          <button type="button" onClick={() => toggle('budget')} aria-expanded={info === 'budget'} data-hint="stat-budget" className="flex flex-col items-center glass-panel !rounded-xl p-3 min-w-[100px] max-sm:min-w-0 max-sm:flex-1 max-sm:p-2 mobile-landscape:min-w-0 mobile-landscape:p-1.5">
             <div className="flex items-center gap-2 mb-1 mobile-landscape:gap-1 mobile-landscape:mb-0">
               <Wallet className="w-5 h-5 text-yellow-400 max-xs:w-4 max-xs:h-4 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />
               <span className="font-bold text-slate-300 max-xs:text-[10px] mobile-landscape:text-[9px]">{t('hud.budget')}</span>
@@ -62,7 +56,7 @@ export function GameHUD({ state, regionName, ref }: GameHUDProps) {
           </button>
 
           {/* Happiness */}
-          <button type="button" onClick={() => toggle('happiness')} aria-expanded={info === 'happiness'} data-hint="stat-happiness" className="flex flex-col items-center glass-panel !rounded-xl p-3 min-w-[100px] upright:min-w-0 upright:flex-1 max-sm:p-2 mobile-landscape:min-w-0 mobile-landscape:p-1.5">
+          <button type="button" onClick={() => toggle('happiness')} aria-expanded={info === 'happiness'} data-hint="stat-happiness" className="flex flex-col items-center glass-panel !rounded-xl p-3 min-w-[100px] max-sm:min-w-0 max-sm:flex-1 max-sm:p-2 mobile-landscape:min-w-0 mobile-landscape:p-1.5">
             <div className="flex items-center gap-2 mb-1 mobile-landscape:gap-1 mobile-landscape:mb-0">
               <Smile className="w-5 h-5 text-blue-400 max-xs:w-4 max-xs:h-4 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />
               <span className="font-bold text-slate-300 max-xs:text-[10px] mobile-landscape:text-[9px]">{t('hud.happiness')}</span>
@@ -74,7 +68,7 @@ export function GameHUD({ state, regionName, ref }: GameHUDProps) {
           </button>
 
           {/* Cleanliness */}
-          <button type="button" onClick={() => toggle('cleanliness')} aria-expanded={info === 'cleanliness'} data-hint="stat-cleanliness" className="flex flex-col items-center glass-panel !rounded-xl p-3 min-w-[100px] upright:min-w-0 upright:flex-1 max-sm:p-2 mobile-landscape:min-w-0 mobile-landscape:p-1.5">
+          <button type="button" onClick={() => toggle('cleanliness')} aria-expanded={info === 'cleanliness'} data-hint="stat-cleanliness" className="flex flex-col items-center glass-panel !rounded-xl p-3 min-w-[100px] max-sm:min-w-0 max-sm:flex-1 max-sm:p-2 mobile-landscape:min-w-0 mobile-landscape:p-1.5">
             <div className="flex items-center gap-2 mb-1 mobile-landscape:gap-1 mobile-landscape:mb-0">
               <Leaf className="w-5 h-5 text-green-400 max-xs:w-4 max-xs:h-4 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />
               <span className="font-bold text-slate-300 max-xs:text-[10px] mobile-landscape:text-[9px]">{t('hud.cleanliness')}</span>

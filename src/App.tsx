@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { useGame } from './hooks/useGame';
 import { useQuestNotifications } from './hooks/useQuests';
 import { useGameSfx } from './hooks/useGameSfx';
@@ -20,9 +20,9 @@ import { readMikeyMuted, writeMikeyMuted } from './utils/mikeyMute';
 import { LetterModal } from './components/LetterModal';
 import { DaySummary } from './components/DaySummary';
 import { findCharacter } from './data/story';
-import { getFocusScale, getProvinceSlots, getRegionBounds, type MapPoint } from './utils/geometry';
+import { getProvinceSlots, type MapPoint } from './utils/geometry';
 import type { Letter } from './types';
-import { AlertCircle, Mail, Mic, MicOff, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { AlertCircle, Mail, Mic, MicOff, RotateCw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 
 function App() {
   const {
@@ -48,27 +48,6 @@ function App() {
   const showSummary = !!gameState.dayReport && gameState.dayReport.day !== summaryDismissed && !gameState.isGameOver;
   const openAndRead = (l: Letter) => { setOpenLetter(l); readLetter(l.id); };
 
-  // Where the HUD ends. Held upright the HUD stacks into a tall block, and the
-  // map is laid out below it instead of being centred behind it.
-  const [hudEl, setHudEl] = useState<HTMLDivElement | null>(null);
-  const [hudBottom, setHudBottom] = useState(0);
-  useEffect(() => {
-    if (!hudEl) return;
-    const measure = () => setHudBottom(Math.round(hudEl.getBoundingClientRect().bottom));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(hudEl);
-    window.addEventListener('resize', measure);
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
-  }, [hudEl]);
-
-  const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
-  useEffect(() => {
-    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
   const { quests, toasts } = gameState;
 
   const currentCountry = getCountry(gameState.countryId);
@@ -88,24 +67,6 @@ function App() {
     return slots.reduce((best, p) => (clearance(p) > clearance(best) ? p : best));
   };
 
-  // Held upright, the whole country shrinks to a thin strip across the
-  // screen, so the map zooms in on the region being played. Same rule as the
-  // `upright` CSS variant; the sizes mirror the map layer below (16 px
-  // padding, room kept for the tax and project controls at the bottom).
-  const upright = viewport.height > viewport.width && viewport.width < 1024;
-  const regionBounds = getRegionBounds(gameState.countryId, gameState.regionId);
-  let mapFocus: { x: number; y: number; scale: number } | null = null;
-  if (upright && regionBounds && currentCountry) {
-    const aspect = currentCountry.viewBoxWidth / currentCountry.viewBoxHeight;
-    const area = {
-      width: viewport.width - 32,
-      height: viewport.height - hudBottom - (viewport.width < 640 ? 80 : 144) - 32,
-    };
-    const boxWidth = Math.min(area.width, area.height * aspect);
-    const scale = getFocusScale(regionBounds, { width: boxWidth, height: boxWidth / aspect }, area);
-    mapFocus = { x: regionBounds.x, y: regionBounds.y, scale };
-  }
-
   // Seasons Logic
   // 0: Spring, 1: Summer, 2: Autumn, 3: Winter
   // Assuming 1 year = 120 days (30 days/season)
@@ -123,6 +84,12 @@ function App() {
   return (
     <div className={`relative h-full w-full bg-slate-950 overflow-hidden flex flex-col font-sans select-none transition-all duration-1000 ${seasonalClass}`}>
 
+      {/* Rotate-device nudge — browsers that can't be orientation-locked (e.g. iOS Safari) need a manual prompt */}
+      <div className="hidden max-sm:portrait:flex fixed inset-0 z-[100] flex-col items-center justify-center gap-4 bg-slate-950 text-center p-8">
+        <RotateCw className="w-12 h-12 text-emerald-400 animate-pulse" />
+        <p className="text-white font-bold text-lg">{t('app.rotateDevice')}</p>
+      </div>
+
       <TacticalBackground>
         {/* Winter Snow Effect — CSS dot pattern, no external asset */}
         {seasonIndex === 3 && (
@@ -137,14 +104,12 @@ function App() {
       </TacticalBackground>
 
       {/* HUD */}
-      <GameHUD ref={setHudEl} state={gameState} regionName={currentRegion?.name[lang] || t('app.unknownRegion')} />
+      <GameHUD state={gameState} regionName={currentRegion?.name[lang] || t('app.unknownRegion')} />
 
-      {/* End Day + Mute controls. Held upright (phone or tablet), the HUD
-          stacks and the controls sit top-centre above it. On a screen turned
-          sideways that is narrower than a desktop, the region card and stat
-          cards fill the top strip, so the controls move to the bottom centre
-          where nothing else sits. Every control is at least 40 px so a thumb
-          hits it. */}
+      {/* End Day + Mute controls. On a screen turned sideways that is narrower
+          than a desktop, the region card and stat cards fill the top strip, so
+          the controls move to the bottom centre where nothing else sits. Every
+          control is at least 40 px so a thumb hits it. */}
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 landscape:max-xl:top-auto landscape:max-xl:bottom-4 mobile-landscape:top-auto mobile-landscape:bottom-2 mobile-landscape:gap-1.5 pb-[env(safe-area-inset-bottom)]">
         <button
           onClick={() => { sfx.click(); endDay(); }}
@@ -188,13 +153,9 @@ function App() {
             map's own aspect-locked box. Sizing them in a second wrapper offset every
             node and project coordinate against the SVG by the map's padding, by a
             different amount at every viewport size.
-            Held upright the layer starts below the stacked HUD and stops above
-            the bottom bar; on a phone on its side it leaves the right edge to
-            the goals tab, so no crisis can land underneath it. */}
-        <div
-          className="absolute inset-0 overflow-hidden upright:top-[var(--hud-bottom)] upright:bottom-36 max-sm:bottom-20 mobile-landscape:right-11 transform scale-100 transition-transform duration-1000"
-          style={{ '--hud-bottom': `${hudBottom}px` } as CSSProperties}
-        >
+            On a phone on its side the layer leaves the right edge to the goals
+            tab, so no crisis can land underneath it. */}
+        <div className="absolute inset-0 mobile-landscape:right-11 transform scale-100 transition-transform duration-1000">
           <CountryMap
             provincePaths={currentCountry?.provincePaths ?? []}
             viewBoxWidth={currentCountry?.viewBoxWidth ?? 1000}
@@ -202,10 +163,7 @@ function App() {
             selectedRegionId={gameState.regionId}
             interactive={false}
             cleanliness={gameState.cleanliness}
-            // Planes and boats would be blown up with the zoom; a zoomed phone
-            // map leaves them out.
-            showWildlife={currentCountry?.id === 'turkey' && !(mapFocus && mapFocus.scale > 1)}
-            focus={mapFocus}
+            showWildlife={currentCountry?.id === 'turkey'}
           >
             <ProjectSites />
 
@@ -230,9 +188,7 @@ function App() {
                     data-severity={severity}
                     style={{
                       left: `${node.x}%`,
-                      top: `${node.y}%`,
-                      // Same size on screen however far the map is zoomed.
-                      transform: 'scale(calc(1 / var(--map-zoom, 1)))',
+                      top: `${node.y}%`
                     }}
                     // The marker stays small on the map, but the button around
                     // it is 44 px so a finger finds it on a phone.
@@ -280,11 +236,10 @@ function App() {
                     data-kind={l.kind}
                     aria-label={t('letter.open')}
                     title={t('letter.open')}
-                    style={{ left: `${at.x}%`, top: `${at.y}%`, transform: 'scale(calc(1 / var(--map-zoom, 1)))' }}
+                    style={{ left: `${at.x}%`, top: `${at.y}%` }}
                     className="absolute w-11 h-11 flex items-end justify-center -translate-x-1/2 -translate-y-[calc(100%+1.375rem)] pointer-events-auto touch-manipulation z-40 hover:scale-110 transition-transform"
                   >
-                    {/* The fade-in animates transform, so it lives on the inner
-                        pin; the button's own transform keeps its zoom size. */}
+                    {/* The fade-in animates transform, so it lives on the inner pin. */}
                     <span className="rounded-full bg-[#fbf7ea] text-[#2A2622] p-1.5 shadow-lg border-2 border-amber-300 animate-fade-in">
                       <Mail className="w-4 h-4" />
                     </span>

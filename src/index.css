@@ -3,8 +3,6 @@
 /* Phone-in-landscape: orientation alone also matches a wide desktop window,
    so pair it with a short-viewport check to target actual handsets. */
 @custom-variant mobile-landscape (@media (orientation: landscape) and (max-height: 500px));
-/* A phone or tablet held upright: the HUD stacks instead of sharing one row. */
-@custom-variant upright (@media (orientation: portrait) and (max-width: 1023.98px));
 
 @theme {
   --color-brand-green: #2ecc71;
