@@ -53,12 +53,12 @@ export function GameOver({ state, onRestart }: GameOverProps) {
   cards.push(fill('debrief.decisions', { n: state.decisions.length, days: state.day }));
 
   return (
-    <div className="fixed inset-0 z-[70] flex justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
-      <div className="max-w-md w-full my-auto flex flex-col gap-3 animate-fade-in">
+    <div className="fixed inset-0 z-[70] flex justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto animate-overlay-in">
+      <div className="max-w-md w-full my-auto flex flex-col gap-3">
         <button
           onClick={onRestart}
           autoFocus
-          className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-lg transition-colors shadow-lg mobile-landscape:py-2 mobile-landscape:text-base"
+          className="animate-fade-in flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-bold text-lg transition-colors shadow-lg mobile-landscape:py-2 mobile-landscape:text-base"
         >
           <RotateCcw className="w-5 h-5" /> {t('gameOver.restart')}
         </button>
@@ -72,7 +72,7 @@ export function GameOver({ state, onRestart }: GameOverProps) {
 
         <ul className="flex flex-col gap-2">
           {cards.slice(0, 3).map(text => (
-            <li key={text} className="glass-panel !rounded-xl px-4 py-3 text-sm text-slate-100">{text}</li>
+            <li key={text} className="glass-panel animate-fade-in !rounded-xl px-4 py-3 text-sm text-slate-100">{text}</li>
           ))}
         </ul>
 

@@ -20,7 +20,7 @@ import { readMikeyMuted, writeMikeyMuted } from './utils/mikeyMute';
 import { LetterModal } from './components/LetterModal';
 import { DaySummary } from './components/DaySummary';
 import { findCharacter } from './data/story';
-import { getProvinceCentres } from './utils/geometry';
+import { getProvinceSlots, type MapPoint } from './utils/geometry';
 import type { Letter } from './types';
 import { AlertCircle, Mail, Mic, MicOff, RotateCw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 
@@ -52,6 +52,20 @@ function App() {
 
   const currentCountry = getCountry(gameState.countryId);
   const currentRegion = getRegion(gameState.countryId, gameState.regionId);
+
+  // A letter pin goes on the spot of its sender's province that lies farthest
+  // from any crisis marker, so the two never sit on top of each other. Map
+  // percentages are scaled by the map's aspect so distance is measured in
+  // equal units across and down.
+  const aspectRatio = currentCountry ? currentCountry.viewBoxWidth / currentCountry.viewBoxHeight : 1;
+  const letterSpot = (province: string | undefined): MapPoint | undefined => {
+    const slots = getProvinceSlots(gameState.countryId).get(province ?? '');
+    if (!slots || slots.length === 0) return undefined;
+    if (gameState.activeNodes.length === 0) return slots[0];
+    const clearance = (p: MapPoint) => Math.min(...gameState.activeNodes.map(n =>
+      Math.hypot(p.x - n.x, (p.y - n.y) / aspectRatio)));
+    return slots.reduce((best, p) => (clearance(p) > clearance(best) ? p : best));
+  };
 
   // Seasons Logic
   // 0: Spring, 1: Summer, 2: Autumn, 3: Winter
@@ -92,15 +106,16 @@ function App() {
       {/* HUD */}
       <GameHUD state={gameState} regionName={currentRegion?.name[lang] || t('app.unknownRegion')} />
 
-      {/* End Day + Mute controls — bottom-center on mobile landscape (the
-          actual play orientation) so they don't compete with the HUD for the
-          cramped top strip; desktop keeps its original top-center placement. */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 mobile-landscape:top-auto mobile-landscape:bottom-2 mobile-landscape:gap-1.5">
+      {/* End Day + Mute controls. On a screen turned sideways that is narrower
+          than a desktop, the region card and stat cards fill the top strip, so
+          the controls move to the bottom centre where nothing else sits. Every
+          control is at least 40 px so a thumb hits it. */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 landscape:max-xl:top-auto landscape:max-xl:bottom-4 mobile-landscape:top-auto mobile-landscape:bottom-2 mobile-landscape:gap-1.5 pb-[env(safe-area-inset-bottom)]">
         <button
           onClick={() => { sfx.click(); endDay(); }}
           data-hint="end-day"
           disabled={!!gameState.activeEvent}
-          className="glass-panel !rounded-full px-4 py-2 flex items-center gap-2 text-white pointer-events-auto hover:bg-white/10 transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none mobile-landscape:px-2.5 mobile-landscape:py-1.5"
+          className="glass-panel !rounded-full px-4 py-2 min-h-11 whitespace-nowrap flex items-center gap-2 text-white pointer-events-auto hover:bg-white/10 transition-all active:scale-95 disabled:opacity-40 disabled:pointer-events-none mobile-landscape:px-3 mobile-landscape:py-1.5 mobile-landscape:min-h-10"
         >
           <SkipForward className="w-4 h-4 text-emerald-400 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />
           <span className="text-sm font-bold mobile-landscape:text-xs">{t('app.controls.endDay')}</span>
@@ -109,14 +124,15 @@ function App() {
           onClick={() => { writeMikeyMuted(!mikeyMuted); setMikeyMuted(!mikeyMuted); }}
           title={mikeyMuted ? t('app.controls.mikeyOn') : t('app.controls.mikeyOff')}
           aria-label={mikeyMuted ? t('app.controls.mikeyOn') : t('app.controls.mikeyOff')}
-          className="glass-panel !rounded-full p-2.5 flex items-center justify-center text-white pointer-events-auto hover:bg-white/10 transition-all active:scale-95 mobile-landscape:p-1.5"
+          className="glass-panel !rounded-full w-11 h-11 flex items-center justify-center text-white pointer-events-auto hover:bg-white/10 transition-all active:scale-95 mobile-landscape:w-10 mobile-landscape:h-10"
         >
           {mikeyMuted ? <MicOff className="w-4 h-4 text-slate-400 mobile-landscape:w-3.5 mobile-landscape:h-3.5" /> : <Mic className="w-4 h-4 text-amber-400 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />}
         </button>
         <button
           onClick={() => setMuted(sfx.toggleMuted())}
           title={muted ? t('app.controls.unmute') : t('app.controls.mute')}
-          className="glass-panel !rounded-full p-2.5 flex items-center justify-center text-white pointer-events-auto hover:bg-white/10 transition-all active:scale-95 max-sm:invisible mobile-landscape:p-1.5"
+          aria-label={muted ? t('app.controls.unmute') : t('app.controls.mute')}
+          className="glass-panel !rounded-full w-11 h-11 flex items-center justify-center text-white pointer-events-auto hover:bg-white/10 transition-all active:scale-95 mobile-landscape:w-10 mobile-landscape:h-10"
         >
           {muted ? <VolumeX className="w-4 h-4 text-slate-400 mobile-landscape:w-3.5 mobile-landscape:h-3.5" /> : <Volume2 className="w-4 h-4 text-emerald-400 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />}
         </button>
@@ -136,8 +152,10 @@ function App() {
         {/* Map Layer — the overlays go to CountryMap as children so they share the
             map's own aspect-locked box. Sizing them in a second wrapper offset every
             node and project coordinate against the SVG by the map's padding, by a
-            different amount at every viewport size. */}
-        <div className="absolute inset-0 transform scale-100 transition-transform duration-1000">
+            different amount at every viewport size.
+            On a phone on its side the layer leaves the right edge to the goals
+            tab, so no crisis can land underneath it. */}
+        <div className="absolute inset-0 mobile-landscape:right-11 transform scale-100 transition-transform duration-1000">
           <CountryMap
             provincePaths={currentCountry?.provincePaths ?? []}
             viewBoxWidth={currentCountry?.viewBoxWidth ?? 1000}
@@ -172,37 +190,43 @@ function App() {
                       left: `${node.x}%`,
                       top: `${node.y}%`
                     }}
-                    className="absolute transform -translate-x-1/2 -translate-y-1/2 group pointer-events-auto transition-all duration-300 hover:scale-125 focus-visible:scale-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white z-50"
+                    // The marker stays small on the map, but the button around
+                    // it is 44 px so a finger finds it on a phone.
+                    className="absolute w-11 h-11 flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 group pointer-events-auto touch-manipulation transition-all duration-300 hover:scale-125 focus-visible:scale-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white rounded-full z-50"
                   >
-                    {/* Pulse Effect */}
-                    <div className={`absolute inset-0 ${style.ping} rounded-full animate-ping opacity-75`} style={{ animationDuration: style.dur }}></div>
+                    <span className="relative block">
+                      {/* Pulse Effect */}
+                      <span className={`absolute inset-0 ${style.ping} rounded-full animate-ping opacity-75`} style={{ animationDuration: style.dur }}></span>
 
-                    {/* Icon */}
-                    <div
-                      className={`relative bg-gradient-to-br ${style.grad} text-white ${style.pad} rounded-full border-2 border-white/50`}
-                      style={{ boxShadow: style.glow }}
-                    >
-                      <AlertCircle className={style.icon} />
-                    </div>
+                      {/* Icon */}
+                      <span
+                        className={`relative block bg-gradient-to-br ${style.grad} text-white ${style.pad} rounded-full border-2 border-white/50`}
+                        style={{ boxShadow: style.glow }}
+                      >
+                        <AlertCircle className={style.icon} />
+                      </span>
 
-                    {/* Severity as a digit as well — size and colour alone are not
-                        readable for colour-blind players, and the aria-label above
-                        carries the same information for screen readers. */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-slate-950 border border-white/70 text-[10px] leading-[14px] font-black text-white text-center"
-                    >
-                      {severity}
+                      {/* Severity as a digit as well — size and colour alone are not
+                          readable for colour-blind players, and the aria-label above
+                          carries the same information for screen readers. */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-slate-950 border border-white/70 text-[10px] leading-[14px] font-black text-white text-center"
+                      >
+                        {severity}
+                      </span>
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Unread letters, each on the province it was sent from */}
+            {/* Unread letters, each on the province it was sent from. The pin
+                sits just above the spot so it stays clear of a crisis marker
+                that landed on the same province centre. */}
             <div className="absolute inset-0 pointer-events-none">
               {gameState.letters.filter(l => !l.read).map(l => {
-                const at = getProvinceCentres(gameState.countryId).get(findCharacter(l.characterId)?.province ?? '');
+                const at = letterSpot(findCharacter(l.characterId)?.province);
                 if (!at) return null;
                 return (
                   <button
@@ -213,9 +237,12 @@ function App() {
                     aria-label={t('letter.open')}
                     title={t('letter.open')}
                     style={{ left: `${at.x}%`, top: `${at.y}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-full pointer-events-auto z-40 rounded-full bg-[#fbf7ea] text-[#2A2622] p-1.5 shadow-lg border-2 border-amber-300 hover:scale-110 transition-transform animate-fade-in"
+                    className="absolute w-11 h-11 flex items-end justify-center -translate-x-1/2 -translate-y-[calc(100%+1.375rem)] pointer-events-auto touch-manipulation z-40 hover:scale-110 transition-transform"
                   >
-                    <Mail className="w-4 h-4" />
+                    {/* The fade-in animates transform, so it lives on the inner pin. */}
+                    <span className="rounded-full bg-[#fbf7ea] text-[#2A2622] p-1.5 shadow-lg border-2 border-amber-300 animate-fade-in">
+                      <Mail className="w-4 h-4" />
+                    </span>
                   </button>
                 );
               })}

@@ -114,12 +114,14 @@ export function ProjectSites() {
         return (
           <div
             key={id}
-            className="absolute -translate-x-1/2 -translate-y-1/2 animate-fade-in"
+            className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${slot.x}%`, top: `${slot.y}%` }}
           >
             {/* The land around a finished site heals, even on a grey, polluted map */}
-            <div className="site-halo" />
-            <div className={`relative bg-slate-900/70 border border-white/20 rounded-full p-1.5 backdrop-blur-sm shadow-lg ${color}`}>
+            <div className="site-halo animate-fade-in" />
+            {/* Fades itself rather than through its wrapper, which would hide
+                its backdrop blur until the fade ends. */}
+            <div className={`relative bg-slate-900/70 border border-white/20 rounded-full p-1.5 backdrop-blur-sm shadow-lg animate-fade-in ${color}`}>
               <Icon className="w-4 h-4" />
             </div>
             {Life && [0, 120, 240].map(a => (

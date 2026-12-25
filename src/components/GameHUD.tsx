@@ -29,7 +29,7 @@ export function GameHUD({ state, regionName }: GameHUDProps) {
 
           {/* Sustainability streak — the path to victory */}
           <div className="mt-3 mobile-landscape:mt-1.5">
-            <div className="flex items-center justify-between text-xs mb-1 mobile-landscape:text-[9px] mobile-landscape:mb-0.5">
+            <div className="flex items-center justify-between gap-2 text-xs mb-1 mobile-landscape:text-[9px] mobile-landscape:mb-0.5">
               <span className="flex items-center gap-1 text-amber-400 font-medium">
                 <Trophy className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {t('hud.sustainability')}
               </span>

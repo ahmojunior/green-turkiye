@@ -157,11 +157,12 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
       {/* ===================== HELP MODAL ===================== */}
       {phase === 'HELP' && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="glass-panel max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
+        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
+          <div className="glass-panel animate-fade-in max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              aria-label={t('menu.back')}
+              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-6 h-6" />
             </button>
@@ -266,11 +267,12 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
       {/* ===================== CREDITS MODAL ===================== */}
       {phase === 'CREDITS' && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="glass-panel max-w-lg w-full px-8 py-8 relative">
+        <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
+          <div className="glass-panel animate-fade-in max-w-lg w-full px-8 py-8 relative">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              aria-label={t('menu.back')}
+              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-6 h-6" />
             </button>
@@ -289,7 +291,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
               </p>
               <hr className="border-white/10 my-3" />
               <p className="text-slate-400 text-xs">
-                {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a>
+                {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a> / <a href="https://github.com/duman-dev" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>duman-dev</a>
               </p>
               <p className="text-slate-500 text-xs">v0.2 • 2026</p>
             </div>
@@ -367,12 +369,12 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
           {/* Selected Region Info Panel */}
           {selectedRegion && (
-            <div className="absolute bottom-0 left-0 w-full glass-panel !rounded-none !rounded-t-2xl p-8 z-50 animate-slide-up">
-              <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="absolute bottom-0 left-0 w-full glass-panel !rounded-none !rounded-t-2xl p-8 max-sm:p-5 z-50 animate-slide-up">
+              <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 max-sm:gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <Map className="w-6 h-6 text-green-400" />
-                    <h3 className="text-3xl font-bold text-white">{selectedRegion.name[lang]}</h3>
+                    <h3 className="text-3xl font-bold text-white max-sm:text-2xl">{selectedRegion.name[lang]}</h3>
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-bold ml-2 ${selectedRegion.difficulty === 'Kolay'
                         ? 'bg-green-500/20 text-green-400 border border-green-500/30'
@@ -384,7 +386,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
                       {t(`difficulty.${selectedRegion.difficulty}`)}
                     </span>
                   </div>
-                  <p className="text-slate-300 text-lg leading-relaxed">
+                  <p className="text-slate-300 text-lg leading-relaxed max-sm:text-base">
                     {selectedRegion.description[lang]}
                   </p>
                 </div>

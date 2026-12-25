@@ -82,14 +82,16 @@ Follow these steps to get the project up and running on your local machine.
 * `npm run build`: Build the project for production.
 * `npm run preview`: Preview the production build locally.
 * `npm run lint`: Run ESLint to check for code quality issues.
+* `npm test`: Replay test (a run's action log rebuilds the same state).
+* `npm run test:loop`: Game loop rules (one crisis card at a time, no double purchases, nothing changes after game over, eruption warnings in the day report).
 
 ## <div align="center">To-Do</div>
 
 - [x] ~~English Language Support~~
 - [x] ~~New Country Maps~~ (added Germany & UK)
 - [x] ~~Taxation 🤑🤑🤑~~
-- [ ] Mobile Optimization
-- [ ] Game Loop Improvements
+- [x] ~~Mobile Optimization~~ (landscape layout, 40 px+ touch targets)
+- [x] ~~Game Loop Improvements~~ (loop guards, eruption warnings)
 
 ---
 

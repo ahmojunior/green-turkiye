@@ -203,6 +203,8 @@ function reduce(state: GameState, action: GameAction): GameState {
             return INITIAL_STATE;
 
         case 'SET_TAX_RATE':
+            // Same rate, or a run that is over: nothing to change or record.
+            if (!state.isPlaying || state.taxRate === action.payload) return state;
             return { ...state, taxRate: action.payload };
 
         case 'READ_LETTER': {
@@ -216,7 +218,10 @@ function reduce(state: GameState, action: GameAction): GameState {
 
         case 'BUY_PROJECT': {
             const project = action.payload;
-            if (state.budget < project.cost) return state;
+            if (!state.isPlaying || state.budget < project.cost) return state;
+            // A project is built once: a second tap while it is under way (or
+            // after it opened) must not charge the budget again.
+            if (state.completedProjectIds.includes(project.id) || state.activeProjects.some(p => p.id === project.id)) return state;
 
             if (project.prerequisites) {
                 const hasPrereqs = project.prerequisites.every(pId => state.completedProjectIds.includes(pId));
@@ -234,6 +239,10 @@ function reduce(state: GameState, action: GameAction): GameState {
         }
 
         case 'OPEN_EVENT': {
+            // One card at a time: opening another crisis while a card (or its
+            // explainer) is up would drop the first one unanswered, along with
+            // its node. A finished run has nothing left to open.
+            if (!state.isPlaying || state.activeEvent) return state;
             const node = state.activeNodes.find(n => n.id === action.payload);
             if (!node) return state;
             const event = EVENTS.find(e => e.id === node.eventId);
@@ -251,8 +260,9 @@ function reduce(state: GameState, action: GameAction): GameState {
             return { ...state, activeEvent: null, pendingOutcome: null };
 
         case 'HANDLE_CHOICE': {
-            if (!state.activeEvent || state.pendingOutcome) return state;
+            if (!state.isPlaying || !state.activeEvent || state.pendingOutcome) return state;
             const choice = state.activeEvent.choices[action.payload];
+            if (!choice) return state;
             const eventId = state.activeEvent.id;
 
             const budget = state.budget + (choice.effects.budget || 0);
@@ -390,6 +400,11 @@ function reduce(state: GameState, action: GameAction): GameState {
                 nextCleanliness -= eruptions * TUNING.nodeEruptionCleanlinessPenalty;
             }
 
+            // Crises that blow up tomorrow unless the player opens them today:
+            // the day report names them, so "what do I put off?" is a choice
+            // made with the cost in view rather than discovered afterwards.
+            const eruptTomorrow = survivingNodes.filter(n => nextDay + 1 - n.spawnDay >= TUNING.nodeEruptionDays).length;
+
             nextHappiness = clampValue(nextHappiness);
             nextCleanliness = clampValue(nextCleanliness);
 
@@ -484,6 +499,9 @@ function reduce(state: GameState, action: GameAction): GameState {
                     budget: nextBudget - state.budget,
                     happiness: nextHappiness - state.happiness,
                     cleanliness: nextCleanliness - state.cleanliness,
+                    erupted: eruptions,
+                    // No tomorrow once the run has ended.
+                    eruptTomorrow: isGameOver ? 0 : eruptTomorrow,
                 },
                 isPlaying: !isGameOver,
                 isGameOver,
