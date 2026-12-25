@@ -30,6 +30,12 @@ jobs:
       - name: Validate event data
         run: npm run validate:events
 
+      - name: Replay and balance test
+        run: npm test
+
+      - name: Game loop test
+        run: npm run test:loop
+
       - name: Build project
         run: npm run build
 
