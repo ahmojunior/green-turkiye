@@ -67,7 +67,7 @@ export function useGameSfx(gameState: GameState) {
         if (toast && toast !== prev.toast) sfx.quest();
 
         // A consequence arriving by mail is news of the same weight as a crisis.
-        if (gameState.letters.length > prev.letters) sfx.crisisAppear();
+        if (gameState.letters.length > prev.letters) sfx.letter();
 
         prevRef.current = {
             completedProjectIds: gameState.completedProjectIds,

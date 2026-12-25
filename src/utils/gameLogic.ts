@@ -22,6 +22,7 @@ export const TUNING = {
     // (checked with `npm run sim`).
     sustainThreshold: 80,
     sustainGoalDays: 20,
+    seasonDays: 7,
 
     // Crisis nodes. Instead of a hard timeout, a node escalates the longer it is
     // ignored: it bleeds stats every day, gets more severe every few days, and
@@ -34,14 +35,22 @@ export const TUNING = {
     nodeEruptionHappinessPenalty: 12,
     nodeEruptionCleanlinessPenalty: 15,
 
+    // What high tax costs in happiness every day.
+    highTaxUnrest: 3,
+
     // Below these a stat counts as critical (hints, debrief diagnosis).
     criticalStat: 25,
     criticalBudget: 100,
 
-    // Story pressure (Faz 4): each Kara Holding tier pollutes every day, each
-    // co-op tier cleans a little; a dirty deal is brought up in a letter later.
-    holdingDecayPerTier: 0.5,
+    // Story pressure (Faz 4): each Kara Holding tier pollutes and angers people
+    // every day, each co-op tier cleans a little; a dirty deal is brought up in a letter later.
+    holdingDecayPerTier: 1,
+    holdingUnrestPerTier: 1,
     coopCleanPerTier: 0.3,
+    // A clean choice earns its cost back later: prevention is cheaper than the
+    // damage it avoids. Without this, playing clean could only go bankrupt.
+    paybackShare: 1,
+    paybackDays: 5,
     dirtyLetterDays: 3,
     // Letters about a past decision (delayed cost, dirty deal) tire players when
     // they pile up: at most this many per run, at least this many days apart.
@@ -50,6 +59,9 @@ export const TUNING = {
 } as const;
 
 // A node's severity (1..max) grows with how long it has gone unhandled.
+/** 0 spring, 1 summer, 2 autumn, 3 winter. Short enough for one run to see all four. */
+export const getSeason = (day: number): number => Math.floor((day - 1) / TUNING.seasonDays) % 4;
+
 export const getNodeSeverity = (spawnDay: number, currentDay: number): number => {
     const age = currentDay - spawnDay;
     return Math.min(TUNING.nodeMaxSeverity, 1 + Math.floor(age / TUNING.nodeEscalationDays));
@@ -83,7 +95,7 @@ export const calculateDailyTax = (
         dailyBudgetChange += 8;
     } else if (rate === TaxRate.HIGH) {
         dailyBudgetChange += 18;
-        dailyHappinessChange -= 2;
+        dailyHappinessChange -= TUNING.highTaxUnrest;
     }
 
     if (modifiers?.budgetMultiplier) {

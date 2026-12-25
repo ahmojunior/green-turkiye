@@ -8,19 +8,34 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Yerel bir fabrika maliyetleri düşürmek için atıklarını arıtmadan nehre döküyor.', en: 'A local factory is dumping untreated waste into the river to cut costs.', de: 'Eine örtliche Fabrik leitet ungeklärte Abwässer in den Fluss, um Kosten zu sparen.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['water', 'waste'] },
+    sources: [
+      { label: 'EPA (ABD): ceza, kurala uymamanın kazancını geri almalı', url: 'https://19january2021snapshot.epa.gov/sites/static/files/documents/penasm-civpen-mem.pdf', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Fabrikayı Kapat', en: 'Shut Down the Factory', de: 'Fabrik schließen' },
-        effects: { budget: -100, happiness: -5, cleanliness: +15 }
+        effects: { budget: -100, happiness: -5, cleanliness: +15 },
+        outcome: {
+          what: { tr: 'Boru kapandı ve nehir toparlanmaya başladı. Fabrikanın işçileri de işsiz kaldı.', en: 'The pipe was shut and the river began to recover. The factory’s workers also lost their jobs.', de: 'Das Rohr wurde geschlossen, und der Fluss begann sich zu erholen. Die Beschäftigten der Fabrik verloren aber auch ihre Arbeit.' },
+          why: { tr: 'Kapatmak kirliliği kaynağında durdurur, en kesin yol budur. Bedelini ise yalnızca patron değil, orada çalışanlar da öder.', en: 'Closing it stops the pollution at its source, and nothing is more certain. But the price is paid by the people who work there, not only by the owner.', de: 'Die Schließung stoppt die Verschmutzung an der Quelle, sicherer geht es nicht. Den Preis zahlen aber auch die Menschen, die dort arbeiten, nicht nur der Besitzer.' }
+        }
       },
       {
         text: { tr: 'Ağır Para Cezası Kes', en: 'Impose a Heavy Fine', de: 'Hohe Geldstrafe verhängen' },
-        effects: { budget: +50, happiness: 0, cleanliness: +5 }
+        effects: { budget: +50, happiness: 0, cleanliness: +5 },
+        outcome: {
+          what: { tr: 'Fabrika cezayı ödedi ve atığın bir kısmını arıtmaya başladı. Geceleri yine kaçak boşaltan oldu.', en: 'The factory paid the fine and began treating part of its waste. Some dumping went on at night.', de: 'Die Fabrik zahlte die Strafe und reinigte fortan einen Teil ihres Abwassers. Nachts wurde weiter heimlich eingeleitet.' },
+          why: { tr: 'Ceza, arıtmamakla kazanılan paradan küçükse kirletmek kârlı kalır. ABD Çevre Ajansı bu yüzden cezanın en azından bu kazancı geri almasını hedefler.', en: 'If a fine is smaller than the money saved by not treating waste, polluting still pays. That is why the US environment agency aims for penalties that at least take that gain back.', de: 'Ist die Strafe kleiner als das Geld, das man ohne Reinigung spart, lohnt sich Verschmutzung weiterhin. Die US-Umweltbehörde will deshalb mit Strafen mindestens diesen Gewinn abschöpfen.' }
+        }
       },
       {
         text: { tr: 'Görmezden Gel (Rüşvet)', en: 'Look the Other Way (Bribe)', de: 'Wegsehen (Bestechung)' },
         bribe: true,
-        effects: { budget: +100, happiness: -10, cleanliness: -10 }
+        effects: { budget: +100, happiness: -10, cleanliness: -10 },
+        outcome: {
+          what: { tr: 'Zarfı aldınız ve fabrika atığını dökmeye devam etti. Nehrin aşağısındakiler suyun renginden anladı.', en: 'You took the envelope and the factory kept dumping. People downstream could tell from the colour of the water.', de: 'Sie nahmen den Umschlag, und die Fabrik leitete weiter ein. Die Menschen flussabwärts merkten es an der Farbe des Wassers.' },
+          why: { tr: 'Fabrikanın ödemediği arıtma masrafı yok olmadı. Balıkçıya, çiftçiye ve nehirden su alan şehirlere geçti.', en: 'The treatment cost the factory avoided did not vanish. It passed to the fishers, the farmers and the towns that draw water from the river.', de: 'Die eingesparten Reinigungskosten sind nicht verschwunden. Sie gingen auf Fischer, Bauern und die Städte über, die ihr Wasser aus dem Fluss holen.' }
+        }
       }
     ]
   },
@@ -30,14 +45,26 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Bölgeye turist yağıyor! Ekonomi için harika ama çevre kirliliği artabilir.', en: 'Tourists are pouring into the region! Great for the economy, but pollution may rise.', de: 'Touristen strömen in die Region! Großartig für die Wirtschaft, doch die Umweltverschmutzung könnte zunehmen.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['waste', 'marine', 'landuse'] },
+    sources: [
+      { label: 'Scientific Reports: Akdeniz adalarında turizm ve sahil çöpü', url: 'https://www.nature.com/articles/s41598-020-77225-5', status: 'partly-verified' },
+      { label: 'WWF: Akdeniz’e giren çöp yazın artıyor', url: 'https://wwf.org.uk/node/38076', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Herkesi Kabul Et', en: 'Welcome Everyone', de: 'Alle willkommen heißen' },
-        effects: { budget: +80, happiness: +5, cleanliness: -10 }
+        effects: { budget: +80, happiness: +5, cleanliness: -10 },
+        outcome: {
+          what: { tr: 'Oteller doldu, esnafın yüzü güldü. Çöp kamyonları kalabalığa yetişemedi.', en: 'Hotels filled up and shopkeepers were happy. The rubbish trucks could not keep up with the crowds.', de: 'Die Hotels waren voll, die Händler zufrieden. Die Müllabfuhr kam mit den Menschenmassen nicht mehr mit.' },
+          why: { tr: 'Çöp toplama düzeni genelde yerleşik nüfusa göre kurulur, sezonda nüfus katlanır. Akdeniz adalarında yapılan bir çalışmada sahilde çöp birikmesi yoğun sezonda 4,7 kata kadar çıktı.', en: 'Waste collection is usually sized for the people who live there, and in season the population multiplies. In a study of Mediterranean islands, litter built up on beaches up to 4.7 times faster in high season.', de: 'Die Müllabfuhr ist meist auf die Einwohner ausgelegt, in der Saison vervielfacht sich deren Zahl. In einer Studie auf Mittelmeerinseln sammelte sich in der Hochsaison bis zu 4,7-mal so viel Müll am Strand.' }
+        }
       },
       {
         text: { tr: 'Eko-Turizm Kotası Koy', en: 'Set an Eco-Tourism Quota', de: 'Ökotourismus-Kontingent einführen' },
-        effects: { budget: +20, happiness: 0, cleanliness: +5 }
+        effects: { budget: +20, happiness: 0, cleanliness: +5 },
+        outcome: {
+          what: { tr: 'Daha az ziyaretçi geldi. Sahiller ve yollar temiz kaldı, bazı işletmeler kazancının azaldığını söyledi.', en: 'Fewer visitors came. Beaches and roads stayed clean, and some businesses said they earned less.', de: 'Es kamen weniger Besucher. Strände und Straßen blieben sauber, manche Betriebe verdienten nach eigenen Angaben weniger.' },
+          why: { tr: 'Kota, bir yerin kaldırabileceği yükü aşmamak içindir. Turist zaten temiz sahile gelir; onu kirletmek, gelecek yılın gelirini harcamaktır.', en: 'A quota keeps a place within the load it can carry. Tourists come for the clean beach, so spoiling it spends next year’s income.', de: 'Eine Quote hält einen Ort innerhalb der Last, die er tragen kann. Touristen kommen wegen des sauberen Strandes; ihn zu verschmutzen heißt, die Einnahmen des nächsten Jahres auszugeben.' }
+        }
       }
     ]
   },
@@ -47,14 +74,25 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Sıcak hava dalgası orman yangını riskini artırıyor.', en: 'A heatwave is increasing the risk of forest fires.', de: 'Eine Hitzewelle erhöht die Gefahr von Waldbränden.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['hazard', 'air'] },
+    sources: [
+      { label: 'UNEP: orman yangınları artıyor, hükümetler hazır değil (2022)', url: 'https://www.unep.org/news-and-stories/press-release/number-wildfires-rise-50-cent-2100-and-governments-are-not-prepared', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Gözetleme Kuleleri Kur', en: 'Build Watchtowers', de: 'Wachtürme errichten' },
-        effects: { budget: -60, happiness: +5, cleanliness: +5 }
+        effects: { budget: -60, happiness: +5, cleanliness: +5 },
+        outcome: {
+          what: { tr: 'Kuleden görülen iki duman, büyümeden söndürüldü.', en: 'Two plumes of smoke were spotted from the towers and put out before they grew.', de: 'Zwei Rauchsäulen wurden von den Türmen aus entdeckt und gelöscht, bevor sie sich ausbreiteten.' },
+          why: { tr: 'Yangın ilk dakikalarda küçüktür, geç kalınırsa ekiplerin gücünü aşar. BM Çevre Programı’na göre dünyada yangın parasının yarısından fazlası söndürmeye, yüzde birinden azı planlama ve önlemeye gidiyor.', en: 'A fire is small in its first minutes; leave it and it outgrows the crews. According to the UN Environment Programme, more than half of wildfire money goes to fighting fires and less than one percent to planning and prevention.', de: 'In den ersten Minuten ist ein Feuer klein, später überfordert es die Einsatzkräfte. Laut UN-Umweltprogramm fließt mehr als die Hälfte der Mittel ins Löschen und weniger als ein Prozent in Planung und Vorsorge.' }
+        }
       },
       {
         text: { tr: 'Bütçe Ayırma', en: 'Don’t Allocate Budget', de: 'Kein Budget bereitstellen' },
-        effects: { budget: 0, happiness: -5, cleanliness: -10 }
+        effects: { budget: 0, happiness: -5, cleanliness: -10 },
+        outcome: {
+          what: { tr: 'Para kasada kaldı. Yangın geç fark edildi ve bir yamaç kül oldu.', en: 'The money stayed in the treasury. A fire was noticed late and a hillside burned to ash.', de: 'Das Geld blieb in der Kasse. Ein Feuer wurde spät bemerkt, und ein Hang verbrannte.' },
+          why: { tr: 'Önlem almamak bedava görünür, çünkü faturası yangından sonra gelir: söndürme, yanan evler, duman ve ağaçsız yamaçta kayan toprak.', en: 'Skipping prevention looks free because the bill comes after the fire: firefighting, burned homes, smoke, and soil sliding off a slope with no trees.', de: 'Keine Vorsorge wirkt kostenlos, weil die Rechnung erst nach dem Feuer kommt: Löscharbeiten, verbrannte Häuser, Rauch und Erde, die vom kahlen Hang rutscht.' }
+        }
       }
     ]
   },
@@ -101,18 +139,34 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Uluslararası bir fon güneş tarlası için hibe veriyor ama arazi istiyor. Panel elektrik üretir; aynı dönümde o yıl yiyecek üretilmez. Bu bir kirlilik sorunu değil, arazi kullanımı tercihidir.', en: 'An international fund is offering a grant for a solar farm, but it wants land. Panels make electricity; the same field grows no food that year. This is a land-use choice rather than a pollution problem.', de: 'Ein internationaler Fonds bietet Zuschüsse für einen Solarpark, verlangt aber Fläche. Module erzeugen Strom; dasselbe Feld liefert in dem Jahr keine Nahrung. Das ist eine Flächennutzungsfrage, kein Verschmutzungsproblem.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['energy', 'landuse'] },
+    sources: [
+      { label: 'AB Ortak Araştırma Merkezi: çatılardaki güneş potansiyeli', url: 'https://joint-research-centre.ec.europa.eu/jrc-news-and-updates/pv-rooftops-and-beyond-can-surpass-targets-while-preserving-environment-2024-02-14_en', status: 'partly-verified' },
+      { label: 'AB Ortak Araştırma Merkezi: tarım ve paneli aynı arazide birleştirmek', url: 'https://joint-research-centre.ec.europa.eu/jrc-news-and-updates/agrivoltaics-alone-could-surpass-eu-photovoltaic-2030-goals-2023-10-12_en', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Tarım Arazisine Kur', en: 'Build on Farmland', de: 'Auf Ackerland bauen' },
-        effects: { budget: +100, happiness: -10, cleanliness: +10 }
+        effects: { budget: +100, happiness: -10, cleanliness: +10 },
+        outcome: {
+          what: { tr: 'Hibe geldi, paneller hızla kuruldu. Çiftçiler ekecek tarla kalmadığını söyledi.', en: 'The grant arrived and the panels went up fast. Farmers said there was no field left to sow.', de: 'Der Zuschuss kam, die Module standen schnell. Die Bauern sagten, ihnen bleibe kein Feld zum Säen.' },
+          why: { tr: 'Düz ve yola yakın tarla, panel için de en ucuz yerdir; bu yüzden ikisi aynı toprağa talip olur. Panelleri yükseltip altında ekim yapmak ise ikisini birleştirebilir.', en: 'Flat land near a road is the cheapest place for panels too, so both want the same soil. Raising the panels and farming underneath can combine the two.', de: 'Ebenes Land an der Straße ist auch für Module der billigste Platz, deshalb wollen beide denselben Boden. Höher gestellte Module mit Anbau darunter können beides verbinden.' }
+        }
       },
       {
         text: { tr: 'Çorak Araziye ve Çatılara Kur', en: 'Build on Barren Land and Rooftops', de: 'Auf Ödland und Dächern bauen' },
-        effects: { budget: -20, happiness: -5, cleanliness: +15 }
+        effects: { budget: -20, happiness: -5, cleanliness: +15 },
+        outcome: {
+          what: { tr: 'Kurulum yavaş ve pahalı oldu. Elektrik üretimi başladı, hiçbir tarla kaybedilmedi.', en: 'Installation was slow and costly. Power started to flow and not one field was lost.', de: 'Der Aufbau war langsam und teuer. Der Strom floss, und kein einziges Feld ging verloren.' },
+          why: { tr: 'Çatı zaten kullanılan bir yerdir, yeni arazi istemez. Avrupa Komisyonu’nun araştırma merkezi, çatıların tek başına çok büyük bir güneş potansiyeli olduğunu hesaplıyor.', en: 'A roof is space already in use, so it needs no new land. The European Commission’s research centre estimates that rooftops alone hold a very large solar potential.', de: 'Ein Dach ist bereits genutzte Fläche und braucht kein neues Land. Die Forschungsstelle der EU-Kommission sieht allein auf Dächern ein sehr großes Solarpotenzial.' }
+        }
       },
       {
         text: { tr: 'Teklifi Reddet', en: 'Turn the Offer Down', de: 'Angebot ablehnen' },
-        effects: { budget: 0, happiness: 0, cleanliness: -5 }
+        effects: { budget: 0, happiness: 0, cleanliness: -5 },
+        outcome: {
+          what: { tr: 'Arazi olduğu gibi kaldı. Elektrik eski, yakıt yakan santrallerden gelmeye devam etti.', en: 'The land stayed as it was. Electricity kept coming from the old fuel-burning plants.', de: 'Das Land blieb, wie es war. Der Strom kam weiter aus den alten Kraftwerken, die Brennstoff verbrennen.' },
+          why: { tr: 'Hiçbir şey yapmamak da bir seçimdir: bugünkü santraller çalıştıkça havayı kirletmeyi sürdürür.', en: 'Doing nothing is a choice too: as long as today’s plants run, they keep polluting the air.', de: 'Auch Nichtstun ist eine Entscheidung: Solange die heutigen Kraftwerke laufen, verschmutzen sie weiter die Luft.' }
+        }
       }
     ]
   },
@@ -1778,14 +1832,26 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Rekor sıcaklıklar şebekeyi zorluyor ve halk soğuma merkezleri talep ediyor.', en: 'Record heat is straining the power grid, and residents are demanding cooling centers.', de: 'Rekordhitze belastet das Stromnetz, und die Bevölkerung fordert Kühlzentren.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['air', 'hazard'] },
+    sources: [
+      { label: 'EPA (ABD): ağaçlar şehirleri nasıl serinletir', url: 'https://www.epa.gov/heat-islands/trees-and-vegetation', status: 'partly-verified' },
+      { label: 'DSÖ: sıcak ve sağlık bilgi notu (Climate-ADAPT)', url: 'https://climate-adapt.eea.europa.eu/en/metadata/guidances/who-factsheet-on-heat-and-health/', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Halka Açık Soğuma Merkezleri Aç', en: 'Open Public Cooling Centers', de: 'Öffentliche Kühlzentren eröffnen' },
-        effects: { budget: -60, happiness: +15 }
+        effects: { budget: -60, happiness: +15 },
+        outcome: {
+          what: { tr: 'Yaşlılar ve küçük çocuklu aileler günün en sıcak saatlerini serin salonlarda geçirdi. Şehrin kendisi serinlemedi.', en: 'Older people and families with small children spent the hottest hours in cool halls. The city itself did not cool down.', de: 'Ältere Menschen und Familien mit kleinen Kindern verbrachten die heißesten Stunden in kühlen Räumen. Die Stadt selbst kühlte nicht ab.' },
+          why: { tr: 'Dünya Sağlık Örgütü, sıcağın sağlığa verdiği zararın büyük ölçüde önlenebilir olduğunu söylüyor. Merkezler bugünü kurtarır; şehri asıl serinleten ağaç ve gölgedir.', en: 'The World Health Organization says most of the harm heat does to health can be prevented. Centres save today; trees and shade are what cool a city.', de: 'Laut Weltgesundheitsorganisation lassen sich Hitzeschäden für die Gesundheit weitgehend vermeiden. Zentren retten den heutigen Tag; Bäume und Schatten kühlen die Stadt.' }
+        }
       },
       {
         text: { tr: 'Enerji Tasarrufu Çağrısı Yap', en: 'Issue an Energy-Saving Appeal', de: 'Zum Energiesparen aufrufen' },
-        effects: { happiness: -10, cleanliness: +5 }
+        effects: { happiness: -10, cleanliness: +5 },
+        outcome: {
+          what: { tr: 'Şebeke rahatladı ve kesinti olmadı. Klimasını kapatan yaşlılar zor günler geçirdi.', en: 'The grid coped and there was no blackout. Older people who switched off their air conditioning struggled.', de: 'Das Netz hielt, der Strom fiel nicht aus. Ältere Menschen, die ihre Klimaanlage ausschalteten, hatten es schwer.' },
+          why: { tr: 'Tasarruf şebekeyi korur ama yükü en çok serinliğe ihtiyacı olana bırakır. Binaları gölgeleyen ağaçlar klima ihtiyacını azaltır, böylece kimse ikisinden birini seçmek zorunda kalmaz.', en: 'Saving power protects the grid but leaves the burden on those who need cooling most. Trees that shade buildings cut the need for air conditioning, so nobody has to choose.', de: 'Sparen schützt das Netz, lässt die Last aber bei denen, die Kühlung am nötigsten haben. Bäume, die Gebäude beschatten, senken den Klimabedarf, und niemand muss wählen.' }
+        }
       }
     ]
   },
@@ -1795,14 +1861,25 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Yeni bir çalışma musluk suyunda endişe verici düzeyde mikroplastik parçacığı buldu.', en: 'A new study has found worrying levels of microplastic particles in tap water.', de: 'Eine neue Studie hat besorgniserregende Mengen an Mikroplastikpartikeln im Leitungswasser gefunden.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['water', 'waste'] },
+    sources: [
+      { label: 'DSÖ: içme suyunda mikroplastik (2019)', url: 'https://www.who.int/news-room/detail/22-08-2019-who-calls-for-more-research-into-microplastics-and-a-crackdown-on-plastic-pollution', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Gelişmiş Filtrasyona Yatırım Yap', en: 'Invest in Advanced Filtration', de: 'In fortschrittliche Filtration investieren' },
-        effects: { budget: -100, cleanliness: +20 }
+        effects: { budget: -100, cleanliness: +20 },
+        outcome: {
+          what: { tr: 'Tesise ince filtreler takıldı. Sudaki parçacıklar belirgin biçimde azaldı.', en: 'Fine filters were fitted at the plant. The particles in the water dropped clearly.', de: 'Im Werk wurden feine Filter eingebaut. Die Partikel im Wasser gingen deutlich zurück.' },
+          why: { tr: 'Dünya Sağlık Örgütü’ne göre filtreleme en etkili yöntemdir; atık su arıtma, mikroplastiğin yüzde 90’ından fazlasını tutabilir. Yine de kaynağı kurutmaz: plastik kullanımı azalmadıkça filtre hep dolar.', en: 'According to the World Health Organization, filtration works best, and wastewater treatment can remove more than 90 percent of microplastics. It does not close the source: until less plastic is used, the filter keeps filling up.', de: 'Laut Weltgesundheitsorganisation wirkt Filtration am besten; Kläranlagen können mehr als 90 Prozent des Mikroplastiks entfernen. Die Quelle versiegt dadurch nicht: Solange nicht weniger Plastik verbraucht wird, füllt sich der Filter weiter.' }
+        }
       },
       {
         text: { tr: 'Sonuçları Kamuoyuna Açıklama', en: "Don't Publicize the Results", de: 'Ergebnisse nicht veröffentlichen' },
-        effects: { happiness: +5, cleanliness: -15 }
+        effects: { happiness: +5, cleanliness: -15 },
+        outcome: {
+          what: { tr: 'Bir süre kimse sormadı. Su aynı kaldı, çalışmayı yapan ekip sessizce işten ayrıldı.', en: 'For a while nobody asked. The water stayed the same, and the team behind the study quietly left.', de: 'Eine Weile fragte niemand. Das Wasser blieb gleich, und das Team hinter der Studie ging still.' },
+          why: { tr: 'Dünya Sağlık Örgütü mikroplastiğin sağlığa etkisini anlamak için daha çok araştırma istiyor. Sonucu saklamak riski azaltmaz, yalnızca önlem almayı geciktirir.', en: 'The World Health Organization is asking for more research to understand what microplastics do to health. Hiding a result does not lower the risk, it only delays action.', de: 'Die Weltgesundheitsorganisation fordert mehr Forschung, um die Wirkung von Mikroplastik auf die Gesundheit zu verstehen. Ein verschwiegenes Ergebnis senkt das Risiko nicht, es verzögert nur das Handeln.' }
+        }
       }
     ]
   },
@@ -1812,14 +1889,25 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'İşsiz gençler yenilenebilir enerji sektöründe iş bulmak için eğitim programı talep ediyor.', en: 'Unemployed young people are demanding a training program to find jobs in the renewable energy sector.', de: 'Arbeitslose junge Menschen fordern ein Ausbildungsprogramm für Jobs im Sektor erneuerbare Energien.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['energy'] },
+    sources: [
+      { label: 'ILO ve IRENA: Yenilenebilir Enerji ve İstihdam 2025', url: 'https://www.ilo.org/publications/renewable-energy-and-jobs-annual-review-2025', status: 'partly-verified' }
+    ],
     choices: [
       {
         text: { tr: 'Programı Finanse Et', en: 'Fund the Program', de: 'Programm finanzieren' },
-        effects: { budget: -90, happiness: +20, cleanliness: +5 }
+        effects: { budget: -90, happiness: +20, cleanliness: +5 },
+        outcome: {
+          what: { tr: 'İlk mezunlar panel ve türbin bakımında işe başladı. Kurs doldu, bekleme listesi oluştu.', en: 'The first graduates started work maintaining panels and turbines. The course filled up and a waiting list formed.', de: 'Die ersten Absolventen begannen mit der Wartung von Modulen und Turbinen. Der Kurs war voll, eine Warteliste entstand.' },
+          why: { tr: 'Panel satın alınabilir ama onu kuracak usta yetiştirilir. 2024’te dünyada yaklaşık 16,6 milyon kişi yenilenebilir enerjide çalışıyordu; bu işler eğitimli insana gidiyor.', en: 'You can buy a panel, but the person who installs it has to be trained. About 16.6 million people worked in renewable energy in 2024, and those jobs go to people with the skills.', de: 'Ein Modul kann man kaufen, die Fachkraft für den Einbau muss man ausbilden. 2024 arbeiteten rund 16,6 Millionen Menschen in den erneuerbaren Energien; diese Stellen gehen an ausgebildete Leute.' }
+        }
       },
       {
         text: { tr: 'Özel Sektörün Öncülük Etmesini Bekle', en: 'Wait for the Private Sector to Lead', de: 'Auf die Privatwirtschaft warten' },
-        effects: { happiness: -10 }
+        effects: { happiness: -10 },
+        outcome: {
+          what: { tr: 'Şirketler hazır usta aradı, bulamayınca başka bölgeden getirdi. Gençler beklemeye devam etti.', en: 'Companies looked for trained workers and, finding none, brought them in from elsewhere. The young people kept waiting.', de: 'Die Firmen suchten Fachkräfte, fanden keine und holten sie von anderswo. Die jungen Leute warteten weiter.' },
+          why: { tr: 'Eğitimin parasını bir şirket verir ama usta rakibe geçebilir. Bu yüzden herkes başkasının eğitmesini bekler ve boşluğu çoğu zaman kamu doldurur.', en: 'One company pays for the training, but the worker may leave for a competitor. So everyone waits for someone else to train, and the public often has to fill the gap.', de: 'Eine Firma bezahlt die Ausbildung, doch die Fachkraft kann zur Konkurrenz wechseln. So warten alle darauf, dass andere ausbilden, und oft muss die öffentliche Hand einspringen.' }
+        }
       }
     ]
   },
@@ -2531,11 +2619,18 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Kara Holding\'in yeni tesisinin arkasındaki kanaldan köpüklü, renkli su akıyor. Şirket "izinlerimiz tam" diyor ve bölgeye yeni bir yatırım sözü veriyor.', en: 'Foamy, coloured water is running from the channel behind Kara Holding\'s new plant. The company says "our permits are in order" and promises the region a new investment.', de: 'Aus dem Kanal hinter dem neuen Werk von Kara Holding fließt schäumendes, verfärbtes Wasser. Die Firma sagt „unsere Genehmigungen sind vollständig“ und verspricht der Region eine neue Investition.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['water'] },
+    sources: [
+      { label: 'Nature Reviews Earth & Environment: tekstil boyalarının çevreye etkisi', url: 'https://www.nature.com/articles/s43017-023-00489-8', status: 'partly-verified' }
+    ],
     requiresHolding: 2,
     choices: [
       {
         text: { tr: 'Bağımsız Numune Aldır ve Ceza Kes', en: 'Order Independent Samples and Fine Them', de: 'Unabhängige Proben nehmen und Strafe verhängen' },
-        effects: { budget: -60, happiness: +5, cleanliness: +15 }
+        effects: { budget: -60, happiness: +5, cleanliness: +15 },
+        outcome: {
+          what: { tr: 'Numune, şirketin raporuyla uyuşmadı. Ceza kesildi, kanaldaki su berraklaştı.', en: 'The sample did not match the company’s own report. A fine was issued and the water in the channel cleared.', de: 'Die Probe passte nicht zum Bericht der Firma. Es gab eine Strafe, und das Wasser im Kanal wurde klar.' },
+          why: { tr: 'İzin belgesi kâğıt üzerindeki sınırı gösterir, sudaki gerçeği ölçüm gösterir. Ölçümü kirletenin kendisi yaparsa bunu kimse karşılaştıramaz.', en: 'A permit shows the limit on paper; only a measurement shows what is in the water. If the polluter does the measuring, nobody can compare the two.', de: 'Eine Genehmigung zeigt den Grenzwert auf dem Papier, erst eine Messung zeigt, was im Wasser ist. Misst der Verschmutzer selbst, kann niemand beides vergleichen.' }
+        }
       },
       {
         text: { tr: 'Yatırım Sözünü Kabul Et (Rüşvet)', en: 'Accept the Investment Promise (Bribe)', de: 'Das Investitionsversprechen annehmen (Bestechung)' },
@@ -2547,7 +2642,11 @@ export const EVENTS: GameEvent[] = [
             effects: { cleanliness: -10, happiness: -5 },
             message: { tr: 'Kanalın aktığı derede ölü balıklar kıyıya vurdu.', en: 'Dead fish washed up along the stream the channel runs into.', de: 'In dem Bach, in den der Kanal mündet, wurden tote Fische angespült.' }
           }
-        ]
+        ],
+        outcome: {
+          what: { tr: 'Yatırım sözü manşet oldu, kanal akmaya devam etti. Köpük dereye ulaştı.', en: 'The promised investment made the headlines, and the channel kept running. The foam reached the stream.', de: 'Die versprochene Investition machte Schlagzeilen, der Kanal floss weiter. Der Schaum erreichte den Bach.' },
+          why: { tr: 'Renkli atık su ışığı keser. Suyun içindeki bitkiler daha az oksijen üretir ve bütün besin zinciri zarar görür.', en: 'Coloured wastewater blocks the light. Plants in the water make less oxygen and the whole food chain suffers.', de: 'Gefärbtes Abwasser hält das Licht ab. Die Pflanzen im Wasser bilden weniger Sauerstoff, und die ganze Nahrungskette leidet.' }
+        }
       }
     ]
   },
@@ -2557,11 +2656,19 @@ export const EVENTS: GameEvent[] = [
     description: { tr: 'Kara Holding, halka açık sahil şeridine "lüks tesis ve liman" kurmak istiyor. İmar değişikliği için sizden tek bir imza bekliyor.', en: 'Kara Holding wants to build a "luxury resort and harbour" on the public shoreline. It needs just one signature from you to rezone the land.', de: 'Kara Holding will auf dem öffentlichen Uferstreifen ein „Luxusresort mit Hafen“ bauen. Für die Umwidmung fehlt nur Ihre Unterschrift.' },
     location: { provinces: [], nationwide: true },
     tags: { pollution: ['marine'] },
+    sources: [
+      { label: 'Barselona Sözleşmesi, Kıyı Yönetimi Protokolü, madde 8: 100 metrelik kıyı şeridi', url: 'https://www.boe.es/doue/2009/034/L00017-00028.pdf', status: 'partly-verified' },
+      { label: 'Coastal Wiki: liman ve mendireklerin yol açtığı kıyı aşınması', url: 'https://www.marinespecies.org/traits/wiki/Typical_examples_of_structural_erosion', status: 'partly-verified' }
+    ],
     requiresHolding: 4,
     choices: [
       {
         text: { tr: 'Sahili Kamu Alanı Olarak Koru', en: 'Protect the Shore as Public Land', de: 'Das Ufer als öffentliches Gelände schützen' },
-        effects: { budget: -40, happiness: +10, cleanliness: +10 }
+        effects: { budget: -40, happiness: +10, cleanliness: +10 },
+        outcome: {
+          what: { tr: 'Sahil herkese açık kaldı. Holding avukatlarını gönderdi, siz imza atmadınız.', en: 'The shore stayed open to everyone. The holding sent its lawyers and you did not sign.', de: 'Das Ufer blieb für alle offen. Die Holding schickte ihre Anwälte, Sie unterschrieben nicht.' },
+          why: { tr: 'Kumsal fırtınada dalgayı yavaşlatan doğal bir tampondur. Akdeniz ülkelerinin kıyı protokolü bu yüzden yapılaşmaya kapalı, en az 100 metrelik bir şerit öngörür.', en: 'A beach is a natural buffer that slows the waves in a storm. That is why the Mediterranean coastal protocol calls for a strip of at least 100 metres kept free of building.', de: 'Ein Strand ist ein natürlicher Puffer, der bei Sturm die Wellen bremst. Das Küstenprotokoll der Mittelmeerländer sieht deshalb einen mindestens 100 Meter breiten Streifen ohne Bebauung vor.' }
+        }
       },
       {
         text: { tr: 'İmzayı At (Rüşvet)', en: 'Sign It (Bribe)', de: 'Unterschreiben (Bestechung)' },
@@ -2573,7 +2680,11 @@ export const EVENTS: GameEvent[] = [
             effects: { cleanliness: -12, happiness: -8 },
             message: { tr: 'Sahile beton döküldü; kumsalın yarısı kapandı.', en: 'Concrete was poured on the shore; half the beach is gone.', de: 'Am Ufer wurde Beton gegossen; der halbe Strand ist weg.' }
           }
-        ]
+        ],
+        outcome: {
+          what: { tr: 'İmza atıldı ve iş makineleri geldi. Halk, yıllardır girdiği denize çitin arkasından baktı.', en: 'You signed and the machines arrived. People looked through a fence at the sea they had swum in for years.', de: 'Sie unterschrieben, und die Bagger kamen. Die Menschen sahen durch einen Zaun auf das Meer, in dem sie jahrelang geschwommen waren.' },
+          why: { tr: 'Kum kıyı boyunca hareket eder. Mendirek bu hareketi keser: bir yanda kum birikir, öbür yanda kumsal aşınır. Zarar tesisin sınırında kalmaz.', en: 'Sand travels along the coast. A breakwater cuts that flow: sand piles up on one side and the beach wears away on the other. The damage does not stop at the resort’s fence.', de: 'Sand wandert die Küste entlang. Eine Mole unterbricht das: Auf der einen Seite sammelt er sich, auf der anderen schwindet der Strand. Der Schaden endet nicht am Zaun der Anlage.' }
+        }
       }
     ]
   }

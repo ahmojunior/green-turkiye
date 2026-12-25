@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import type { GameState } from '../types';
-import { Wallet, Smile, Leaf, Calendar, Trophy } from 'lucide-react';
-import { TUNING } from '../utils/gameLogic';
+import { Wallet, Smile, Leaf, Trophy, Flower2, Sun, LeafyGreen, Snowflake } from 'lucide-react';
+import { TUNING, getSeason } from '../utils/gameLogic';
 import { formatBudget } from '../utils/format';
 import { useLanguage } from '../contexts/language-context';
+
+// Spring to winter, in the order of getSeason().
+const SEASONS = [
+  { Icon: Flower2, color: '#F4A6C0' },
+  { Icon: Sun, color: '#FFCB52' },
+  { Icon: LeafyGreen, color: '#E8894A' },
+  { Icon: Snowflake, color: '#BFE4F5' },
+];
 
 interface GameHUDProps {
   state: GameState;
@@ -12,6 +20,8 @@ interface GameHUDProps {
 
 export function GameHUD({ state, regionName }: GameHUDProps) {
   const { t } = useLanguage();
+  const season = getSeason(state.day);
+  const { Icon: SeasonIcon, color: seasonColor } = SEASONS[season];
   // Tapping a stat shows one line about it; tapping again (or another) swaps it.
   const [info, setInfo] = useState<'budget' | 'happiness' | 'cleanliness' | null>(null);
   const toggle = (k: 'budget' | 'happiness' | 'cleanliness') => setInfo(info === k ? null : k);
@@ -22,9 +32,9 @@ export function GameHUD({ state, regionName }: GameHUDProps) {
         {/* Region Info */}
         <div className="glass-panel !rounded-xl p-4 pointer-events-auto min-w-[200px] max-sm:w-full max-sm:min-w-0 max-sm:p-3 mobile-landscape:min-w-0 mobile-landscape:p-2">
           <h2 className="text-xl font-bold text-white mobile-landscape:text-sm">{regionName}</h2>
-          <div className="flex items-center gap-2 text-slate-400 mobile-landscape:gap-1 mobile-landscape:text-xs">
-            <Calendar className="w-4 h-4 mobile-landscape:w-3 mobile-landscape:h-3" />
-            <span>{t('hud.day')} {state.day}</span>
+          <div className="flex items-center gap-2 text-slate-200 mobile-landscape:gap-1 mobile-landscape:text-xs">
+            <SeasonIcon className="w-4 h-4 mobile-landscape:w-3 mobile-landscape:h-3" style={{ color: seasonColor }} />
+            <span>{t('hud.day')} {state.day}, {t(`season.${season}`)}</span>
           </div>
 
           {/* Sustainability streak — the path to victory */}
@@ -33,7 +43,7 @@ export function GameHUD({ state, regionName }: GameHUDProps) {
               <span className="flex items-center gap-1 text-amber-400 font-medium">
                 <Trophy className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {t('hud.sustainability')}
               </span>
-              <span className="text-slate-400">{state.sustainDays}/{TUNING.sustainGoalDays} {t('hud.daysUnit')}</span>
+              <span className="text-slate-200">{state.sustainDays}/{TUNING.sustainGoalDays} {t('hud.daysUnit')}</span>
             </div>
             <div className="w-full bg-white/10 rounded-full h-1.5">
               <div

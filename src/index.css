@@ -3,6 +3,7 @@
 /* Phone-in-landscape: orientation alone also matches a wide desktop window,
    so pair it with a short-viewport check to target actual handsets. */
 @custom-variant mobile-landscape (@media (orientation: landscape) and (max-height: 500px));
+@custom-variant short (@media (orientation: portrait) and (max-height: 700px));
 
 @theme {
   --color-brand-green: #2ecc71;
@@ -18,6 +19,15 @@
   font-style: normal;
   font-display: swap;
 }
+
+/* Handwriting for the citizens' letters (OFL, licences beside the files).
+   Marck Script's apostrophe lands on the letter before it, so Kalam's is used. */
+@font-face { font-family: 'Kalam'; src: url('/fonts/kalam/latin.woff2') format('woff2'); font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Kalam'; src: url('/fonts/kalam/latin-ext.woff2') format('woff2'); font-display: block; unicode-range: U+0100-0130, U+0132-0151, U+0154-02AF, U+1E00-1EFF; }
+@font-face { font-family: 'Patrick Hand'; src: url('/fonts/patrick-hand/latin.woff2') format('woff2'); font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: 'Patrick Hand'; src: url('/fonts/patrick-hand/latin-ext.woff2') format('woff2'); font-display: block; unicode-range: U+0100-0130, U+0132-0151, U+0154-02AF, U+1E00-1EFF; }
+@font-face { font-family: 'Marck Script'; src: url('/fonts/marck-script/latin.woff2') format('woff2'); font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-2018, U+201A-206F, U+20AC; }
+@font-face { font-family: 'Marck Script'; src: url('/fonts/marck-script/latin-ext.woff2') format('woff2'); font-display: block; unicode-range: U+0100-0130, U+0132-0151, U+0154-02AF, U+1E00-1EFF; }
 
 html,
 body {
@@ -203,12 +213,51 @@ body {
 }
 @keyframes hint-glow { from { outline-color: #E2AB38; } to { outline-color: #FFF3CF; } }
 
-/* Highlighter pen over the line that matters in a letter. */
-.letter-mark {
-  background: linear-gradient(transparent 35%, #FFE066 35%, #FFE066 90%, transparent 90%);
-  color: inherit; padding: 0 2px; font-weight: 600;
+/* A citizen's letter: an envelope with stamp and postmark, and the page that
+   came out of it. The hand decides pen, ink and paper. Everything sits on a
+   --line grid so the writing stays on the ruled lines. */
+.letter-page {
+  --line: 28px; --size: 19px; --ink: #23408E; --paper: #fdfdfb; --font: 'Kalam';
+  width: 480px; padding: 0 28px var(--line) 34px;
+  font: 400 var(--size)/var(--line) var(--font), 'Kalam', cursive; color: var(--ink);
+  background: var(--fold), var(--rule), var(--paper);
+  --fold: linear-gradient(transparent calc(33.3% - 9px), rgb(40 50 70 / .09) 33.3%, rgb(255 255 255 / .5) calc(33.3% + 1px), transparent calc(33.3% + 9px), transparent calc(66.6% - 9px), rgb(40 50 70 / .09) 66.6%, rgb(255 255 255 / .5) calc(66.6% + 1px), transparent calc(66.6% + 9px));
+  --rule: linear-gradient(transparent, transparent);
+}
+.letter-page[data-hand='work'] {
+  --rule: linear-gradient(90deg, transparent 22px, #E79A9A 22px, #E79A9A 23px, transparent 23px),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #C3D5E8 calc(var(--line) - 1px) var(--line));
+}
+.letter-page[data-hand='neat'] {
+  --size: 20px; --ink: #1F2A44; --font: 'Patrick Hand';
+  --rule: repeating-linear-gradient(90deg, transparent 0 13px, #DCE7EA 13px 14px),
+    repeating-linear-gradient(transparent 0 13px, #DCE7EA 13px 14px);
+}
+.letter-page[data-hand='old'] { --size: 22px; --ink: #2B2F63; --font: 'Marck Script'; --paper: #F3EBD3; font-kerning: none; }
+/* The one line that matters, underlined twice by hand. */
+.letter-line {
+  background: none; color: inherit; padding-bottom: 3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M1 3Q50 0 100 2.5T199 2' fill='none' stroke='%23C8322B' stroke-width='1.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100% / 100% 7px no-repeat;
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
+.letter-envelope {
+  position: relative; aspect-ratio: 1.5; border-radius: 4px; color: #2A2622;
+  background: linear-gradient(to bottom right, transparent 49.7%, rgb(0 0 0 / .07) 50%, transparent 50.6%) 0 100% / 50% 55% no-repeat,
+    linear-gradient(to bottom left, transparent 49.7%, rgb(0 0 0 / .07) 50%, transparent 50.6%) 100% 100% / 50% 55% no-repeat, var(--envelope);
+  box-shadow: 0 14px 34px rgb(0 0 0 / .45); transform: rotate(-3deg);
+}
+.letter-stamp {
+  padding: 5px; background: radial-gradient(circle at 4px 4px, transparent 2.2px, #fff 2.6px) -4px -4px / 8px 8px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .letter-page { --line: 24px; --size: 17px; width: 100%; padding: 0 18px var(--line) 32px; }
+  .letter-page[data-hand='neat'] { --size: 18px; --rule: repeating-linear-gradient(90deg, transparent 0 11px, #DCE7EA 11px 12px), repeating-linear-gradient(transparent 0 11px, #DCE7EA 11px 12px); }
+  .letter-page[data-hand='old'] { --size: 20px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter-out { animation: letter-out .55s cubic-bezier(.2,.8,.3,1) .15s both; }
+}
+@keyframes letter-out { from { transform: translateX(-45%) rotate(-3deg) scale(.6, .35); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
 
 /* Evening news TV set (day summary). Fixed illustration colours. */
 .tv-set { padding: 8px; border-radius: 14px; background: linear-gradient(#2b2b33, #17171c); box-shadow: inset 0 0 0 2px #3a3a44, 0 6px 18px rgb(0 0 0 / .4); }

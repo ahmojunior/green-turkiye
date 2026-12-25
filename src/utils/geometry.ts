@@ -107,6 +107,14 @@ const subpaths = (d: string): Ring[] => {
     return rings;
 };
 
+/** Bounding box of a set of province outlines, as an SVG viewBox string with padding. */
+export const viewBoxOf = (paths: string[], pad = 12): string => {
+    const boxes = paths.flatMap(d => subpaths(d).map(r => r.box));
+    const x = Math.min(...boxes.map(b => b.minX)) - pad;
+    const y = Math.min(...boxes.map(b => b.minY)) - pad;
+    return `${x} ${y} ${Math.max(...boxes.map(b => b.maxX)) + pad - x} ${Math.max(...boxes.map(b => b.maxY)) + pad - y}`;
+};
+
 // Standard even-odd ray cast. Province outlines here are simple closed polygons.
 const isInside = (points: number[][], px: number, py: number): boolean => {
     let inside = false;
@@ -207,9 +215,9 @@ export const getProvinceSlots = (countryId: string | null | undefined): Map<stri
     return slots;
 };
 
-/** The main anchor of every province of a country, keyed by province name. */
-export const getProvinceCentres = (countryId: string | null | undefined): Map<string, MapPoint> =>
-    new Map([...getProvinceSlots(countryId)].map(([name, slots]) => [name, slots[0]]));
+// Shetland sits at the very top of the framed UK map (MAP_FRAME), under the HUD's
+// buttons, so no crisis or project is placed there. No event names it.
+const NO_PINS = new Set(['Shetland Islands']);
 
 const regionCache = new Map<string, { anchors: MapPoint[]; spawns: MapPoint[] }>();
 
@@ -223,7 +231,7 @@ const regionGeometry = (countryId: string | null | undefined, regionId: string |
 
     const slots = getProvinceSlots(country.id);
     const names = [...new Set(
-        country.provincePaths.filter(p => p.region === regionId).map(p => p.name)
+        country.provincePaths.filter(p => p.region === regionId && !NO_PINS.has(p.name)).map(p => p.name)
     )];
 
     const byX = (a: MapPoint, b: MapPoint) => a.x - b.x || a.y - b.y;

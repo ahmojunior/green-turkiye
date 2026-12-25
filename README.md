@@ -1,7 +1,7 @@
 
 <div align="center">
 
-  # Green Turkiye
+  # Yeshil
 
   ![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
   ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ahmojunior/green-turkiye/main/banner.png" alt="New Update on Green Turkiye" />
+  <img src="https://raw.githubusercontent.com/ahmojunior/green-turkiye/main/banner.png" alt="New Update on Yeshil" />
 </p>
 
 ## <div align="center">👋 | Hello!</div>
@@ -21,7 +21,7 @@ I'm [**Ahmet**](https://github.com/ahmojunior), a student who loves coding.
 
 ## <div align="center">About the Project</div>
 
-**Green Turkiye** is a strategy game that aims to raise awareness about environmental pollution and its possible solutions.
+**Yeshil** (from *yeşil*, Turkish for "green"; formerly Green Turkiye) is a strategy game that aims to raise awareness about environmental pollution and its possible solutions.
 
 Players first select a **region** on the interactive map. Each region presents unique environmental challenges from **landslides in the Black Sea** to **droughts in Central Anatolia**.
 
@@ -105,4 +105,5 @@ This project is licensed under the GNU Affero General Public License v3.0 | chec
   <i>This project includes images and/or vectors provided from <a href="https://www.vecteezy.com/">Vecteezy.com</a></i><br>
   <i>This project includes vectors of maps provided from <a href="https://www.simplemaps.com/">simplemaps.com</a></i><br>
   <i>This project includes icons of country maps provided from <b><a href="https://www.flaticon.com/">Flaticon</a></b> by <a href="https://www.flaticon.com/free-icons/germany">Three Musketeers</a> and <a href="https://www.flaticon.com/free-icons/turkey">Ranah Pixel Studio</a></i><br>
+  <i>Map relief and sea depth are derived from the <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> open dataset: global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration; GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich; Norway terrain data © Kartverket; United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved. Coastlines from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</i><br>
 </div>

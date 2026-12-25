@@ -24,7 +24,7 @@ Telemetri yok. Bu ölçütleri 3–5 öğrenciyle telefonda yapılan playtestler
 ## İlkeler
 
 - **Oyun gösterir, metin anlatmaz.** Rüşvet seçilirse haritadaki nehir kahverengiye döner. Bunu açıklayan bir paragraf olmaz.
-- **İpuçları tek satırdır.** Mektuplar uzun ve gerçekçi olabilir, ama önemli cümleler fosforlu kalemle vurgulanır. Göz gezdiren oyuncu yalnızca vurguyu okur.
+- **İpuçları tek satırdır.** Mektuplar uzun ve gerçekçi olabilir, ama önemli cümlenin altı kırmızı kalemle çizilir. Göz gezdiren oyuncu yalnızca o cümleyi okur.
 - **Oyuncu suç ortağıdır ve oyun unutmaz.** Seçimler daha sonra karakterlerin ağzından, haberlerde ve oyunun sonunda geri döner.
 - **Puan, rozet ve XP yok.** Tekrar oynama sebebi içeriktir: farklı sonlar, farklı mektuplar.
 - **Doğru olmayan nedensellik iddiası yok.** Oyun "bu, şu kararın sonucuydu" diyorsa bu kayıtla kanıtlanabilir olmalı.
@@ -66,7 +66,6 @@ Hiçbir şeyi değiştirmeden mevcut sürümü 3–5 öğrenciye telefonda oynat
   | Node ilk kez büyüdü | "Bekleyen krizler büyür." |
   | Bir stat ilk kez kritik seviyeye düştü | Barı gösterir, tek satır açıklama yapar. |
   | Bütçe ilk kez azaldı | Vergi panelini açar: "Vergi para getirir, mutluluğu düşürür." |
-  | İlk gecikmeli etki geldi | "Bu, birkaç gün önceki kararın." |
 
 - Stat barına dokununca tek satırlık açıklama çıkar.
 - "Mikey'i sustur" seçeneği eklenir.
@@ -101,8 +100,8 @@ CİMER benzeri, halktan gelen mektuplar.
 
 - Her bölgede 2–3 sabit, isimli karakter olur (ör. Rize'den balıkçı Hasan amca). Mektupları oyuncunun kararlarına göre değişir: önce "Dere tertemiz, şükür", sonra "Balık kalmadı evlat".
 - **Karakterler hatırlar:** "Geçen ay o fabrikaya göz yumdunuz."
-- Mektuplar uzun ve gerçekçi olabilir. **Önemli cümleler fosforlu kalemle vurgulanır.**
-- Mektup, geldiği ilden haritada bir baloncukla çıkar.
+- Mektuplar uzun ve gerçekçi olabilir. **Önemli cümlenin altı kırmızı kalemle çizilir.** Herkesin kendi el yazısı, tanıtımı ve notu vardır (`src/data/letters.ts`).
+- Mektup, gün bitince "gün bitti" ekranından önce zarfı, pulu ve posta damgasıyla açılır.
 - **Gecikmeli bedeli mektup getirir.** Üç gün önce rüşvet alındıysa bugün "Nehir kokuyor" mektubu gelir. Kirliliğin bir stok olduğu, bir akış olmadığı böyle öğretilir.
 
 ### Haber bandı (genel tablo)
@@ -116,7 +115,7 @@ Ekranın altında, Mikey'in okuduğu tek satırlık haberler. Modal değildir, o
 
 ### Gün sonu özeti
 
-Her gün kısa bir ekranla biter: günün mektupları, bir manşet ve kasa durumu. Papers, Please'teki gün sonu ritmi gibi. Faz 1'deki tur yapısının doğal parçasıdır.
+Önce günün mektubu okunur, sonra gün kısa bir ekranla biter: bir manşet ve kasa durumu. Papers, Please'teki gün sonu ritmi gibi. Faz 1'deki tur yapısının doğal parçasıdır.
 
 **Bitti sayılır:** Playtestte oyuncuya gecikmeli bir etkiden sonra "Bu neden oldu?" diye sorulduğunda doğru kararı gösterebildiğinde.
 
