@@ -1,4 +1,5 @@
-import type { EventChoice, LetterKind, LocalizedText } from '../types';
+import type { EventChoice, LocalizedText } from '../types';
+import { TUNING } from '../utils/gameLogic';
 
 // Story content for the consequence channels (ROADMAP Faz 4–5): the citizens
 // who write letters, the letter templates, the news ticker and the endings.
@@ -17,6 +18,10 @@ export const isDirtyDeal = (c: EventChoice) =>
 /** A real clean-up that does not pay for itself. */
 export const isCleanChoice = (c: EventChoice) =>
     !isDirtyDeal(c) && (c.effects.cleanliness ?? 0) >= 10 && (c.effects.budget ?? 0) <= 0;
+
+/** What a clean choice brings back to the treasury a few days later. */
+export const paybackOf = (c: EventChoice): number =>
+    isCleanChoice(c) ? Math.round(-(c.effects.budget ?? 0) * TUNING.paybackShare) : 0;
 
 // ---------------------------------------------------------------------------
 // Citizens: two per region, each tied to a province on the map.
@@ -116,78 +121,6 @@ export const CHARACTERS: Record<string, Character[]> = {
 
 export const findCharacter = (id: string): Character | undefined =>
     Object.values(CHARACTERS).flat().find(ch => ch.id === id);
-
-// ---------------------------------------------------------------------------
-// Letter templates. {days} and {event} are filled at render time. The body can
-// run long; the highlight is the one sentence a skimming player must not miss.
-// A delayed letter's highlight is the consequence message of the event itself.
-// ---------------------------------------------------------------------------
-
-export const LETTERS: Record<LetterKind, { body: LocalizedText; highlight?: LocalizedText }> = {
-    delayed: {
-        body: {
-            tr: 'Size buradan yazıyorum. {days} gün önce "{event}" konusunda bir karar verdiniz. O gün burada kimse pek bir şey fark etmedi, hayat devam etti. Bugün durum farklı.',
-            en: 'I am writing to you from here. {days} days ago you made a decision about "{event}". Nobody here noticed much that day; life went on. Today it is different.',
-            de: 'Ich schreibe Ihnen von hier. Vor {days} Tagen haben Sie über „{event}“ entschieden. Damals hat hier kaum jemand etwas gemerkt, das Leben ging weiter. Heute ist es anders.',
-        },
-    },
-    dirty: {
-        body: {
-            tr: 'Size buradan yazıyorum. "{event}" meselesinde paranın tarafını tuttunuz. Herkes duydu, kimse yüksek sesle bir şey demedi. Ama çarşıda, kahvede, okul kapısında konuşuluyor.',
-            en: 'I am writing to you from here. On "{event}" you sided with the money. Everyone heard; nobody said anything out loud. But people talk about it at the market, at the café, at the school gate.',
-            de: 'Ich schreibe Ihnen von hier. Bei „{event}“ haben Sie sich für das Geld entschieden. Alle haben es gehört, niemand hat laut etwas gesagt. Aber auf dem Markt, im Café und am Schultor wird darüber geredet.',
-        },
-        highlight: {
-            tr: '{days} gün önce o şirkete göz yumdunuz. Biz unutmadık.',
-            en: '{days} days ago you looked the other way for that company. We have not forgotten.',
-            de: 'Vor {days} Tagen haben Sie bei dieser Firma weggesehen. Wir haben es nicht vergessen.',
-        },
-    },
-    cleanGood: {
-        body: {
-            tr: 'Uzun zamandır yazmak istiyordum. Bu sabah erkenden yola çıktım, dere kenarında çocuklar oynuyordu. Yıllardır görmediğim bir şeydi bu. Komşular da fark etti, kimse inanamıyor.',
-            en: 'I have meant to write for a long time. I set off early this morning and children were playing by the stream. I had not seen that in years. The neighbours noticed too; nobody can quite believe it.',
-            de: 'Ich wollte Ihnen schon lange schreiben. Heute früh war ich unterwegs, und am Bach spielten Kinder. Das habe ich seit Jahren nicht gesehen. Die Nachbarn haben es auch bemerkt, keiner kann es glauben.',
-        },
-        highlight: {
-            tr: 'Dere tertemiz, şükür. Böyle devam edin.',
-            en: 'The stream is clean again. Please keep going.',
-            de: 'Der Bach ist wieder sauber. Bitte machen Sie weiter so.',
-        },
-    },
-    cleanBad: {
-        body: {
-            tr: 'Kötü haberle yazdığım için kusura bakmayın. Bu sabah suyun rengi yine değişikti, koku eve kadar geliyor. Komşular taşınmayı konuşuyor. Ben buradan bir yere gitmek istemiyorum.',
-            en: 'Forgive me for writing with bad news. This morning the water was a strange colour again, and the smell reaches the house. The neighbours are talking about moving away. I do not want to leave.',
-            de: 'Verzeihen Sie, dass ich mit schlechten Nachrichten schreibe. Heute Morgen hatte das Wasser wieder eine seltsame Farbe, der Geruch kommt bis ins Haus. Die Nachbarn reden vom Wegziehen. Ich will hier nicht weg.',
-        },
-        highlight: {
-            tr: 'Balık kalmadı. Lütfen bir şey yapın.',
-            en: 'The fish are gone. Please do something.',
-            de: 'Die Fische sind weg. Bitte tun Sie etwas.',
-        },
-    },
-    happyBad: {
-        body: {
-            tr: 'Fiyatlar artıyor, işler azalıyor. Pazarda herkes aynı şeyi konuşuyor. Kimse sizi kötü biri sanmıyor ama bizi duymadığınızı düşünüyoruz.',
-            en: 'Prices are going up and work is drying up. Everyone at the market says the same thing. Nobody thinks you are a bad person, but we feel you are not listening.',
-            de: 'Die Preise steigen, die Arbeit wird weniger. Auf dem Markt sagen alle dasselbe. Niemand hält Sie für einen schlechten Menschen, aber wir haben das Gefühl, dass Sie uns nicht zuhören.',
-        },
-        highlight: {
-            tr: 'Geçinemiyoruz. Sesimizi duyun.',
-            en: 'We cannot make ends meet. Hear us.',
-            de: 'Wir kommen nicht mehr über die Runden. Hören Sie uns.',
-        },
-    },
-    // The highlight comes from PROJECT_LETTERS: each regional project has its own voice.
-    project: {
-        body: {
-            tr: 'Bugün "{project}" tamamlandı, haberini duyunca hemen oturup yazdım. Başta kimse inanmamıştı, "yine bir tabela asıp gidecekler" demiştik. Yanılmışız.',
-            en: 'Today "{project}" was finished, and when I heard, I sat down to write straight away. At first nobody believed in it; we said "they will put up a sign and leave". We were wrong.',
-            de: 'Heute wurde „{project}“ fertiggestellt, und als ich davon hörte, habe ich mich sofort hingesetzt und geschrieben. Anfangs hat niemand daran geglaubt; wir sagten: „Die stellen ein Schild auf und verschwinden.“ Wir haben uns geirrt.',
-        },
-    },
-};
 
 // ---------------------------------------------------------------------------
 // Who writes when a regional project opens, and the line they underline. The

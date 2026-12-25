@@ -2,7 +2,8 @@ import type { Lang } from '../contexts/language-context';
 import type { Letter, NewsItem } from '../types';
 import { EVENTS } from '../data/events';
 import { PROJECTS } from '../data/projects';
-import { HEADLINES, LETTERS, PROJECT_LETTERS, findCharacter } from '../data/story';
+import { AGAIN, CAUSE_LETTERS, CLOSING, MOOD_LETTERS, VOICES } from '../data/letters';
+import { HEADLINES, PROJECT_LETTERS, findCharacter } from '../data/story';
 
 const fill = (text: string, params: Record<string, string | number>) =>
     text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
@@ -10,19 +11,32 @@ const fill = (text: string, params: Record<string, string | number>) =>
 const eventTitle = (id: string | undefined, lang: Lang) =>
     EVENTS.find(e => e.id === id)?.title[lang] ?? '';
 
-/** A letter as the player reads it: body, the highlighted line and who sent it. */
-export function letterText(letter: Letter, lang: Lang) {
-    const template = LETTERS[letter.kind];
+/**
+ * A letter as the player reads it. `letters` is the run's whole mailbag: people
+ * introduce themselves once, and a second letter of a kind is worded differently.
+ */
+export function letterText(letter: Letter, letters: Letter[], lang: Lang) {
     const character = findCharacter(letter.characterId);
+    const voice = VOICES[letter.characterId];
+    const earlier = letters.slice(0, letters.findIndex(l => l.id === letter.id));
+    const { kind } = letter;
+    const part = kind === 'cleanGood' || kind === 'cleanBad' || kind === 'happyBad'
+        ? MOOD_LETTERS[kind][voice.outlook]
+        : CAUSE_LETTERS[kind][earlier.filter(l => l.kind === kind).length % CAUSE_LETTERS[kind].length];
+    const good = kind === 'cleanGood' || kind === 'project';
     const params = {
         days: letter.causeDay !== undefined ? letter.day - letter.causeDay : 0,
         event: eventTitle(letter.eventId, lang),
         project: PROJECTS.find(p => p.id === letter.projectId)?.name[lang] ?? '',
     };
-    const highlight = letter.message ?? PROJECT_LETTERS[letter.projectId ?? '']?.highlight;
+    const line = letter.message ?? PROJECT_LETTERS[letter.projectId ?? '']?.highlight ?? part.line;
     return {
-        body: fill(template.body[lang], params),
-        highlight: highlight ? highlight[lang] : fill(template.highlight?.[lang] ?? '', params),
+        hand: voice.hand,
+        intro: (earlier.some(l => l.characterId === letter.characterId) ? AGAIN : voice.intro)[lang],
+        body: fill(part.body[lang], params),
+        line: fill(line?.[lang] ?? '', params),
+        closing: CLOSING[good ? 'good' : 'bad'][lang],
+        ps: good ? voice.ps[lang] : null,
         name: character?.name ?? '',
         role: character?.role[lang] ?? '',
         province: character?.province ?? '',

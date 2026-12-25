@@ -4,6 +4,7 @@ import { gameReducer, INITIAL_STATE } from '../src/reducers/gameReducer';
 import { COUNTRIES } from '../src/data/countries';
 import { getProjectsForRegion } from '../src/data/projects';
 import { TaxRate } from '../src/types/enums';
+import { isDirtyDeal, paybackOf } from '../src/data/story';
 import type { EventChoice, GameState } from '../src/types';
 
 // Rough seconds a player spends per action, used only to estimate a run's length.
@@ -18,6 +19,7 @@ export interface Policy {
 
 const total = (c: EventChoice, withDelayed: boolean) => {
     const sum = { budget: c.effects.budget ?? 0, happiness: c.effects.happiness ?? 0, cleanliness: c.effects.cleanliness ?? 0 };
+    if (withDelayed) sum.budget += paybackOf(c);
     if (withDelayed) for (const d of c.delayed ?? []) {
         sum.budget += d.effects.budget ?? 0;
         sum.happiness += d.effects.happiness ?? 0;
@@ -33,8 +35,15 @@ const smart: Policy['choose'] = (s, cs) => argmax(cs.map(c => {
     return t.budget / (s.budget < 200 ? 4 : 12) + t.happiness * (100 / Math.max(10, s.happiness)) + t.cleanliness * (100 / Math.max(10, s.cleanliness));
 }));
 
+// The same player, but one who never takes a dirty deal unless nothing else is offered.
+const honest: Policy['choose'] = (s, cs) => {
+    const ok = cs.filter(c => !isDirtyDeal(c));
+    return ok.length ? cs.indexOf(ok[smart(s, ok)]) : smart(s, cs);
+};
+
 export const POLICIES: Record<string, Policy> = {
     smart: { choose: smart },
+    honest: { choose: honest },
     // Always takes the bribe when one is offered, otherwise the most money.
     bribe: { choose: (_s, cs) => { const b = cs.findIndex(c => c.bribe); return b >= 0 ? b : argmax(cs.map(c => total(c, true).budget)); } },
     // Never bribes; always the cleanest option.

@@ -1,12 +1,56 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Country, Region } from '../types';
 import { COUNTRIES } from '../data/countries';
 import { TUNING } from '../utils/gameLogic';
 import { CountryMap } from './CountryMap';
+import { Wordmark } from './Wordmark';
 import { TacticalBackground } from './TacticalBackground';
 import { Map, ArrowLeft, ArrowRight, Play, HelpCircle, Users, X, Target, AlertTriangle, Scale, Siren, Lightbulb, RotateCw } from 'lucide-react';
 import { sfx } from '../utils/sfx';
 import { useLanguage } from '../contexts/language-context';
+import { MAP_FRAME, REGION_COLOR } from '../data/mapPalette';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { getRegionPoints } from '../utils/geometry';
+
+// Region name tags for the map: name plus one to three dots for difficulty.
+const DOTS: Record<string, { n: number; color: string }> = {
+  Kolay: { n: 1, color: '#2F8F4E' }, Orta: { n: 2, color: '#C98A12' }, Zor: { n: 3, color: '#C93A2B' },
+};
+const shortName = (name: string) => name.replace(/ Bölgesi$| Region$|^Region /, '');
+// Long names on small neighbouring regions run into each other: moved apart, in map %.
+const LABEL_NUDGE: Record<string, [number, number]> = {
+  badenwuerttemberg: [-9, 4], bayern: [6, 0], rheinmain: [-6, 0], wales: [-10, 1], midlands: [5, -1], 'southern-england': [3, 2],
+};
+const labelPoint = (countryId: string, regionId: string) => {
+  const pts = getRegionPoints(countryId, regionId);
+  const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+  const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const [dx, dy] = LABEL_NUDGE[regionId] ?? [0, 0];
+  return { x: cx + dx, y: cy + dy };
+};
+const TRAITS = ['budgetMultiplier', 'cleanlinessDecayMultiplier', 'happinessDecayMultiplier', 'eventFrequencyMultiplier'] as const;
+
+function RegionTraits({ region }: { region: Region }) {
+  const { t } = useLanguage();
+  return (
+    <dl className="grid grid-cols-4 gap-x-6 gap-y-3 mt-4 max-md:grid-cols-2 max-md:mt-3 max-md:gap-y-2">
+      {TRAITS.map(k => {
+        const v = region.modifiers?.[k] ?? 1;
+        const level = v < 0.95 ? 'low' : v > 1.05 ? 'high' : 'mid';
+        const good = k === 'budgetMultiplier' ? v > 1.05 : v < 0.95;
+        const color = level === 'mid' ? '#AFC3C8' : good ? '#5CC97A' : '#FF8A5C';
+        return (
+          <div key={k}>
+            <dt className="text-sm text-slate-300">{t(`trait.${k}`)}</dt>
+            <dd className="font-bold text-sm" style={{ color }}>{t(`trait.${level}`)}
+              <span className="block mt-1 h-1.5 rounded-full bg-white/15"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (v - 0.4) / 1.3 * 100)}%`, background: color }} /></span>
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
 
 interface MainMenuProps {
   onStart: (country: Country, region: Region) => void;
@@ -25,6 +69,15 @@ export function MainMenu({ onStart }: MainMenuProps) {
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const { lang, setLang, t } = useLanguage();
+  // The menu's map suits the screen: wide Turkey beside the menu, tall UK above it.
+  const upright = useMediaQuery('(orientation: portrait)');
+  const menuCountry = COUNTRIES.find(c => c.id === (upright ? 'uk' : 'turkey'))!;
+
+  // Once a region is picked the phone list is a single scrolling row.
+  const regionListRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    regionListRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [selectedRegionId]);
 
   // The menu is portrait-only — actively lock back to portrait (undoing the game
   // screen's landscape lock), covering every path back here (game over, victory,
@@ -58,7 +111,6 @@ export function MainMenu({ onStart }: MainMenuProps) {
 
   const selectedCountry = COUNTRIES.find(c => c.id === selectedCountryId);
   const selectedRegion = selectedCountry?.regions.find(r => r.id === selectedRegionId);
-  const langIndex = LANGUAGES.findIndex(l => l.code === lang);
 
   // The goal paragraph interleaves plain text with <strong> emphasis, so split
   // the translated template on its placeholder tokens (they appear in the same
@@ -86,66 +138,47 @@ export function MainMenu({ onStart }: MainMenuProps) {
       <TacticalBackground />
 
       {/* ===================== SPLASH SCREEN ===================== */}
+      {/* Beside the map on wide screens, below it on upright ones; `short` tightens small
+          phones. The map stays up behind the help and about windows. */}
+      {(phase === 'SPLASH' || phase === 'HELP' || phase === 'CREDITS') && (
+        <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="menu-revive absolute inset-y-0 left-[30%] -right-[6%] portrait:inset-x-0 portrait:bottom-[59%] short:bottom-[66%]">
+            <CountryMap countryId={menuCountry.id} provincePaths={menuCountry.provincePaths} viewBoxWidth={menuCountry.viewBoxWidth} viewBoxHeight={menuCountry.viewBoxHeight} interactive={false} />
+          </div>
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#0b2c3cf2_0%,#0b2c3cd9_26%,#0b2c3c00_52%)] portrait:bg-[linear-gradient(0deg,#0b2c3c_0%,#0b2c3cf2_48%,#0b2c3c00_66%)] short:bg-[linear-gradient(0deg,#0b2c3c_0%,#0b2c3cf2_60%,#0b2c3c00_80%)]" />
+        </div>
+      )}
       {phase === 'SPLASH' && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center p-4">
-          {/* Glassmorphism Container */}
-          <div className="glass-panel flex flex-col items-center gap-8 px-8 py-12 max-w-lg w-full animate-fade-in">
-            {/* Logo */}
-            <img
-              src={import.meta.env.BASE_URL + 'logo.png'}
-              alt={t('menu.logoAlt')}
-              className="w-48 h-48 object-contain drop-shadow-[0_0_30px_rgba(34,197,94,0.4)] animate-float"
-            />
+        <div className="absolute inset-0 z-30 flex flex-col justify-center px-[6vw] overflow-y-auto portrait:justify-end portrait:px-6 portrait:pb-10 short:pb-5">
+          <div className="w-full max-w-[400px] portrait:max-w-[440px] portrait:mx-auto portrait:text-center">
+            <img src={import.meta.env.BASE_URL + 'logo.png'} alt="" className="w-28 h-28 object-contain -ml-3 portrait:mx-auto portrait:w-24 portrait:h-24 short:w-16 short:h-16" />
+            <h1 aria-label={t('menu.title')} className="mt-2 text-white">
+              <Wordmark className="h-auto w-[clamp(15rem,24vw,21rem)] -ml-1 portrait:mx-auto short:w-48" />
+            </h1>
+            <p className="mt-3 text-lg text-[#D3E4E6] font-medium text-balance short:mt-1 short:text-base">{t('menu.tagline')}</p>
 
-            {/* Title */}
-            <div className="text-center">
-              <h1 className="text-4xl font-black text-white tracking-tight mb-1">
-                {t('menu.title')}
-              </h1>
-              <p className="text-slate-400 text-sm font-medium whitespace-nowrap max-sm:whitespace-normal">
-                {t('menu.tagline')}
-              </p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col gap-3 w-full mt-2">
-              <button
-                onClick={handlePlayClick}
-                className="menu-btn menu-btn-primary"
-              >
-                <Play className="w-5 h-5" />
-                {t('menu.play')}
-              </button>
-
-              <button
-                onClick={() => { sfx.menuClick(); setPhase('HELP'); }}
-                className="menu-btn menu-btn-secondary"
-              >
+            <button onClick={handlePlayClick} className="menu-btn menu-btn-sun mt-8 short:mt-5 w-full !py-4 !text-xl">
+              <Play className="w-6 h-6" fill="currentColor" />
+              {t('menu.play')}
+            </button>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <button onClick={() => { sfx.menuClick(); setPhase('HELP'); }} className="menu-btn menu-btn-sea !px-2 short:!text-sm">
                 <HelpCircle className="w-5 h-5" />
                 {t('menu.howToPlay')}
               </button>
-
-              <button
-                onClick={() => { sfx.menuClick(); setPhase('CREDITS'); }}
-                className="menu-btn menu-btn-secondary"
-              >
+              <button onClick={() => { sfx.menuClick(); setPhase('CREDITS'); }} className="menu-btn menu-btn-sea !px-2 short:!text-sm">
                 <Users className="w-5 h-5" />
                 {t('menu.about')}
               </button>
             </div>
 
-            {/* Language Slider */}
-            <div className="relative flex w-full max-w-[220px] bg-white/5 border border-white/10 rounded-full p-1">
-              <div
-                className="absolute inset-y-1 left-1 rounded-full bg-white/15 transition-transform duration-300 ease-out"
-                style={{ width: 'calc((100% - 8px) / 3)', transform: `translateX(${langIndex * 100}%)` }}
-              />
+            <div className="mt-6 short:mt-3 flex gap-1 portrait:justify-center">
               {LANGUAGES.map((l) => (
                 <button
                   key={l.code}
+                  aria-pressed={lang === l.code}
                   onClick={() => { sfx.menuClick(); setLang(l.code); }}
-                  className={`relative z-10 flex-1 py-1.5 text-sm font-bold rounded-full transition-colors ${lang === l.code ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-                    }`}
+                  className={`min-w-11 h-11 px-3 text-sm font-bold rounded-full cursor-pointer transition-colors ${lang === l.code ? 'bg-white text-[#17323D]' : 'text-[#D3E4E6] hover:bg-white/10'}`}
                 >
                   {l.label}
                 </button>
@@ -158,7 +191,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {/* ===================== HELP MODAL ===================== */}
       {phase === 'HELP' && (
         <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
-          <div className="glass-panel animate-fade-in max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
+          <div className="glass-panel animate-fade-in !bg-[#0E2A36] max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
               aria-label={t('menu.back')}
@@ -268,7 +301,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {/* ===================== CREDITS MODAL ===================== */}
       {phase === 'CREDITS' && (
         <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
-          <div className="glass-panel animate-fade-in max-w-lg w-full px-8 py-8 relative">
+          <div className="glass-panel animate-fade-in !bg-[#0E2A36] max-w-lg w-full px-8 py-8 relative">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
               aria-label={t('menu.back')}
@@ -293,7 +326,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
               <p className="text-slate-400 text-xs">
                 {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a> / <a href="https://github.com/duman-dev" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>duman-dev</a>
               </p>
-              <p className="text-slate-500 text-xs">v0.2 • 2026</p>
+              <p className="text-slate-500 text-xs">v0.4 • 2026</p>
             </div>
           </div>
         </div>
@@ -313,21 +346,20 @@ export function MainMenu({ onStart }: MainMenuProps) {
           </div>
 
           <div className="absolute inset-0 z-20 flex items-center justify-center p-4 max-sm:items-start max-sm:pt-20 max-sm:overflow-y-auto">
-            <div className="glass-panel flex flex-col items-center gap-6 px-8 py-10 max-w-xl w-full animate-fade-in">
-              <h2 className="text-2xl font-bold text-white">{t('menu.countrySelect.title')}</h2>
+            <div className="flex flex-col items-center gap-10 max-sm:gap-5 w-full max-w-5xl animate-fade-in">
+              <h2 className="font-bold text-white text-4xl max-sm:text-2xl">{t('menu.countrySelect.title')}</h2>
               <div className="grid grid-cols-3 gap-4 w-full max-sm:grid-cols-1 max-sm:gap-3">
                 {COUNTRIES.map(country => (
                   <button
                     key={country.id}
                     onClick={() => handleCountrySelect(country.id)}
-                    className="flex flex-col items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl py-6 transition-colors cursor-pointer"
+                    className="flex flex-col items-center justify-end gap-4 rounded-2xl p-5 h-80 bg-[#12495A] hover:bg-[#1A5D70] transition-colors cursor-pointer max-sm:flex-row max-sm:justify-start max-sm:h-28 max-sm:p-4"
                   >
-                    <img
-                      src={import.meta.env.BASE_URL + country.icon}
-                      alt={country.name[lang]}
-                      className="w-12 h-12 object-contain rounded-full shadow-lg"
-                    />
-                    <span className="text-white font-bold">{country.name[lang]}</span>
+                    <svg viewBox={(MAP_FRAME[country.id] ?? [0, 0, country.viewBoxWidth, country.viewBoxHeight]).join(' ')} className="overflow-visible flex-1 min-h-0 w-full max-sm:w-32 max-sm:h-full max-sm:flex-none" aria-hidden="true">
+                      <path d={country.provincePaths.map(p => p.d).join('')} fill="none" stroke="#0A2F3C" strokeOpacity={0.5} strokeWidth={country.viewBoxHeight / 45} transform={`translate(0 ${country.viewBoxHeight / 60})`} />
+                      {country.provincePaths.map((p, i) => <path key={i} d={p.d} fill={REGION_COLOR[p.region]} stroke={REGION_COLOR[p.region]} strokeWidth={1.5} />)}
+                    </svg>
+                    <span className="text-white font-bold text-xl">{country.name[lang]}</span>
                   </button>
                 ))}
               </div>
@@ -350,31 +382,55 @@ export function MainMenu({ onStart }: MainMenuProps) {
           </div>
 
           {/* Map Area — centered */}
-          <div className="flex-1 relative flex items-center justify-center z-10">
+          <div className="flex-1 min-h-0 relative flex items-center justify-center z-10 max-md:mt-14">
             <CountryMap
+              countryId={selectedCountry.id}
               provincePaths={selectedCountry.provincePaths}
               viewBoxWidth={selectedCountry.viewBoxWidth}
               viewBoxHeight={selectedCountry.viewBoxHeight}
               onRegionSelect={(id) => { sfx.menuClick(); setSelectedRegionId(id); }}
               selectedRegionId={selectedRegionId}
-            />
+            >
+              <div className="absolute inset-0 pointer-events-none max-md:hidden">
+                {selectedCountry.regions.map(r => {
+                  const at = labelPoint(selectedCountry.id, r.id);
+                  const d = DOTS[r.difficulty];
+                  const on = r.id === selectedRegionId;
+                  return (
+                    <span key={r.id} style={{ left: `${at.x}%`, top: `${at.y}%` }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 font-bold shadow-md text-sm text-[#17323D] ${on ? 'bg-[#F5C33B] z-10' : 'bg-white/92'}`}>
+                      {shortName(r.name[lang])}
+                      <span className="flex gap-0.5">{[1, 2, 3].map(i => <span key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: i <= d.n ? (on ? '#17323D' : d.color) : '#17323D2E' }} />)}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            </CountryMap>
 
             {/* Helper Text */}
             {!selectedRegionId && (
-              <div className="absolute bottom-10 animate-bounce text-gray-400 font-medium">
-                {t('menu.selectRegionHint')}
-              </div>
+              <p className="absolute bottom-6 rounded-full bg-[#0E2A36] px-5 py-2 text-white font-bold max-md:hidden">{t('menu.selectRegionHint')}</p>
             )}
+          </div>
+
+          {/* On a phone the map is too small to tap, so the regions are also a list. */}
+          <div ref={regionListRef} className={`hidden max-md:flex gap-2 px-4 py-3 relative z-20 ${selectedRegion ? 'overflow-x-auto [scrollbar-width:none]' : 'flex-wrap justify-center pb-8'}`}>
+            {selectedCountry.regions.map(r => (
+              <button key={r.id} aria-pressed={r.id === selectedRegionId} onClick={() => { sfx.menuClick(); setSelectedRegionId(r.id); }}
+                className={`h-11 px-4 shrink-0 whitespace-nowrap rounded-full font-bold text-sm flex items-center gap-2 ${r.id === selectedRegionId ? 'bg-[#F5C33B] text-[#17323D]' : 'bg-[#12495A] text-white'}`}>
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: REGION_COLOR[r.id] }} />{shortName(r.name[lang])}
+              </button>
+            ))}
           </div>
 
           {/* Selected Region Info Panel */}
           {selectedRegion && (
-            <div className="absolute bottom-0 left-0 w-full glass-panel !rounded-none !rounded-t-2xl p-8 max-sm:p-5 z-50 animate-slide-up">
-              <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 max-sm:gap-4">
+            <div className="flex-none relative w-full rounded-t-2xl z-50 animate-slide-up bg-[#0E2A36] px-8 py-6 max-md:px-5 max-md:py-4">
+              <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 md:gap-14">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
                     <Map className="w-6 h-6 text-green-400" />
-                    <h3 className="text-3xl font-bold text-white max-sm:text-2xl">{selectedRegion.name[lang]}</h3>
+                    <h3 className="text-3xl max-md:text-2xl font-bold text-white">{selectedRegion.name[lang]}</h3>
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-bold ml-2 ${selectedRegion.difficulty === 'Kolay'
                         ? 'bg-green-500/20 text-green-400 border border-green-500/30'
@@ -386,9 +442,10 @@ export function MainMenu({ onStart }: MainMenuProps) {
                       {t(`difficulty.${selectedRegion.difficulty}`)}
                     </span>
                   </div>
-                  <p className="text-slate-300 text-lg leading-relaxed max-sm:text-base">
+                  <p className="text-slate-300 text-lg leading-relaxed max-md:text-base max-md:leading-snug">
                     {selectedRegion.description[lang]}
                   </p>
+                  <RegionTraits region={selectedRegion} />
                 </div>
 
                 <button
@@ -399,7 +456,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
                     } catch { /* orientation lock unsupported/denied — non-critical */ }
                     onStart(selectedCountry, selectedRegion);
                   }}
-                  className="group flex items-center gap-3 menu-btn menu-btn-primary !px-8 !py-4 !text-xl min-w-[200px] justify-center"
+                  className="group flex items-center gap-3 menu-btn menu-btn-primary !px-8 !py-4 !text-xl max-md:!py-3 max-md:!text-lg min-w-[200px] justify-center"
                 >
                   {t('menu.startGame')}
                   <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />

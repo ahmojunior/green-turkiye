@@ -16,7 +16,7 @@ import { EVENTS } from '../data/events';
 import { getRegion } from '../data/countries';
 import { PROJECTS } from '../data/projects';
 import { ALL_QUESTS } from '../data/quests';
-import { CHARACTERS, PROJECT_LETTERS, isCleanChoice, isDirtyDeal } from '../data/story';
+import { CHARACTERS, PROJECT_LETTERS, isCleanChoice, isDirtyDeal, paybackOf } from '../data/story';
 
 export type GameAction =
     | { type: 'START_GAME'; payload: { country: Country; region: Region; startBudget: number; seed: number } }
@@ -295,6 +295,7 @@ function reduce(state: GameState, action: GameAction): GameState {
             // Dirty deals grow Kara Holding one step each; every second clean
             // choice grows the co-op. Both make the news the same moment.
             const dirty = isDirtyDeal(choice);
+            const payback = paybackOf(choice);
             const cleanChoices = state.cleanChoices + (isCleanChoice(choice) ? 1 : 0);
             const holdingTier = dirty ? Math.min(5, state.holdingTier + 1) : state.holdingTier;
             const coopTier = Math.min(5, Math.floor(cleanChoices / 2));
@@ -321,6 +322,10 @@ function reduce(state: GameState, action: GameAction): GameState {
                         dueDay: state.day + d.inDays, effects: d.effects, message: d.message,
                         causeDay: state.day, eventId, choiceIndex: action.payload,
                     })),
+                    ...(payback > 0 ? [{
+                        dueDay: state.day + TUNING.paybackDays, effects: { budget: payback },
+                        causeDay: state.day, eventId, choiceIndex: action.payload, payback: true,
+                    }] : []),
                 ],
                 activeEvent: explain ? state.activeEvent : null,
                 pendingOutcome: explain
@@ -346,8 +351,10 @@ function reduce(state: GameState, action: GameAction): GameState {
             const cleanlinessDecay = TUNING.cleanlinessDecayPerDay * (modifiers?.cleanlinessDecayMultiplier ?? 1);
 
             let nextBudget = state.budget + dailyBudgetChange + passive.budget;
-            let nextHappiness = state.happiness + dailyHappinessChange + passive.happiness - happinessDecay;
-            // Kara Holding's plants pollute every day; the co-op cleans a little.
+            let nextHappiness = state.happiness + dailyHappinessChange + passive.happiness - happinessDecay
+                - TUNING.holdingUnrestPerTier * state.holdingTier;
+            // Kara Holding's plants pollute every day (and people live next to them,
+            // hence the unrest above); the co-op cleans a little.
             let nextCleanliness = state.cleanliness + passive.cleanliness - cleanlinessDecay
                 - TUNING.holdingDecayPerTier * state.holdingTier + TUNING.coopCleanPerTier * state.coopTier;
 
@@ -441,7 +448,7 @@ function reduce(state: GameState, action: GameAction): GameState {
                 const last = past[past.length - 1];
                 return past.length < TUNING.pastLetterMax && (!last || nextDay - last.day >= TUNING.pastLetterGapDays);
             };
-            for (const item of dueToday) {
+            for (const item of dueToday.filter(i => !i.payback)) {
                 if (!mayRecall()) break;
                 letters = addLetter(letters, state.regionId, 'delayed', nextDay, {
                     eventId: item.eventId, causeDay: item.causeDay, message: item.message, effects: item.effects,

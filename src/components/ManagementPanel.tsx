@@ -28,7 +28,7 @@ export function ManagementPanel() {
             {/* Tax Controls - Bottom Left */}
             <div className="absolute bottom-6 left-6 z-20 flex flex-col gap-2 max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:right-auto max-sm:bottom-24 max-sm:w-[calc(100vw-2rem)] max-sm:max-w-xs mobile-landscape:bottom-2 mobile-landscape:left-2">
                 <div className="glass-panel !rounded-xl p-4 animate-fade-in mobile-landscape:p-1.5" data-hint="tax" role="group" aria-label={t('mgmt.taxRate')}>
-                    <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2 mobile-landscape:text-[9px] mobile-landscape:mb-1">
+                    <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider mb-3 flex items-center gap-2 mobile-landscape:text-[9px] mobile-landscape:mb-1">
                         <Coins className="w-4 h-4 text-yellow-400" /> {t('mgmt.taxRate')}
                     </h3>
                     <div className="flex bg-black/40 p-1 rounded-lg border border-white/10 gap-1">
@@ -49,7 +49,7 @@ export function ManagementPanel() {
                             </button>
                         ))}
                     </div>
-                    <div className="mt-2 text-xs text-slate-500 font-medium h-4 mobile-landscape:hidden">
+                    <div className="mt-2 text-xs text-slate-200 font-medium h-4 mobile-landscape:hidden">
                         {taxRate === TaxRate.LOW && t('mgmt.taxRate.lowEffect')}
                         {taxRate === TaxRate.NORMAL && t('mgmt.taxRate.normalEffect')}
                         {taxRate === TaxRate.HIGH && t('mgmt.taxRate.highEffect')}

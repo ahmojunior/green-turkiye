@@ -135,6 +135,13 @@ export const sfx = {
     },
 
     // Crisis lifecycle
+    // An envelope landing on the desk, then the postmark thud.
+    letter() {
+        const audioCtx = getCtx();
+        if (!audioCtx || !master) return;
+        playThump(audioCtx, master, 0, 0.14, 0.35);
+        playThump(audioCtx, master, 0.2, 0.09, 0.2);
+    },
     crisisAppear() {
         playSequence([
             { freq: 440, start: 0, dur: 0.08, type: 'sine', gain: 0.18 },

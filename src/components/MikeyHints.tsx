@@ -38,9 +38,6 @@ const writeSeen = (ids: string[]) => {
 // Every hint whose trigger holds right now, in priority order.
 function activeHints(s: GameState): Hint[] {
     const out: Hint[] = [];
-    if (s.letters.some(l => l.kind === 'delayed' && !l.read)) {
-        out.push({ id: 'delayed', text: 'hint.delayed', mood: 'think', target: '[data-hint="letter"][data-kind="delayed"]' });
-    }
     if (s.cleanliness < TUNING.criticalStat) out.push({ id: 'lowCleanliness', text: 'hint.lowCleanliness', mood: 'sad', target: '[data-hint="stat-cleanliness"]' });
     if (s.happiness < TUNING.criticalStat) out.push({ id: 'lowHappiness', text: 'hint.lowHappiness', mood: 'sad', target: '[data-hint="stat-happiness"]' });
     if (s.budget < TUNING.criticalBudget) out.push({ id: 'lowBudget', text: 'hint.lowBudget', mood: 'sad', target: '[data-hint="stat-budget"]' });

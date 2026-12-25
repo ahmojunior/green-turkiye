@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { GameState } from '../types';
 import { useLanguage } from '../contexts/language-context';
-import { ENDINGS, getEnding } from '../data/story';
+import { ENDINGS, getEnding, paybackOf } from '../data/story';
+import { TUNING } from '../utils/gameLogic';
+import { formatBudget } from '../utils/format';
 import { EVENTS } from '../data/events';
 import { Mikey } from './Mikey';
 
@@ -48,6 +50,11 @@ export function GameOver({ state, onRestart }: GameOverProps) {
   }
   const dirty = state.decisions.filter(d => d.dirty).length;
   if (dirty > 0) cards.push(fill('debrief.dirty', { n: dirty, tier: state.holdingTier }));
+  // Only what has already come back.
+  const back = state.decisions
+    .filter(d => d.day + TUNING.paybackDays <= state.day)
+    .reduce((sum, d) => { const c = EVENTS.find(e => e.id === d.eventId)?.choices[d.choiceIndex]; return sum + (c ? paybackOf(c) : 0); }, 0);
+  if (back > 0) cards.push(fill('debrief.payback', { sum: formatBudget(back) }));
   if (state.coopTier > 0) cards.push(fill('debrief.coop', { n: state.cleanChoices, tier: state.coopTier }));
   if (state.completedProjectIds.length > 0) cards.push(fill('debrief.projects', { n: state.completedProjectIds.length }));
   cards.push(fill('debrief.decisions', { n: state.decisions.length, days: state.day }));

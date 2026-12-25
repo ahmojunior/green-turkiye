@@ -1,21 +1,18 @@
-import { AlertTriangle, Flame, Mail } from 'lucide-react';
-import type { GameState, Letter } from '../types';
+import { AlertTriangle, Flame } from 'lucide-react';
+import type { GameState } from '../types';
 import { useLanguage } from '../contexts/language-context';
 import { formatBudget } from '../utils/format';
-import { letterText } from '../utils/storyText';
 import { NewsTV } from './NewsTV';
 
-// The short screen that closes each day: what the day did to the three stats,
-// the letters that arrived and the evening news on TV. Tap to start the next day.
-export function DaySummary({ state, onOpenLetter, onClose }: {
+// The short screen that closes each day: what the day did to the three stats and
+// the evening news on TV. The day's letters come before it. Tap to start the next day.
+export function DaySummary({ state, onClose }: {
     state: GameState;
-    onOpenLetter: (l: Letter) => void;
     onClose: () => void;
 }) {
-    const { lang, t } = useLanguage();
+    const { t } = useLanguage();
     const report = state.dayReport;
     if (!report) return null;
-    const letters = state.letters.filter(l => l.day === state.day);
     const headlines = state.news.filter(n => n.day >= report.day);
     const delta = (v: number, fmt: (n: number) => string = n => `${Math.round(n)}`) =>
         <span className={v > 0.5 ? 'text-emerald-400' : v < -0.5 ? 'text-red-400' : 'text-slate-400'}>{v > 0 ? '+' : ''}{fmt(v)}</span>;
@@ -58,22 +55,6 @@ export function DaySummary({ state, onOpenLetter, onClose }: {
                                 {t('day.eruptTomorrow').replace('{n}', String(report.eruptTomorrow))}
                             </li>
                         )}
-                    </ul>
-                )}
-
-                {letters.length > 0 && (
-                    <ul className="space-y-2 mb-2">
-                        {letters.map(l => {
-                            const text = letterText(l, lang);
-                            return (
-                                <li key={l.id}>
-                                    <button onClick={() => onOpenLetter(l)} className="w-full text-left flex gap-2 items-start rounded-lg bg-white/5 hover:bg-white/10 p-2">
-                                        <Mail className="w-4 h-4 mt-0.5 shrink-0 text-amber-300" />
-                                        <span className="text-sm"><b>{text.name}</b>: <mark className="letter-mark">{text.highlight}</mark></span>
-                                    </button>
-                                </li>
-                            );
-                        })}
                     </ul>
                 )}
 

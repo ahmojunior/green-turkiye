@@ -170,7 +170,7 @@ export interface EventNode {
   spawnDay: number; // Game day it appeared — drives severity/escalation
 }
 
-/** A consequence booked for a later day, with the line shown when it lands. */
+/** A consequence booked for a later day, with the line its letter underlines. */
 export interface ScheduledEffect {
   dueDay: number;
   // The decision that booked it, so the game can say "this was day N's
@@ -179,7 +179,9 @@ export interface ScheduledEffect {
   eventId: string;
   choiceIndex: number;
   effects: Effects;
-  message: LocalizedText;
+  message?: LocalizedText;
+  /** Money a clean choice saves later; it comes back without a letter. */
+  payback?: boolean;
 }
 
 /** Goal completions and delayed consequences share one notification queue. */

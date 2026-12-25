@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GameEvent } from '../types';
-import { AlertTriangle, Wallet, Smile, Leaf, Lightbulb, ExternalLink, HelpCircle, Check, X, Coins } from 'lucide-react';
+import { Wallet, Smile, Leaf, Lightbulb, ExternalLink, HelpCircle, Check, X, Coins } from 'lucide-react';
 import { useGameEffects } from '../contexts/game-effects-context';
 import { useLanguage } from '../contexts/language-context';
 import { sfx } from '../utils/sfx';
 import { formatBudget } from '../utils/format';
+import { useGame } from '../hooks/useGame';
+import { CrisisScene } from './CrisisScene';
 
 interface EventModalProps {
   event: GameEvent;
@@ -63,6 +65,7 @@ export function EventModal({
 }: EventModalProps) {
   const { showFloatingText } = useGameEffects();
   const { lang, t } = useLanguage();
+  const { gameState } = useGame();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const chosen = outcomeChoiceIndex === null ? null : event.choices[outcomeChoiceIndex];
@@ -78,6 +81,9 @@ export function EventModal({
   const predicted = guess && guess.eventId === event.id ? guess.index : null;
   const canPredict = event.choices.length > 1 && event.choices.every(c => c.outcome);
   const order = useMemo(() => shuffledIndices(event.id, event.choices.length), [event.id, event.choices.length]);
+  // The data lists the cleanest option first more often than not, so the buttons
+  // are shuffled too. Another seed, or a guess would match its button's position.
+  const choiceOrder = useMemo(() => shuffledIndices(`choices:${event.id}`, event.choices.length), [event.id, event.choices.length]);
 
 
   const asking = !!outcome && canPredict && predicted === null;
@@ -201,7 +207,7 @@ export function EventModal({
         aria-modal="true"
         aria-labelledby="event-modal-title"
         aria-describedby={outcome ? 'event-modal-outcome' : 'event-modal-description'}
-        className="bg-slate-950/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-fade-in mobile-landscape:max-h-[calc(100dvh-1rem)]"
+        className="bg-[#0E2A36] border border-white/15 rounded-2xl shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-fade-in mobile-landscape:max-h-[calc(100dvh-1rem)]"
       >
 
         {/* Current stats — visible while deciding, not just on the HUD behind the backdrop */}
@@ -217,22 +223,22 @@ export function EventModal({
           </span>
         </div>
 
-        {/* Header — a crisis reads as an alarm, its explainer reads as a lesson. */}
-        <div className={`p-6 mobile-landscape:p-3 border-b flex items-start gap-4 mobile-landscape:gap-2 ${asking ? 'bg-sky-900/20 border-sky-500/20' : outcome ? 'bg-emerald-900/20 border-emerald-500/20' : 'bg-red-900/20 border-red-500/20'}`}>
-          <div className={`p-3 mobile-landscape:p-1.5 rounded-full ${asking ? 'bg-sky-500/20' : outcome ? 'bg-emerald-500/20' : 'bg-red-500/20'}`}>
-            {asking
-              ? <HelpCircle className="w-8 h-8 mobile-landscape:w-5 mobile-landscape:h-5 text-sky-400" />
-              : outcome
-                ? <Lightbulb className="w-8 h-8 mobile-landscape:w-5 mobile-landscape:h-5 text-emerald-400" />
-                : <AlertTriangle className="w-8 h-8 mobile-landscape:w-5 mobile-landscape:h-5 text-red-500" />}
+        {/* Header — a crisis opens on its place and topic, its explainer reads as a lesson. */}
+        {!outcome ? (
+          <CrisisScene event={event} countryId={gameState.countryId} regionId={gameState.regionId} />
+        ) : (
+          <div className={`p-6 mobile-landscape:p-3 border-b flex items-start gap-4 mobile-landscape:gap-2 ${asking ? 'bg-sky-900/20 border-sky-500/20' : 'bg-emerald-900/20 border-emerald-500/20'}`}>
+            <div className={`p-3 mobile-landscape:p-1.5 rounded-full ${asking ? 'bg-sky-500/20' : 'bg-emerald-500/20'}`}>
+              {asking
+                ? <HelpCircle className="w-8 h-8 mobile-landscape:w-5 mobile-landscape:h-5 text-sky-400" />
+                : <Lightbulb className="w-8 h-8 mobile-landscape:w-5 mobile-landscape:h-5 text-emerald-400" />}
+            </div>
+            <div>
+              <h2 id="event-modal-title" className="text-2xl font-bold text-white mobile-landscape:text-base">{event.title[lang]}</h2>
+              <p className="text-emerald-200/80 mt-1 mobile-landscape:text-xs mobile-landscape:mt-0.5">{chosen?.text[lang]}</p>
+            </div>
           </div>
-          <div>
-            <h2 id="event-modal-title" className="text-2xl font-bold text-white mobile-landscape:text-base">{event.title[lang]}</h2>
-            {outcome
-              ? <p className="text-emerald-200/80 mt-1 mobile-landscape:text-xs mobile-landscape:mt-0.5">{chosen?.text[lang]}</p>
-              : <p id="event-modal-description" className="text-red-200/80 mt-1 mobile-landscape:text-xs mobile-landscape:mt-0.5">{event.description[lang]}</p>}
-          </div>
-        </div>
+        )}
 
         {asking ? (
           /* Predict-then-reveal: a guess, even a wrong one, makes the explainer
@@ -312,7 +318,7 @@ export function EventModal({
         ) : (
           /* Choices */
           <div className="p-6 mobile-landscape:p-3 grid gap-3 mobile-landscape:gap-1.5">
-            {event.choices.map((choice, index) => (
+            {choiceOrder.map(index => ({ choice: event.choices[index], index })).map(({ choice, index }) => (
               <button
                 key={index}
                 onClick={(e) => handleChoiceClick(e, index)}
