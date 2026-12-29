@@ -82,6 +82,11 @@ for (const event of EVENTS) {
     }
     event.choices.forEach((choice, i) => checkText(id, `choices[${i}].text`, choice.text));
 
+    // A season that does not exist would keep the event off the map for good.
+    if (event.seasons && (event.seasons.length === 0 || event.seasons.some(s => ![0, 1, 2, 3].includes(s)))) {
+        fail(id, 'seasons must list at least one of 0 (spring) to 3 (winter)');
+    }
+
     // Delayed consequences: a message the player can tie back to the decision,
     // a day it lands on, and something to actually apply when it does.
     event.choices.forEach((choice, i) => {

@@ -41,6 +41,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'tourist-season',
+    seasons: [0, 1],
     title: { tr: 'Turist Akını', en: 'Tourist Rush', de: 'Touristenansturm' },
     description: { tr: 'Bölgeye turist yağıyor! Ekonomi için harika ama çevre kirliliği artabilir.', en: 'Tourists are pouring into the region! Great for the economy, but pollution may rise.', de: 'Touristen strömen in die Region! Großartig für die Wirtschaft, doch die Umweltverschmutzung könnte zunehmen.' },
     location: { provinces: [], nationwide: true },
@@ -70,6 +71,7 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: 'forest-fire-risk',
+    seasons: [1],
     title: { tr: 'Orman Yangını Riski', en: 'Forest Fire Risk', de: 'Waldbrandgefahr' },
     description: { tr: 'Sıcak hava dalgası orman yangını riskini artırıyor.', en: 'A heatwave is increasing the risk of forest fires.', de: 'Eine Hitzewelle erhöht die Gefahr von Waldbränden.' },
     location: { provinces: [], nationwide: true },
@@ -370,6 +372,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'hatay-belen-migration',
     regionId: 'mediterranean',
+    seasons: [0, 2],
     title: { tr: "Belen Geçidi'nde Göç Mevsimi", en: 'Migration Season at Belen Pass', de: 'Zugzeit am Belen-Pass' },
     description: { tr: "Hatay-Belen, Türkiye'nin üç büyük süzülen kuş göç boğazından biri. 2015 ilkbaharında geçitte 50 binden fazla süzülen kuş sayıldı; bunların 46 binden fazlası leylekti. Geçide yakın türbinler göç pencerelerinde risk yaratıyor.", en: 'Belen in Hatay is one of Turkey\'s three great soaring-bird bottlenecks. Over 50,000 soaring birds were counted at the pass in spring 2015, more than 46,000 of them white storks. Turbines near the pass create a risk during the migration windows.', de: 'Belen in Hatay ist einer der drei großen Zugengpässe für Segelvögel in der Türkei. Im Frühjahr 2015 wurden am Pass über 50.000 Segelvögel gezählt, davon mehr als 46.000 Weißstörche. Turbinen nahe dem Pass bergen in den Zugfenstern ein Risiko.' },
     location: { provinces: ['Hatay'] },
@@ -407,6 +410,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'adana-stubble-burning',
     regionId: 'mediterranean',
+    seasons: [1, 2],
     title: { tr: 'Anız Yakma Sorunu', en: 'Stubble Burning Problem', de: 'Problem der Stoppelfeldverbrennung' },
     description: { tr: 'Çukurova\'da hasat sonrası tarlalar yakılıyor, duman tüm şehri kapladı.', en: 'Fields in Çukurova are being burned after harvest, blanketing the whole city in smoke.', de: 'In Çukurova werden die Felder nach der Ernte abgebrannt, Rauch legt sich über die ganze Stadt.' },
     location: { provinces: ['Adana', 'Osmaniye', 'Mersin'], basin: 'Seyhan' },
@@ -465,6 +469,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'hazelnut-aflatoxin',
     regionId: 'blacksea',
+    seasons: [2],
     title: { tr: 'Fındıkta Aflatoksin', en: 'Aflatoxin in the Hazelnuts', de: 'Aflatoxin in den Haselnüssen' },
     description: { tr: 'Fındık partileri AB sınırında geri çevriliyor. Bildirimlerde öne çıkan gerekçe zirai ilaç değil aflatoksin: nemli hasat ve depoda gelişen küflerin ürettiği toksin. AB sınırı fındıkta aflatoksin B1 için 5 µg/kg düzeyindedir.', en: 'Hazelnut consignments are being turned back at the EU border. The hazard named in the notifications is not pesticide residue but aflatoxin, a toxin from moulds that grow in damp harvest and storage. The EU limit for hazelnuts is 5 µg/kg of aflatoxin B1.', de: 'Haselnusslieferungen werden an der EU-Grenze zurückgewiesen. Der genannte Gefahrstoff ist nicht Pestizidrückstand, sondern Aflatoxin, ein Gift von Schimmeln aus feuchter Ernte und Lagerung. Der EU-Grenzwert liegt bei 5 µg/kg Aflatoxin B1.' },
     location: { provinces: ['Ordu', 'Giresun', 'Trabzon', 'Samsun'] },
@@ -512,6 +517,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'van-pearl-mullet',
     regionId: 'eastern',
+    seasons: [0, 1],
     title: { tr: 'İnci Kefali Göçü', en: 'The Pearl Mullet Run', de: 'Die Wanderung der Perlmaräne' },
     description: { tr: "İnci kefali, Van Gölü'nün sodalı suyunda yaşayıp yumurtlamak için tatlı su derelerine göç eden endemik bir balık. Göç için 15 Nisan-15 Temmuz arasında avlanma yasağı var; kaçak avcılık ve kuruyan dereler göçü aksatıyor.", en: 'The pearl mullet lives in the soda water of Lake Van but migrates into freshwater streams to spawn. A fishing ban runs from 15 April to 15 July for the migration, while poaching and drying streams disrupt it.', de: 'Die Perlmaräne lebt im Sodawasser des Van-Sees und wandert zum Laichen in Süßwasserbäche. Für die Wanderung gilt vom 15. April bis 15. Juli ein Fangverbot; Wilderei und austrocknende Bäche stören sie.' },
     location: { provinces: ['Van', 'Bitlis'], basin: 'Van Gölü' },
@@ -570,6 +576,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'dust-transport',
     regionId: 'southeastern',
+    seasons: [0, 2],
     title: { tr: 'Sınır Ötesi Toz Taşınımı', en: 'Cross-Border Dust Transport', de: 'Grenzüberschreitender Staubtransport' },
     description: { tr: 'İlkbahar ve sonbaharda çöl tozu bölgeye ulaşıp PM10 değerlerini yükseltiyor. Model çalışmaları kaynakları Sahra, Suriye ve Arabistan çölleri olarak gösteriyor: toz, hava sistemleriyle yüzlerce kilometre taşınıyor.', en: 'Desert dust reaches the region in spring and autumn and pushes PM10 up. Modelling traces the sources to the Sahara, the Syrian desert and the Arabian Peninsula: the dust travels hundreds of kilometres with weather systems.', de: 'Im Frühjahr und Herbst erreicht Wüstenstaub die Region und treibt die PM10-Werte hoch. Modelle verweisen auf Sahara, Syrische Wüste und Arabische Halbinsel: Der Staub zieht mit Wettersystemen Hunderte Kilometer weit.' },
     location: { provinces: ['Şanlıurfa', 'Mardin', 'Diyarbakır'] },
@@ -611,6 +618,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'rize-tea-landslide',
     regionId: 'blacksea',
+    seasons: [1, 2],
     title: { tr: 'Rize\'de Heyelan Riski', en: 'Landslide Risk in Rize', de: 'Erdrutschgefahr in Rize' },
     description: { tr: 'Aşırı yağışlar Rize\'deki çay bahçelerinde heyelan riskini artırdı.', en: 'Heavy rainfall has raised the landslide risk in Rize’s tea gardens.', de: 'Starkregen hat die Erdrutschgefahr in Rizes Teegärten erhöht.' },
     location: { provinces: ['Rize'] },
@@ -631,6 +639,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'istanbul-mucilage',
     regionId: 'marmara',
+    seasons: [0, 1],
     title: { tr: 'Müsilaj Kabusu', en: 'Sea Snot Nightmare', de: 'Albtraum Meeresschleim' },
     description: { tr: "Marmara'nın yüzeyini müsilaj kapladı. Asıl sürükleyici, arıtılmadan ya da yetersiz arıtılarak denize verilen atıksudaki azot ve fosfor; ısınan ve tabakalaşan su bunu büyütüyor.", en: 'Mucilage has covered the surface of the Sea of Marmara. The real driver is nitrogen and phosphorus in wastewater that reaches the sea untreated or barely treated; warm, stratified water amplifies it.', de: 'Schleim bedeckt das Marmarameer. Treiber sind Stickstoff und Phosphor aus Abwasser, das ungeklärt oder kaum geklärt ins Meer gelangt; warmes, geschichtetes Wasser verstärkt das.' },
     location: { provinces: ['İstanbul', 'Kocaeli', 'Tekirdağ'], basin: 'Marmara Denizi' },
@@ -763,6 +772,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'antalya-caretta',
     regionId: 'mediterranean',
+    seasons: [1],
     title: { tr: 'Caretta Caretta Yuvaları', en: 'Loggerhead Turtle Nests', de: 'Nistplätze der Unechten Karettschildkröte' },
     description: { tr: 'Antalya sahillerinde otel inşaatı kaplumbağa yuvalarını tehdit ediyor.', en: 'Hotel construction on Antalya’s beaches is threatening sea turtle nesting sites.', de: 'Hotelbauten an Antalyas Stränden bedrohen die Nistplätze der Meeresschildkröten.' },
     location: { provinces: ['Antalya', 'Muğla'] },
@@ -803,6 +813,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'erzurum-snow',
     regionId: 'eastern',
+    seasons: [3],
     title: { tr: 'Yollar Kapandı', en: 'Roads Closed', de: 'Straßen gesperrt' },
     description: { tr: 'Erzurum\'da yoğun kar yağışı köy yollarını kapattı. Hasta nakli gerekiyor.', en: 'Heavy snowfall in Erzurum has closed village roads. Patients need to be transported.', de: 'Starker Schneefall in Erzurum hat die Dorfstraßen gesperrt. Patienten müssen transportiert werden.' },
     location: { provinces: ['Erzurum', 'Kars', 'Ardahan'] },
@@ -845,6 +856,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'bursa-smog',
     regionId: 'marmara',
+    seasons: [3],
     title: { tr: 'Sanayi Hava Kirliliği', en: 'Industrial Air Pollution', de: 'Industrielle Luftverschmutzung' },
     description: { tr: 'Bursa\'da sanayi tesisleri nedeniyle hava kirliliği alarm seviyesine ulaştı.', en: 'Air pollution from industrial facilities in Bursa has reached alarming levels.', de: 'Die Luftverschmutzung durch Industrieanlagen in Bursa hat alarmierende Werte erreicht.' },
     location: { provinces: ['Bursa'] },
@@ -905,6 +917,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'samsun-flood',
     regionId: 'blacksea',
+    seasons: [1, 2],
     title: { tr: 'Sel Baskını Tehlikesi', en: 'Flood Danger', de: 'Hochwassergefahr' },
     description: { tr: 'Samsun\'da yanlış şehirleşme dere yataklarını tıkadı, sel riski var.', en: 'Poor urban planning in Samsun has blocked streambeds, raising flood risk.', de: 'Fehlerhafte Stadtplanung in Samsun hat Bachbetten verstopft und erhöht die Überschwemmungsgefahr.' },
     location: { provinces: ['Samsun', 'Kastamonu'] },
@@ -992,6 +1005,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'malatya-apricot',
     regionId: 'eastern',
+    seasons: [0],
     title: { tr: 'Kayısıda Don Vurdu', en: 'Frost Hits the Apricots', de: 'Frost trifft die Aprikosenernte' },
     description: { tr: 'İklim değişikliği Malatya\'da zamansız don olaylarına ve mahsul kaybına yol açıyor.', en: 'Climate change is causing untimely frosts and crop losses in Malatya.', de: 'Der Klimawandel verursacht in Malatya unzeitigen Frost und Ernteausfälle.' },
     location: { provinces: ['Malatya'] },
@@ -1048,6 +1062,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'nord-storm-surge',
     regionId: 'nord',
+    seasons: [2, 3],
     title: { tr: 'Fırtına Kabarması Tehdidi', en: 'Storm Surge Threat', de: 'Sturmflutgefahr' },
     description: { tr: 'Yükselen deniz seviyesi Kuzey Denizi kıyısındaki setleri zorluyor.', en: 'Rising sea levels are pushing North Sea dikes to their limit.', de: 'Der steigende Meeresspiegel bringt die Deiche an der Nordseeküste an ihre Grenzen.' },
     choices: [
@@ -1146,6 +1161,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'ruhr-smog-alert',
     regionId: 'ruhrgebiet',
+    seasons: [3],
     title: { tr: 'Kış Dumanı Alarmı', en: 'Winter Smog Alert', de: 'Winter-Smogalarm' },
     description: { tr: 'Ruhr vadisi üzerinde sıkışan durgun kış havası kirliliği alarm seviyesine taşıdı.', en: 'Stagnant winter air trapped over the Ruhr valley has pushed pollution to alarming levels.', de: 'Stehende Winterluft über dem Ruhrtal hat die Verschmutzung auf alarmierende Werte getrieben.' },
     choices: [
@@ -1230,6 +1246,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'bayern-glacier',
     regionId: 'bayern',
+    seasons: [3],
     title: { tr: 'Alp Buzulları Eriyor', en: 'The Alpine Glaciers Are Melting', de: 'Die Alpengletscher schmelzen' },
     description: { tr: 'Küçülen bir buzul, bir kayak merkezini daha fazla yapay kar üretmeye zorluyor ve bu da dağ derelerini kurutuyor.', en: 'A shrinking glacier is forcing a ski resort to make more artificial snow, draining mountain streams.', de: 'Ein schrumpfender Gletscher zwingt ein Skigebiet zu mehr Kunstschnee, was die Bergbäche austrocknet.' },
     choices: [
@@ -1246,6 +1263,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'bayern-oktoberfest-waste',
     regionId: 'bayern',
+    seasons: [2],
     title: { tr: 'Oktoberfest Çöp Krizi', en: 'Oktoberfest Waste Crisis', de: 'Müllkrise beim Oktoberfest' },
     description: { tr: 'Milyonlarca festival ziyaretçisi her yıl Theresienwiese\'yi çöpe boğuyor.', en: 'Millions of festival visitors bury the Theresienwiese in waste every year.', de: 'Millionen Festivalbesucher hinterlassen jedes Jahr Müllberge auf der Theresienwiese.' },
     choices: [
@@ -1410,6 +1428,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'ost-heating-subsidy',
     regionId: 'ost',
+    seasons: [3],
     title: { tr: 'Isınma Yardımı Krizi', en: 'The Heating Subsidy Crisis', de: 'Die Heizkostenkrise' },
     description: { tr: 'Eski kömürlü bölgesel ısıtma şebekesinin gaza dönüştürülmesi düşük gelirli hanelerin faturalarını fırlattı.', en: 'Converting the old coal-fired district heating network to gas has spiked bills for low-income households.', de: 'Die Umstellung des alten kohlebefeuerten Fernwärmenetzes auf Gas hat die Rechnungen einkommensschwacher Haushalte in die Höhe getrieben.' },
     choices: [
@@ -1774,6 +1793,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'ni-lough-neagh',
     regionId: 'northern-ireland',
+    seasons: [1],
     title: { tr: 'Lough Neagh\'de Yosun Patlaması', en: 'Algae Bloom in Lough Neagh', de: 'Algenblüte im Lough Neagh' },
     description: { tr: 'Tarımsal akış, bölgenin en büyük gölünde zehirli bir yosun patlamasını tetikledi.', en: 'Agricultural runoff has triggered a toxic algae bloom across the region\'s largest lake.', de: 'Landwirtschaftliche Abflüsse haben eine giftige Algenblüte im größten See der Region ausgelöst.' },
     choices: [
@@ -1828,6 +1848,7 @@ export const EVENTS: GameEvent[] = [
   // --- Genel Olaylar (More Global Events) ---
   {
     id: 'urban-heatwave',
+    seasons: [1],
     title: { tr: 'Kentsel Isı Dalgası', en: 'Urban Heatwave', de: 'Städtische Hitzewelle' },
     description: { tr: 'Rekor sıcaklıklar şebekeyi zorluyor ve halk soğuma merkezleri talep ediyor.', en: 'Record heat is straining the power grid, and residents are demanding cooling centers.', de: 'Rekordhitze belastet das Stromnetz, und die Bevölkerung fordert Kühlzentren.' },
     location: { provinces: [], nationwide: true },
@@ -1987,6 +2008,53 @@ export const EVENTS: GameEvent[] = [
       }
     ]
   },
+  {
+    id: 'aegean-izmir-bay-fish-kill',
+    regionId: 'aegean',
+    seasons: [1],
+    title: { tr: 'Körfezde Balıklar Kıyıya Vurdu', en: 'Dead Fish in the Bay', de: 'Tote Fische in der Bucht' },
+    description: { tr: "İzmir İç Körfezi'nde ölü balıklar kıyıya vurdu, koku kente yayıldı. Ağustos ve Eylül 2024'te de aynısı oldu; bilim insanları suda yosun patlaması ve arıtılmamış atıksu izi buldu.", en: 'Dead fish have washed ashore in the inner Bay of İzmir and the smell has reached the city. The same happened in August and September 2024, when scientists found algal blooms and signs of untreated wastewater.', de: 'In der inneren Bucht von İzmir treiben tote Fische ans Ufer, der Gestank zieht in die Stadt. Im August und September 2024 war es genauso: Forschende fanden Algenblüten und Spuren von ungeklärtem Abwasser.' },
+    location: { provinces: ['İzmir'], basin: 'İzmir Körfezi' },
+    tags: { pollution: ['marine', 'water', 'biodiversity'], mechanisms: ['eutrophication', 'nutrient-loading'] },
+    sources: [
+      { label: "Vatan: Dokuz Eylül Üniversitesi'nin İzmir Körfezi raporu (Ekim 2024)", url: 'https://www.gazetevatan.com/galeri/bilim-insanlari-izmir-korfezi-raporunu-acikladi-2179919', status: 'partly-verified' },
+      { label: 'Gümüş ve Bayhan 2025, MEMBA: 2024 İzmir Körfezi balık ölümleri', url: 'https://dergipark.org.tr/tr/download/article-file/5141697', status: 'verified' },
+      { label: 'DHA: İzmir Körfezi Acil ve Kısa Vadeli Eylem Planı (Ekim 2024)', url: 'https://www.dha.com.tr/gundem/cevre-sehircilik-ve-iklim-degisikligi-bakanligi-izmir-korfezi-icin-eylem-planini-aciklandi-2516795', status: 'partly-verified' }
+    ],
+    choices: [
+      {
+        text: { tr: 'Ölü Balıkları Topla', en: 'Collect the Dead Fish', de: 'Tote Fische einsammeln' },
+        effects: { budget: -40, happiness: +10, cleanliness: 0 },
+        delayed: [
+          {
+            inDays: 10,
+            effects: { happiness: -5, cleanliness: -10 },
+            message: { tr: 'Körfez yeniden kokuyor: suya giren atık hiç azalmamıştı.', en: 'The bay smells again: the waste going into the water never went down.', de: 'Die Bucht stinkt wieder: Der Abwassereintrag war nie gesunken.' }
+          }
+        ],
+        outcome: {
+          what: { tr: 'Kıyı birkaç günde temizlendi, şikayetler azaldı. Suyun kendisi değişmedi.', en: 'The shore was clean within days and complaints dropped. The water itself did not change.', de: 'Das Ufer war in wenigen Tagen sauber, die Beschwerden ließen nach. Das Wasser selbst blieb, wie es war.' },
+          why: { tr: 'Balıkları öldüren etkenlerin başında oksijensizlik gelir. Atıksudaki azot ve fosfor yosunu besler; yosun ölüp dibe çöker, çürürken sudaki oksijeni tüketir.', en: 'Lack of oxygen is a main cause of the deaths. Nitrogen and phosphorus in wastewater feed the algae; the algae die, sink and use up the oxygen as they rot.', de: 'Eine Hauptursache ist Sauerstoffmangel. Stickstoff und Phosphor aus dem Abwasser nähren die Algen; sie sterben, sinken ab und verbrauchen beim Verrotten den Sauerstoff.' }
+        }
+      },
+      {
+        text: { tr: 'Arıtma Tesisini Yenile', en: 'Upgrade the Treatment Plant', de: 'Kläranlage erneuern' },
+        effects: { budget: -180, happiness: +5, cleanliness: +25 },
+        outcome: {
+          what: { tr: 'Bakım ve ek kapasite pahalıya geldi. Körfeze giden azot ve fosfor azaldı, su yavaş yavaş toparlandı.', en: 'Repairs and extra capacity were expensive. Less nitrogen and phosphorus reached the bay, and the water slowly recovered.', de: 'Wartung und Ausbau waren teuer. Weniger Stickstoff und Phosphor gelangten in die Bucht, das Wasser erholte sich langsam.' },
+          why: { tr: 'İç körfezde su az yenilenir, giren kirlilik orada kalır. Bu yüzden onu körfeze varmadan tutmak gerekir; 2024 eylem planı da işe arıtma tesisinden başlıyordu.', en: 'Water in the inner bay is renewed slowly, so pollution that gets in stays in. It has to be stopped before it arrives; the 2024 action plan also started with the treatment plant.', de: 'In der inneren Bucht erneuert sich das Wasser kaum, Schmutz bleibt dort. Man muss ihn vorher abfangen; auch der Aktionsplan von 2024 begann bei der Kläranlage.' }
+        }
+      },
+      {
+        text: { tr: 'Kaçak Bağlantıları Bul ve Kapat', en: 'Find and Close Illegal Connections', de: 'Illegale Anschlüsse finden und schließen' },
+        effects: { budget: -70, happiness: -10, cleanliness: +15 },
+        outcome: {
+          what: { tr: 'Yağmur suyu hattına bağlanmış atık boruları tek tek kapatıldı. Ceza yiyen işletmeler tepki gösterdi, derelerden gelen kirlilik azaldı.', en: 'Waste pipes tied into the storm drains were closed one by one. Fined businesses protested, and less pollution came down the streams.', de: 'Abwasserrohre am Regenwassernetz wurden eins nach dem anderen geschlossen. Bestrafte Betriebe protestierten, über die Bäche kam weniger Schmutz.' },
+          why: { tr: 'Kirlilik körfeze tek bir borudan girmez: kentten, sanayiden ve tarladan derelerle de gelir. Tesisi yenilemek bu kısmı yakalamaz.', en: 'Pollution does not enter the bay through one pipe: streams also carry it from the city, industry and farmland. A better plant does not catch that part.', de: 'Der Schmutz kommt nicht nur aus einem Rohr: Bäche bringen ihn auch aus Stadt, Industrie und Landwirtschaft. Eine bessere Kläranlage fängt diesen Teil nicht ab.' }
+        }
+      }
+    ]
+  },
 
   // --- Akdeniz / Mediterranean (More) ---
   {
@@ -2010,6 +2078,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'med-citrus-irrigation',
     regionId: 'mediterranean',
+    seasons: [1],
     title: { tr: 'Narenciye Sulamasında Su Kıtlığı', en: 'Water Scarcity in Citrus Irrigation', de: 'Wasserknappheit bei der Zitrusbewässerung' },
     description: { tr: 'Kuraklık narenciye bahçelerini sulayan yeraltı sularını tüketiyor.', en: 'Drought is depleting the groundwater that irrigates the citrus orchards.', de: 'Dürre erschöpft das Grundwasser, das die Zitrushaine bewässert.' },
     location: { provinces: ['Mersin', 'Adana', 'Antalya'] },
@@ -2030,6 +2099,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'anatolian-ankara-traffic',
     regionId: 'anatolian',
+    seasons: [3],
     title: { tr: 'Ankara\'da Trafik Emisyonu', en: 'Traffic Emissions in Ankara', de: 'Verkehrsemissionen in Ankara' },
     description: { tr: 'Başkentteki artan araç sayısı kış aylarında hava kalitesini ciddi düşürüyor.', en: "The capital's growing car count is seriously worsening winter air quality.", de: 'Die wachsende Zahl an Autos in der Hauptstadt verschlechtert die Luftqualität im Winter erheblich.' },
     location: { provinces: ['Ankara'] },
@@ -2068,6 +2138,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'blacksea-anchovy-overfishing',
     regionId: 'blacksea',
+    seasons: [2, 3],
     title: { tr: 'Hamsi Stoklarında Aşırı Avlanma', en: 'Overfishing the Anchovy Stocks', de: 'Überfischung der Sardellenbestände' },
     description: { tr: 'Balıkçı filoları hamsi stoklarını sürdürülebilir sınırların çok üzerinde avlıyor.', en: 'Fishing fleets are hauling in anchovy stocks well beyond sustainable limits.', de: 'Fischereiflotten fangen Sardellen weit über nachhaltige Grenzen hinaus.' },
     location: { provinces: ['Trabzon', 'Rize', 'Ordu', 'Samsun'], basin: 'Karadeniz' },
@@ -2136,6 +2207,93 @@ export const EVENTS: GameEvent[] = [
       {
         text: { tr: 'Mevcut Anlaşmayı Koru', en: 'Keep the Current Agreement', de: 'Bestehende Vereinbarung beibehalten' },
         effects: { budget: +20, happiness: -15, cleanliness: -5 }
+      }
+    ]
+  },
+  {
+    id: 'eastern-snowmelt-flood',
+    regionId: 'eastern',
+    seasons: [0],
+    title: { tr: 'Kar Eridi, Ova Su Altında', en: 'Snowmelt Floods the Plain', de: 'Schneeschmelze flutet die Ebene' },
+    description: { tr: "Ani ısınma ve yağmur karı hızla eritti; Karasu taştı, Muş Ovası'nda evler ve tarlalar su altında. Nisan 2017'de de aynısı oldu: Muş'ta köyleri su bastı, Bitlis'te yollar ve köprüler zarar gördü.", en: 'Sudden warmth and rain melted the snow fast. The Karasu burst its banks, and homes and fields on the Muş Plain are under water. The same happened in April 2017: villages flooded in Muş, roads and bridges were damaged in Bitlis.', de: 'Plötzliche Wärme und Regen ließen den Schnee rasch schmelzen. Der Karasu trat über die Ufer, Häuser und Felder in der Muş-Ebene stehen unter Wasser. So war es auch im April 2017: überflutete Dörfer in Muş, beschädigte Straßen und Brücken in Bitlis.' },
+    location: { provinces: ['Muş', 'Bitlis'], basin: 'Karasu' },
+    tags: { pollution: ['water', 'hazard', 'landuse'], mechanisms: ['snowmelt', 'floodplain-loss'] },
+    sources: [
+      { label: "Vatan: Hakkari, Bitlis ve Muş'ta selin zararı (Mayıs 2017)", url: 'https://www.gazetevatan.com/yasam/selin-zarari-10-milyon-tlyi-asti-1063042', status: 'partly-verified' },
+      { label: "Dölek 2013, Marmara Coğrafya Dergisi: Muş'ta sel ve taşkınların doğal nedenleri", url: 'https://dergipark.org.tr/tr/download/article-file/3361', status: 'verified' },
+      { label: 'Türk Coğrafya Dergisi 2025: Karasu ve Murat nehirlerinde menderes değişimi', url: 'https://dergipark.org.tr/tr/download/article-file/4907802', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: 'Nehir Boyunca Set Çek', en: 'Build Levees Along the River', de: 'Deiche am Fluss bauen' },
+        effects: { budget: -90, happiness: +15, cleanliness: -5 },
+        delayed: [
+          {
+            inDays: 12,
+            effects: { happiness: -15 },
+            message: { tr: 'Yağmurda su setlerin arasından hızla aktı, bu kez aşağıdaki köylerde toplandı.', en: 'In heavy rain the water raced between the levees and pooled in the villages downstream.', de: 'Bei Starkregen schoss das Wasser zwischen den Deichen hindurch und sammelte sich in den Dörfern flussabwärts.' }
+          }
+        ],
+        outcome: {
+          what: { tr: 'Set çekilen köyler kuru kaldı ve teşekkür etti. Nehir daraldı, akış hızlandı.', en: 'The villages behind the levees stayed dry and were grateful. The river became narrower and faster.', de: 'Die Dörfer hinter den Deichen blieben trocken und waren dankbar. Der Fluss wurde enger und schneller.' },
+          why: { tr: 'Set suyu yok etmez, aşağıya yollar. Düz bir kanala sıkışan nehir taşkında yayılamaz; su hızlanır ve alçak yerlerde birikir.', en: 'A levee does not remove water, it sends it on. A river squeezed into a straight channel cannot spread out in a flood; it speeds up and collects on low ground.', de: 'Ein Deich beseitigt das Wasser nicht, er schickt es weiter. Ein in einen geraden Kanal gezwängter Fluss kann sich nicht ausbreiten; er wird schneller und staut sich in Senken.' }
+        }
+      },
+      {
+        text: { tr: 'Nehre Eski Yatağını Geri Ver', en: 'Give the River Its Old Bed Back', de: 'Dem Fluss sein altes Bett zurückgeben' },
+        effects: { budget: -130, happiness: -5, cleanliness: +20 },
+        outcome: {
+          what: { tr: 'Eski kıvrımlar yeniden açıldı, yatağa yakın tarlalar için ödeme yapıldı. Tarlasını veren çiftçi söylendi, taşkın suyu köylere varmadan yayıldı.', en: 'The old bends were reopened and owners of fields by the river were paid. Farmers who gave up land grumbled, but the floodwater spread out before reaching the villages.', de: 'Die alten Schleifen wurden wieder geöffnet, Felder am Fluss entschädigt. Bauern, die Land abgaben, murrten, doch das Hochwasser verteilte sich vor den Dörfern.' },
+          why: { tr: "Kıvrımlar ve taşkın yatağı suya yayılacak yer verir, hızını keser. Karasu 2008'den sonra düzleştirilince bu yerin büyük kısmı kaybolmuştu.", en: 'Bends and floodplain give water room to spread and slow it down. Much of that room was lost when the Karasu was straightened from 2008 on.', de: 'Schleifen und Auen geben dem Wasser Raum und bremsen es. Viel davon ging verloren, als der Karasu ab 2008 begradigt wurde.' }
+        }
+      },
+      {
+        text: { tr: 'Zararı Öde, Yatağa Dokunma', en: 'Pay for the Damage Only', de: 'Nur den Schaden bezahlen' },
+        effects: { budget: -50, happiness: +5, cleanliness: -10 },
+        outcome: {
+          what: { tr: 'Evler onarıldı, çiftçiye ödeme yapıldı. Herkes aynı yere, nehrin kıyısına döndü.', en: 'Homes were repaired and farmers were paid. Everyone went back to the same spot by the river.', de: 'Häuser wurden repariert, Bauern entschädigt. Alle kehrten an dieselbe Stelle am Fluss zurück.' },
+          why: { tr: 'Kar her kış birikir, her bahar erir. Bir araştırmaya göre ovanın yarısından fazlasında taşkın yaşanabilir; ödeme bir sonrakini önlemez.', en: 'Snow builds up every winter and melts every spring. One study found that more than half of the plain can flood; compensation does not prevent the next one.', de: 'Schnee sammelt sich jeden Winter und schmilzt jedes Frühjahr. Laut einer Studie kann mehr als die Hälfte der Ebene überflutet werden; Entschädigung verhindert die nächste Flut nicht.' }
+        }
+      }
+    ]
+  },
+  {
+    id: 'eastern-igdir-smoke',
+    regionId: 'eastern',
+    seasons: [3],
+    title: { tr: 'Iğdır Dumanın Altında', en: 'Iğdır Under Smoke', de: 'Iğdır unter Rauch' },
+    description: { tr: "Sobalar yandı, Iğdır'ın üstüne duman çöktü. Kent dağlarla çevrili, rüzgar az; kirli hava dağılmıyor. Aralık 2025'te hava kalitesi, endeksin en kötü basamağı olan \"tehlikeli\"ye düştü.", en: 'The stoves are lit and smoke has settled over Iğdır. Mountains surround the city and there is little wind, so the dirty air stays. In December 2025 air quality fell to the worst step of the index, “hazardous”.', de: 'Die Öfen brennen, Rauch liegt über Iğdır. Berge umgeben die Stadt, es weht kaum Wind, die schmutzige Luft bleibt. Im Dezember 2025 fiel die Luftqualität auf die schlechteste Stufe des Index: „gefährlich“.' },
+    location: { provinces: ['Iğdır'] },
+    tags: { pollution: ['air', 'energy'], mechanisms: ['temperature-inversion'] },
+    sources: [
+      { label: "TRT Haber: Iğdır'da temiz nefes için mücadele (Aralık 2025)", url: 'https://www.trthaber.com/haber/turkiye/igdirda-temiz-nefes-icin-mucadele-930084.html', status: 'partly-verified' },
+      { label: "DHA: Iğdır'da hava kirliliği (Aralık 2025)", url: 'https://www.dha.com.tr/foto-galeri/igdirda-hava-kirliligi-alarm-veriyor-2776913', status: 'partly-verified' },
+      { label: "ATMOS 2019: Iğdır'da PM10 kirliliğinin değerlendirilmesi", url: 'https://web.itu.edu.tr/toros/yayinlar/2019/EvaluationOfPM10BehaviourInIgdir.pdf', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: 'Doğal Gaza Geçişe Destek Ver', en: 'Help Homes Switch to Gas', de: 'Umstieg auf Gas fördern' },
+        effects: { budget: -130, happiness: +5, cleanliness: +20 },
+        outcome: {
+          what: { tr: 'Parası yetmeyen evlere kombi verildi, mahalle mahalle sobalar söndü. Altyapısı olmayan sokaklar sırada bekledi.', en: 'Homes that could not afford it were given boilers, and stoves went out street by street. Streets without pipes had to wait.', de: 'Haushalte ohne Geld bekamen Heizkessel, Straße für Straße gingen die Öfen aus. Straßen ohne Leitung mussten warten.' },
+          why: { tr: 'Hava yerinde durduğu için birkaç bacanın dumanı bile kentte kalır. Gücü yetmeyen ev ucuz ve kirli yakıta döner; destek olmadan geçiş yarım kalır.', en: 'The air barely moves, so even a few chimneys leave their smoke in the city. Homes that cannot pay go back to cheap, dirty fuel; without support the switch stalls.', de: 'Die Luft steht, darum bleibt selbst der Rauch weniger Schornsteine in der Stadt. Wer nicht zahlen kann, heizt wieder billig und schmutzig; ohne Hilfe stockt der Umstieg.' }
+        }
+      },
+      {
+        text: { tr: 'Kalitesiz Kömüre Ceza Kes', en: 'Fine the Sale of Low-Grade Coal', de: 'Minderwertige Kohle bestrafen' },
+        effects: { budget: -30, happiness: -15, cleanliness: +10 },
+        outcome: {
+          what: { tr: 'Depolar denetlendi, ceza yazıldı. Duman biraz seyreldi, başka yakacağı olmayan evler üşüdü.', en: 'Depots were inspected and fines issued. The smoke thinned a little, and homes with no other fuel went cold.', de: 'Lager wurden kontrolliert, Strafen verhängt. Der Rauch wurde etwas dünner, Häuser ohne anderen Brennstoff blieben kalt.' },
+          why: { tr: 'Denetim en kirli yakıtı satıştan çeker ama evi ısıtmaz. Yerine bir şey konmazsa aynı kömür geri gelir.', en: 'Inspection takes the dirtiest fuel off the market but does not heat a home. If nothing replaces it, the same coal comes back.', de: 'Kontrollen nehmen den schmutzigsten Brennstoff vom Markt, heizen aber keine Wohnung. Ohne Ersatz kommt dieselbe Kohle zurück.' }
+        }
+      },
+      {
+        text: { tr: 'Evlere Bedava Kömür Dağıt', en: 'Hand Out Free Coal', de: 'Kostenlos Kohle verteilen' },
+        effects: { budget: -50, happiness: +20, cleanliness: -20 },
+        outcome: {
+          what: { tr: 'Kimse üşümedi, belediyeye teşekkür yağdı. Duman koyulaştı, kentin karşı mahallesi görünmez oldu.', en: 'Nobody went cold and thanks poured in. The smoke thickened until you could not see across the city.', de: 'Niemand fror, es hagelte Dank. Der Rauch wurde dichter, bis man die andere Seite der Stadt nicht mehr sah.' },
+          why: { tr: 'Kışın soğuk hava ovanın dibine çöker, üstündeki ılık hava kapak gibi durur. Buna sıcaklık terselmesi denir: duman yükselemez, yakılan kömürün kiri kentte kalır.', en: 'In winter cold air sinks to the bottom of the plain and warmer air above acts like a lid. This is a temperature inversion: smoke cannot rise, so whatever is burned stays in the city.', de: 'Im Winter sinkt kalte Luft auf den Grund der Ebene, wärmere Luft darüber wirkt wie ein Deckel. Das ist eine Inversion: Der Rauch kann nicht aufsteigen, alles Verbrannte bleibt in der Stadt.' }
+        }
       }
     ]
   },
@@ -2311,6 +2469,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'bayern-urban-heat-munich',
     regionId: 'bayern',
+    seasons: [1],
     title: { tr: 'Münih\'te Kentsel Isı Adası', en: 'Urban Heat Island in Munich', de: 'Städtische Wärmeinsel in München' },
     description: { tr: 'Beton yüzeyler yaz sıcaklarını yükseltiyor, halk daha fazla gölgeli park istiyor.', en: 'Concrete surfaces are pushing up summer temperatures, and residents want more shaded parks.', de: 'Betonflächen treiben die Sommertemperaturen in die Höhe, die Bevölkerung fordert mehr schattige Parks.' },
     choices: [
@@ -2463,6 +2622,7 @@ export const EVENTS: GameEvent[] = [
   {
     id: 'ne-moorland-wildfire',
     regionId: 'northern-england',
+    seasons: [1],
     title: { tr: 'Bozkırda Yangın Riski', en: 'Wildfire Risk on the Moors', de: 'Waldbrandgefahr im Moorland' },
     description: { tr: 'Kurak bir yaz, Pennine bozkırlarında yangın riskini artırıyor ve turba yataklarını tehdit ediyor.', en: 'A dry summer is raising wildfire risk on the Pennine moors, threatening peat deposits.', de: 'Ein trockener Sommer erhöht die Waldbrandgefahr in den Pennine-Mooren und bedroht die Torfvorkommen.' },
     choices: [

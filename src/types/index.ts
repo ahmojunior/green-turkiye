@@ -101,6 +101,8 @@ export interface GameEvent {
   title: LocalizedText;
   description: LocalizedText;
   regionId?: string;
+  /** Only drawn in these seasons (0 spring .. 3 winter, see getSeason); all year when absent. */
+  seasons?: number[];
   location?: EventLocation;
   tags?: EventTags;
   sources?: SourceRef[];
