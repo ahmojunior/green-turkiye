@@ -323,9 +323,15 @@ export function MainMenu({ onStart }: MainMenuProps) {
                 {creditsP3Parts[1]}
               </p>
               <hr className="border-white/10 my-3" />
-              <p className="text-slate-400 text-xs">
-                {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a> / <a href="https://github.com/duman-dev" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>duman-dev</a>
-              </p>
+              {[
+                { role: 'menu.credits.leadDev', user: 'ahmojunior', name: 'ahmocodes' },
+                { role: 'menu.credits.designDev', user: 'SirAtilotty', name: 'SirAtilotty' },
+                { role: 'menu.credits.mobile', user: 'duman-dev', name: 'duman-dev' },
+              ].map(({ role, user, name }) => (
+                <p key={user} className="text-slate-400 text-xs">
+                  {t(role)} — <a href={`https://github.com/${user}`} target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>{name}</a>
+                </p>
+              ))}
               <p className="text-slate-500 text-xs">v0.4 • 2026</p>
             </div>
           </div>
