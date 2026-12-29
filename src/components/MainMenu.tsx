@@ -191,7 +191,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {/* ===================== HELP MODAL ===================== */}
       {phase === 'HELP' && (
         <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
-          <div className="glass-panel animate-fade-in !bg-[#0E2A36] max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
+          <div className="glass-panel animate-fade-in max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
               aria-label={t('menu.back')}
@@ -301,7 +301,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {/* ===================== CREDITS MODAL ===================== */}
       {phase === 'CREDITS' && (
         <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
-          <div className="glass-panel animate-fade-in !bg-[#0E2A36] max-w-lg w-full px-8 py-8 relative">
+          <div className="glass-panel animate-fade-in max-w-lg w-full px-8 py-8 relative">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
               aria-label={t('menu.back')}
