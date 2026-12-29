@@ -191,7 +191,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {/* ===================== HELP MODAL ===================== */}
       {phase === 'HELP' && (
         <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
-          <div className="glass-panel animate-fade-in !bg-[#0E2A36] max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
+          <div className="glass-panel animate-fade-in max-w-2xl w-full max-h-[80vh] max-sm:max-h-[80dvh] overflow-y-auto px-8 py-8 relative custom-scrollbar">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
               aria-label={t('menu.back')}
@@ -301,7 +301,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {/* ===================== CREDITS MODAL ===================== */}
       {phase === 'CREDITS' && (
         <div className="absolute inset-0 z-40 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-overlay-in">
-          <div className="glass-panel animate-fade-in !bg-[#0E2A36] max-w-lg w-full px-8 py-8 relative">
+          <div className="glass-panel animate-fade-in max-w-lg w-full px-8 py-8 relative">
             <button
               onClick={() => { sfx.menuClick(); setPhase('SPLASH'); }}
               aria-label={t('menu.back')}
@@ -323,9 +323,15 @@ export function MainMenu({ onStart }: MainMenuProps) {
                 {creditsP3Parts[1]}
               </p>
               <hr className="border-white/10 my-3" />
-              <p className="text-slate-400 text-xs">
-                {t('menu.credits.designDev')} <a href="https://github.com/ahmojunior" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>ahmocodes</a> / <a href="https://github.com/SirAtilotty" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>SirAtilotty</a> / <a href="https://github.com/duman-dev" target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>duman-dev</a>
-              </p>
+              {[
+                { role: 'menu.credits.leadDev', user: 'ahmojunior', name: 'ahmocodes' },
+                { role: 'menu.credits.designDev', user: 'SirAtilotty', name: 'SirAtilotty' },
+                { role: 'menu.credits.mobile', user: 'duman-dev', name: 'duman-dev' },
+              ].map(({ role, user, name }) => (
+                <p key={user} className="text-slate-400 text-xs">
+                  {t(role)} — <a href={`https://github.com/${user}`} target="_blank" rel="noopener noreferrer" style={{ textDecorationLine: 'underline' }}>{name}</a>
+                </p>
+              ))}
               <p className="text-slate-500 text-xs">v0.4 • 2026</p>
             </div>
           </div>

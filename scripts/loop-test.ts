@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { gameReducer, INITIAL_STATE, type GameAction } from '../src/reducers/gameReducer';
 import { COUNTRIES } from '../src/data/countries';
 import { getProjectsForRegion } from '../src/data/projects';
-import { TUNING } from '../src/utils/gameLogic';
+import { EVENTS } from '../src/data/events';
+import { TUNING, getSeason } from '../src/utils/gameLogic';
 import { TaxRate } from '../src/types/enums';
 import type { GameState } from '../src/types';
 
@@ -145,6 +146,24 @@ check('the final day report warns about no tomorrow', () => {
     assert.ok(s.isGameOver, 'setup: run should be over');
     assert.ok(s.activeNodes.some(n => s.day + 1 - n.spawnDay >= TUNING.nodeEruptionDays), 'setup: no crisis due tomorrow');
     assert.equal(s.dayReport?.eruptTomorrow, 0);
+});
+
+check('a seasonal crisis only appears in its season', () => {
+    let seasonal = 0;
+    for (const c of COUNTRIES) for (const r of c.regions) for (let seed = 1; seed <= 5; seed++) {
+        let s = gameReducer(INITIAL_STATE, { type: 'START_GAME', payload: { country: c, region: r, startBudget: TUNING.startBudget, seed } });
+        // Two years, with the stats held up so the run cannot end.
+        while (s.day <= TUNING.seasonDays * 8) {
+            const node = s.activeNodes.find(n => n.spawnDay === s.day);
+            const seasons = EVENTS.find(e => e.id === node?.eventId)?.seasons;
+            if (seasons) {
+                seasonal++;
+                assert.ok(seasons.includes(getSeason(s.day)), `${node?.eventId} appeared on day ${s.day}`);
+            }
+            s = run({ ...s, happiness: 70, cleanliness: 70, budget: 10000, eventsSolved: 1 }, { type: 'TICK' });
+        }
+    }
+    assert.ok(seasonal > 50, `setup: only ${seasonal} seasonal crises drawn`);
 });
 
 check('replaying the action log still rebuilds the run', () => {

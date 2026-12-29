@@ -7,6 +7,7 @@ import {
     evaluateQuests,
     getNodeSeverity,
     getNodeBleed,
+    getSeason,
     clampValue,
     TUNING,
 } from '../utils/gameLogic';
@@ -115,7 +116,8 @@ function spawnNode(state: GameState, day: number, force: boolean): Pick<GameStat
     const cap = state.eventsSolved === 0 ? 1 : TUNING.maxNodes;
     if ((force || spawnRoll.value < spawnChance) && newNodes.length < cap) {
         const relevantEvents = EVENTS.filter(e => (!e.regionId || e.regionId === state.regionId)
-            && (!e.requiresHolding || state.holdingTier >= e.requiresHolding));
+            && (!e.requiresHolding || state.holdingTier >= e.requiresHolding)
+            && (!e.seasons || e.seasons.includes(getSeason(day))));
         // Draw from the events not yet seen this cycle so the same crisis can't
         // resurface right away; once every relevant event has been drawn, the
         // bag reshuffles (starting fresh with just this draw) instead of the

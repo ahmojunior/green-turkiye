@@ -15,6 +15,7 @@ import { CountryMap } from './components/CountryMap';
 import { TacticalBackground } from './components/TacticalBackground';
 import { ProjectSites } from './components/ProjectSites';
 import { CrisisPin } from './components/CrisisPin';
+import { SeasonWeather } from './components/SeasonWeather';
 import { EVENTS } from './data/events';
 import { getCountry, getRegion } from './data/countries';
 import { MikeyHints } from './components/MikeyHints';
@@ -160,6 +161,7 @@ function App() {
             </div>
           </CountryMap>
         </div>
+        <SeasonWeather season={getSeason(gameState.day)} paused={!!gameState.activeEvent || !!letter || showSummary || gameState.isGameOver} />
       </div>
 
       {/* Event Popup */}

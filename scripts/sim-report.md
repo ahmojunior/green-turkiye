@@ -4,13 +4,13 @@
 
 | Policy | Win | Timeout | Days p25 / p50 / p75 | Minutes p50 |
 |---|---|---|---|---|
-| smart | 60% | 7 | 23 / 28 / 34 | 7.7 |
-| honest | 63% | 1 | 15 / 28 / 34 | 7.7 |
-| bribe | 0% | 0 | 6 / 9 / 12 | 2.7 |
-| clean | 22% | 4 | 11 / 31 / 61 | 8.9 |
-| maxTax | 32% | 50 | 31 / 58 / 134 | 16.1 |
-| greedy | 67% | 0 | 25 / 28 / 32 | 7.8 |
-| random | 6% | 4 | 8 / 15 / 32 | 4.0 |
+| smart | 57% | 11 | 19 / 29 / 39 | 7.6 |
+| honest | 61% | 2 | 19 / 29 / 37 | 7.9 |
+| bribe | 0% | 0 | 6 / 8 / 12 | 2.6 |
+| clean | 23% | 5 | 10 / 25 / 53 | 7.3 |
+| maxTax | 30% | 52 | 33 / 64 / 150 | 17.7 |
+| greedy | 67% | 1 | 25 / 28 / 34 | 7.8 |
+| random | 5% | 2 | 9 / 16 / 30 | 4.4 |
 | idle | 0% | 0 | 9 / 9 / 10 | 0.5 |
 
 **Dominant strategy:** greedy (67% wins).
@@ -21,31 +21,31 @@ How often each ending was reached across all policies. An ending at 0 is unreach
 
 | Ending | Runs |
 |---|---|
-| green-model | 313 |
-| green-shadow | 87 |
-| green | 97 |
-| coast-sold | 27 |
-| toxic | 252 |
-| clean-broke | 444 |
-| bankrupt | 13 |
-| uprising | 301 |
+| green-model | 311 |
+| green-shadow | 101 |
+| green | 71 |
+| coast-sold | 40 |
+| toxic | 254 |
+| clean-broke | 449 |
+| bankrupt | 9 |
+| uprising | 292 |
 
 ## Event frequency
 
-37667 crises opened across all runs. 0 of 124 events never appeared.
+39537 crises opened across all runs. 0 of 127 events never appeared.
 
 | Most frequent | Count | Share |
 |---|---|---|
-| green-jobs-training | 2472 | 6.6% |
-| ewaste-dump | 2452 | 6.5% |
-| forest-fire-risk | 2449 | 6.5% |
-| urban-heatwave | 2449 | 6.5% |
-| microplastic-water | 2436 | 6.5% |
+| microplastic-water | 2958 | 7.5% |
+| green-jobs-training | 2958 | 7.5% |
+| factory-waste | 2952 | 7.5% |
+| ewaste-dump | 2903 | 7.3% |
+| solar-incentive | 2856 | 7.2% |
 
 | Least frequent (seen) | Count | Share |
 |---|---|---|
-| malatya-apricot | 47 | 0.1% |
-| eastern-euphrates-water-rights | 54 | 0.1% |
-| erzurum-snow | 57 | 0.2% |
-| eastern-wolf-livestock | 58 | 0.2% |
-| dust-transport | 58 | 0.2% |
+| erzurum-snow | 15 | 0.0% |
+| eastern-igdir-smoke | 16 | 0.0% |
+| malatya-apricot | 22 | 0.1% |
+| eastern-snowmelt-flood | 32 | 0.1% |
+| ruhr-smog-alert | 36 | 0.1% |
