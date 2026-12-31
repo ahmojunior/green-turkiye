@@ -6,6 +6,9 @@ import type { GameState, Country, Region, Project, TaxRate } from '../types';
 export interface GameContextType {
     gameState: GameState;
     startGame: (country: Country, region: Region) => void;
+    /** The run left behind by a reload, while the menu is showing. */
+    savedRun: GameState | null;
+    resumeGame: () => void;
     resetGame: () => void;
     handleChoice: (choiceIndex: number) => void;
     dismissOutcome: () => void;

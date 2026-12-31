@@ -15,6 +15,7 @@ export interface Policy {
     choose: (s: GameState, choices: EventChoice[]) => number;
     tax?: TaxRate;
     handle?: boolean; // false = never opens a crisis
+    waits?: number;   // leaves a crisis alone until it is this many days old
 }
 
 const total = (c: EventChoice, withDelayed: boolean) => {
@@ -49,6 +50,8 @@ export const POLICIES: Record<string, Policy> = {
     // Never bribes; always the cleanest option.
     clean: { choose: (_s, cs) => argmax(cs.map(c => (c.bribe ? -Infinity : total(c, true).cleanliness))) },
     maxTax: { choose: smart, tax: TaxRate.HIGH },
+    // Plays like smart, but only gets to a crisis two days after it came up.
+    patient: { choose: smart, waits: 2 },
     // Best immediate total, blind to anything that lands later.
     greedy: { choose: (_s, cs) => argmax(cs.map(c => { const t = total(c, false); return t.budget / 10 + t.happiness + t.cleanliness; })) },
     random: { choose: (s, cs) => Math.abs(s.rngSeed + s.day) % cs.length },
@@ -64,9 +67,17 @@ export interface RunResult {
     eventsOpened: string[];
 }
 
-export function play(policy: Policy, seed: number): RunResult {
-    const country = COUNTRIES[Math.abs(seed) % COUNTRIES.length];
-    const region = country.regions[Math.abs(seed >> 3) % country.regions.length];
+export const REGIONS = COUNTRIES.flatMap(country => country.regions.map(region => ({ country, region })));
+
+// Nobody picks a choice that bankrupts the region while another one can be paid.
+const pick = (policy: Policy, s: GameState, cs: EventChoice[]) => {
+    const payable = cs.filter(c => s.budget + (c.effects.budget ?? 0) >= 0);
+    return payable.length ? cs.indexOf(payable[policy.choose(s, payable)]) : policy.choose(s, cs);
+};
+
+/** Plays one run. Without `place` the seed also picks the region. */
+export function play(policy: Policy, seed: number, place = REGIONS[Math.abs(seed) % REGIONS.length]): RunResult {
+    const { country, region } = place;
     let s = gameReducer(INITIAL_STATE, { type: 'START_GAME', payload: { country, region, startBudget: INITIAL_STATE.budget, seed } });
     if (policy.tax) s = gameReducer(s, { type: 'SET_TAX_RATE', payload: policy.tax });
     let seconds = 0;
@@ -74,10 +85,11 @@ export function play(policy: Policy, seed: number): RunResult {
     while (!s.isGameOver && s.day < MAX_DAYS) {
         if (policy.handle !== false) {
             for (const n of [...s.activeNodes]) {
+                if (s.day - n.spawnDay < (policy.waits ?? 0)) continue;
                 s = gameReducer(s, { type: 'OPEN_EVENT', payload: n.id });
                 if (!s.activeEvent) continue;
                 eventsOpened.push(s.activeEvent.id);
-                s = gameReducer(s, { type: 'HANDLE_CHOICE', payload: policy.choose(s, s.activeEvent.choices) });
+                s = gameReducer(s, { type: 'HANDLE_CHOICE', payload: pick(policy, s, s.activeEvent.choices) });
                 s = gameReducer(s, { type: 'DISMISS_OUTCOME' });
                 seconds += SECONDS.decision;
                 if (s.isGameOver) break;

@@ -52,8 +52,9 @@ export function useGameSfx(gameState: GameState) {
         }
 
         // A node erupts (removed by TICK, not by the player opening it) only when
-        // the day actually advanced — OPEN_EVENT removes a node without ticking day.
-        if (gameState.day !== prev.day) {
+        // the day actually advanced — OPEN_EVENT removes a node without ticking day,
+        // and a new run goes back to day 1.
+        if (gameState.day > prev.day) {
             const disappeared = prev.nodeIds.filter(id => !currentIds.includes(id));
             if (disappeared.length > 0) sfx.eruption();
         }

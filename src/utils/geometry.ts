@@ -168,8 +168,40 @@ const SLOT_OFFSETS: number[][] = [
     [-9, -4],
 ];
 
-const provinceSlots = (ring: Ring): MapPoint[] => {
+// A whole German state is one province here, and three spots a few pixels apart
+// hid its crises behind each other. Where there is room, spots go this far apart
+// (share of the map's width), up to MAX_SPOTS of them.
+const SPOT_GAP = 0.045;
+const MAX_SPOTS = 10;
+
+/**
+ * Picks up to `max` points starting from `first`, each time the one farthest from
+ * those already picked, and stops once nothing is `gap` away any more.
+ */
+export const spreadOut = (first: MapPoint, points: MapPoint[], max: number, gap: number, tall = 1): MapPoint[] => {
+    const picked = [first];
+    while (picked.length < max) {
+        const room = (p: MapPoint) => Math.min(...picked.map(s => Math.hypot(p.x - s.x, (p.y - s.y) * tall)));
+        const next = points.reduce<MapPoint | null>((best, p) => (!best || room(p) > room(best) ? p : best), null);
+        if (!next || room(next) <= gap) break;
+        picked.push(next);
+    }
+    return picked;
+};
+
+const provinceSlots = (ring: Ring, gap: number): MapPoint[] => {
     const base = representativePoint(ring);
+    // Grid points that are inside with some land around them, farthest first.
+    const step = { x: (ring.box.maxX - ring.box.minX) / GRID, y: (ring.box.maxY - ring.box.minY) / GRID };
+    const inland: MapPoint[] = [];
+    for (let i = 1; i < GRID; i++) for (let j = 1; j < GRID; j++) {
+        const x = ring.box.minX + step.x * i;
+        const y = ring.box.minY + step.y * j;
+        if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => isInside(ring.points, x + dx * step.x, y + dy * step.y))) inland.push({ x, y });
+    }
+    const spread = spreadOut(base, inland, MAX_SPOTS, gap);
+    if (spread.length >= SLOT_OFFSETS.length) return spread;
+
     const slots: MapPoint[] = [];
     for (const [dx, dy] of SLOT_OFFSETS) {
         const point = { x: base.x + dx, y: base.y + dy };
@@ -204,7 +236,7 @@ export const getProvinceSlots = (countryId: string | null | undefined): Map<stri
         areas.set(province.name, boxArea(ring.box));
         slots.set(
             province.name,
-            provinceSlots(ring).map(p => ({
+            provinceSlots(ring, country.viewBoxWidth * SPOT_GAP).map(p => ({
                 x: (p.x / country.viewBoxWidth) * 100,
                 y: (p.y / country.viewBoxHeight) * 100,
             }))
@@ -216,7 +248,7 @@ export const getProvinceSlots = (countryId: string | null | undefined): Map<stri
 };
 
 // Shetland sits at the very top of the framed UK map (MAP_FRAME), under the HUD's
-// buttons, so no crisis or project is placed there. No event names it.
+// buttons, so no crisis or project is placed there, not even one that names it.
 const NO_PINS = new Set(['Shetland Islands']);
 
 const regionCache = new Map<string, { anchors: MapPoint[]; spawns: MapPoint[] }>();
@@ -279,7 +311,7 @@ export const getProvinceSpawnPoints = (
     if (!country || !regionId || !provinces || provinces.length === 0) return [];
 
     const inRegion = new Set(
-        country.provincePaths.filter(p => p.region === regionId).map(p => p.name)
+        country.provincePaths.filter(p => p.region === regionId && !NO_PINS.has(p.name)).map(p => p.name)
     );
     const slots = getProvinceSlots(country.id);
     return provinces.filter(name => inRegion.has(name)).flatMap(name => slots.get(name) ?? []);

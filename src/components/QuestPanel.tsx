@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { CheckCircle, Circle, Gift, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALL_QUESTS } from '../data/quests';
-import type { QuestReward, QuestState } from '../types/quest';
-import type { Toast } from '../types';
+import type { QuestReward } from '../types/quest';
+import type { GameState, Toast } from '../types';
 import { useLanguage } from '../contexts/language-context';
 
 interface QuestPanelProps {
-    quests: QuestState[];
+    state: GameState;
     toast: Toast | null; // next goal completion to announce
 }
 
@@ -18,7 +18,8 @@ const formatReward = (reward: QuestReward, t: (key: string) => string): string =
     return parts.join(', ');
 };
 
-export function QuestPanel({ quests, toast }: QuestPanelProps) {
+export function QuestPanel({ state, toast }: QuestPanelProps) {
+    const { quests } = state;
     const [isOpen, setIsOpen] = useState(false);
     const { lang, t } = useLanguage();
 
@@ -26,7 +27,7 @@ export function QuestPanel({ quests, toast }: QuestPanelProps) {
         <>
             {/* Quest Panel - Top Right Overlay */}
             <div
-                className={`absolute top-28 right-4 w-72 z-30 pointer-events-auto transition-transform duration-500 ease-in-out max-sm:top-72 max-sm:w-[min(75vw,280px)] ${isOpen ? 'translate-x-0' : 'translate-x-[calc(100%+1rem)]'
+                className={`absolute top-28 right-4 w-72 z-30 pointer-events-auto transition-transform duration-500 ease-in-out mobile-landscape:top-16 max-sm:top-72 max-sm:w-[min(75vw,280px)] ${isOpen ? 'translate-x-0' : 'translate-x-[calc(100%+1rem)]'
                     }`}
             >
                 {/* The Toggle Button */}
@@ -50,10 +51,12 @@ export function QuestPanel({ quests, toast }: QuestPanelProps) {
                         </span>
                     </div>
 
-                    <div className="p-2 space-y-2 max-h-[300px] max-sm:max-h-[180px] overflow-y-auto">
+                    <div className="p-2 space-y-2 max-h-[300px] mobile-landscape:max-h-[calc(100dvh-8.5rem)] max-sm:max-h-[180px] overflow-y-auto">
                         {quests.map(questState => {
                             const questDef = ALL_QUESTS.find(q => q.id === questState.id);
                             if (!questDef) return null;
+                            // Read live: what the goal stored is as old as the last decision.
+                            const progress = state[questDef.stat];
 
                             return (
                                 <div key={questState.id} className={`transition-all ${questState.isCompleted
@@ -77,14 +80,14 @@ export function QuestPanel({ quests, toast }: QuestPanelProps) {
                                                 <div className="mt-2 w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
                                                     <div
                                                         className="h-full bg-amber-400 transition-all duration-500"
-                                                        style={{ width: `${Math.min(100, Math.max(0, (questState.progress / questDef.target) * 100))}%` }}
+                                                        style={{ width: `${Math.min(100, Math.max(0, (progress / questDef.target) * 100))}%` }}
                                                     ></div>
                                                 </div>
                                             )}
 
                                             {!questState.isCompleted && questDef.target && (
                                                 <p className="text-[10px] text-slate-500 mt-1 text-right">
-                                                    {Math.round(questState.progress)} / {questDef.target}
+                                                    {Math.round(progress)} / {questDef.target}
                                                 </p>
                                             )}
 
@@ -111,7 +114,7 @@ export function QuestPanel({ quests, toast }: QuestPanelProps) {
 
             {/* Toast Notification */}
             {toast && (
-                <div className="absolute top-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full flex items-center gap-3 z-50 glass-panel text-white animate-fade-in max-w-md bg-emerald-500/20 border-emerald-500/30">
+                <div className="absolute top-24 left-1/2 transform -translate-x-1/2 pointer-events-none px-6 py-3 rounded-full flex items-center gap-3 z-50 glass-panel text-white animate-fade-in max-w-md bg-emerald-500/20 border-emerald-500/30">
                     <CheckCircle className="w-5 h-5 shrink-0" />
                     <span className="font-bold text-sm">{`${toast.text[lang]} ${t('quest.completedToast')}`}</span>
                 </div>

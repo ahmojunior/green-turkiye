@@ -10,10 +10,10 @@ export function DaySummary({ state, onClose }: {
     state: GameState;
     onClose: () => void;
 }) {
-    const { t } = useLanguage();
+    const { lang, t } = useLanguage();
     const report = state.dayReport;
     if (!report) return null;
-    const headlines = state.news.filter(n => n.day >= report.day);
+    const headlines = state.news.filter(n => n.day === report.day);
     const delta = (v: number, fmt: (n: number) => string = n => `${Math.round(n)}`) =>
         <span className={v > 0.5 ? 'text-emerald-400' : v < -0.5 ? 'text-red-400' : 'text-slate-400'}>{v > 0 ? '+' : ''}{fmt(v)}</span>;
 
@@ -34,7 +34,7 @@ export function DaySummary({ state, onClose }: {
                 <div>
                 <h2 className="text-lg font-black mb-3 mobile-landscape:mb-1.5">{t('day.ended').replace('{day}', String(report.day))}</h2>
                 <dl className="grid grid-cols-3 gap-2 text-center text-sm mb-3 mobile-landscape:mb-1.5">
-                    <div><dt className="text-slate-400 text-xs">{t('hud.budget')}</dt><dd className="font-bold">{delta(report.budget, n => formatBudget(Math.round(n)))}</dd></div>
+                    <div><dt className="text-slate-400 text-xs">{t('hud.budget')}</dt><dd className="font-bold">{delta(report.budget, n => formatBudget(Math.round(n), lang))}</dd></div>
                     <div><dt className="text-slate-400 text-xs">{t('hud.happiness')}</dt><dd className="font-bold">{delta(report.happiness)}</dd></div>
                     <div><dt className="text-slate-400 text-xs">{t('hud.cleanliness')}</dt><dd className="font-bold">{delta(report.cleanliness)}</dd></div>
                 </dl>

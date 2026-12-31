@@ -19,7 +19,7 @@ interface GameHUDProps {
 }
 
 export function GameHUD({ state, regionName }: GameHUDProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const season = getSeason(state.day);
   const { Icon: SeasonIcon, color: seasonColor } = SEASONS[season];
   // Tapping a stat shows one line about it; tapping again (or another) swaps it.
@@ -29,28 +29,23 @@ export function GameHUD({ state, regionName }: GameHUDProps) {
     <div className="absolute top-0 left-0 w-full p-4 mobile-landscape:p-2 pointer-events-none z-20">
       <div className="flex justify-between items-start max-sm:flex-col max-sm:gap-2 max-sm:mt-14 mobile-landscape:gap-1.5">
 
-        {/* Region Info */}
-        <div className="glass-panel !rounded-xl p-4 pointer-events-auto min-w-[200px] max-sm:w-full max-sm:min-w-0 max-sm:p-3 mobile-landscape:min-w-0 mobile-landscape:p-2">
-          <h2 className="text-xl font-bold text-white mobile-landscape:text-sm">{regionName}</h2>
-          <div className="flex items-center gap-2 text-slate-200 mobile-landscape:gap-1 mobile-landscape:text-xs">
+        {/* Region, day and the streak that wins the run. One flat row, and clicks
+            pass through it: on Marmara's map, crises come up right below. */}
+        <div className="glass-panel !rounded-xl px-4 py-2.5 flex items-center gap-4 whitespace-nowrap max-sm:w-full max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-1 mobile-landscape:px-2 mobile-landscape:py-1 mobile-landscape:gap-2">
+          <h2 className="text-lg font-bold text-white mobile-landscape:text-xs">{regionName}</h2>
+          <div className="flex items-center gap-1.5 text-sm text-slate-200 mobile-landscape:gap-1 mobile-landscape:text-[10px]">
             <SeasonIcon className="w-4 h-4 mobile-landscape:w-3 mobile-landscape:h-3" style={{ color: seasonColor }} />
             <span>{t('hud.day')} {state.day}, {t(`season.${season}`)}</span>
           </div>
-
-          {/* Sustainability streak — the path to victory */}
-          <div className="mt-3 mobile-landscape:mt-1.5">
-            <div className="flex items-center justify-between gap-2 text-xs mb-1 mobile-landscape:text-[9px] mobile-landscape:mb-0.5">
-              <span className="flex items-center gap-1 text-amber-400 font-medium">
-                <Trophy className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {t('hud.sustainability')}
-              </span>
-              <span className="text-slate-200">{state.sustainDays}/{TUNING.sustainGoalDays} {t('hud.daysUnit')}</span>
-            </div>
-            <div className="w-full bg-white/10 rounded-full h-1.5">
+          <div title={t('hud.sustainability')} className="flex items-center gap-1.5 text-sm text-slate-200 mobile-landscape:gap-1 mobile-landscape:text-[10px]">
+            <Trophy aria-label={t('hud.sustainability')} className="w-4 h-4 text-amber-400 mobile-landscape:w-3 mobile-landscape:h-3" />
+            <div className="w-16 bg-white/10 rounded-full h-1.5 mobile-landscape:w-8 mobile-landscape:h-1">
               <div
-                className="bg-gradient-to-r from-amber-400 to-emerald-400 h-1.5 rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500"
                 style={{ width: `${Math.min(100, (state.sustainDays / TUNING.sustainGoalDays) * 100)}%` }}
               ></div>
             </div>
+            <span>{state.sustainDays}/{TUNING.sustainGoalDays}</span>
           </div>
         </div>
 
@@ -62,7 +57,7 @@ export function GameHUD({ state, regionName }: GameHUDProps) {
               <Wallet className="w-5 h-5 text-yellow-400 max-xs:w-4 max-xs:h-4 mobile-landscape:w-3.5 mobile-landscape:h-3.5" />
               <span className="font-bold text-slate-300 max-xs:text-[10px] mobile-landscape:text-[9px]">{t('hud.budget')}</span>
             </div>
-            <span className="text-2xl font-bold text-white mobile-landscape:text-sm">{formatBudget(state.budget)}</span>
+            <span className="text-2xl font-bold text-white mobile-landscape:text-sm">{formatBudget(state.budget, lang)}</span>
           </button>
 
           {/* Happiness */}

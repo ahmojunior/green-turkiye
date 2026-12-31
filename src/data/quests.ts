@@ -6,9 +6,9 @@ export const ALL_QUESTS: Quest[] = [
     {
         id: 'budget_master',
         title: { tr: 'Bütçe Uzmanı', en: 'Budget Expert', de: 'Budgetexperte' },
-        description: { tr: 'Bütçeni 1 Milyar üzerine çıkar.', en: 'Raise your budget above 1 Billion.', de: 'Erhöhe dein Budget auf über 1 Milliarde.' },
+        description: { tr: 'Bütçeni 750 milyona çıkar.', en: 'Raise your budget to 750 million.', de: 'Erhöhe dein Budget auf 750 Millionen.' },
         stat: 'budget',
-        target: 1000,
+        target: 750,
         reward: { happiness: 8 }
     },
     {

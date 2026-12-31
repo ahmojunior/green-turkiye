@@ -22,10 +22,6 @@ const POLLUTION_TAGS = [
 
 const SOURCE_STATUSES = ['verified', 'partly-verified'];
 
-const TURKEY_REGIONS = [
-    'marmara', 'blacksea', 'aegean', 'anatolian', 'mediterranean', 'eastern', 'southeastern',
-];
-
 // The data files are TypeScript, so transpile them in memory and import the
 // result. They only ever `import type`, which transpiling strips.
 async function loadModule(relativePath) {
@@ -60,9 +56,13 @@ const checkText = (id, field, value) => {
 };
 
 const { EVENTS } = await loadModule('src/data/events.ts');
-const { TURKEY_PROVINCE_PATHS } = await loadModule('src/data/countries/turkey/provincePaths.ts');
-const provinceNames = new Set(TURKEY_PROVINCE_PATHS.map(p => p.name));
-const provinceRegion = new Map(TURKEY_PROVINCE_PATHS.map(p => [p.name, p.region]));
+const { PROJECTS } = await loadModule('src/data/projects.ts');
+const provincePaths = [];
+for (const country of ['turkey', 'germany', 'uk']) {
+    provincePaths.push(...Object.values(await loadModule(`src/data/countries/${country}/provincePaths.ts`)).find(Array.isArray));
+}
+const provinceRegion = new Map(provincePaths.map(p => [p.name, p.region]));
+const TURKEY_REGIONS = new Set(Object.values(await loadModule('src/data/countries/turkey/provincePaths.ts')).find(Array.isArray).map(p => p.region));
 
 const ids = new Set();
 let sourced = 0;
@@ -103,10 +103,23 @@ for (const event of EVENTS) {
         }
     });
 
-    const isTurkish = !event.regionId || TURKEY_REGIONS.includes(event.regionId);
-    if (!isTurkish) continue;
+    // A choice that is no better than another one on any stat is never worth taking.
+    const stats = c => ['budget', 'happiness', 'cleanliness'].map(k => (c.effects?.[k] ?? 0)
+        + (c.delayed ?? []).reduce((sum, d) => sum + (d.effects?.[k] ?? 0), 0));
+    event.choices.forEach((choice, i) => event.choices.forEach((other, j) => {
+        const [a, b] = [stats(choice), stats(other)];
+        if (i !== j && a.every((v, k) => v <= b[k]) && (i > j || a.some((v, k) => v < b[k]))) {
+            fail(id, `choices[${i}] is no better than choices[${j}] on any stat`);
+        }
+    }));
 
-    // --- Türkiye content: location and medium are required -------------------
+    if (event.solvedBy) {
+        const project = PROJECTS.find(p => p.id === event.solvedBy);
+        if (!project) fail(id, `solvedBy unknown project "${event.solvedBy}"`);
+        else if (project.regionId && project.regionId !== event.regionId) fail(id, `solvedBy a project of ${project.regionId}`);
+    }
+
+    // --- Location and medium are required in every country -------------------
     if (!event.location) {
         fail(id, 'missing location (which provinces is this crisis in?)');
     } else {
@@ -117,7 +130,7 @@ for (const event of EVENTS) {
             fail(id, 'location needs provinces, or nationwide: true for a policy event');
         } else {
             for (const name of provinces) {
-                if (!provinceNames.has(name)) {
+                if (!provinceRegion.has(name)) {
                     fail(id, `location.provinces has "${name}", which is not a province on the map`);
                 }
             }
@@ -140,7 +153,8 @@ for (const event of EVENTS) {
         }
     }
 
-    // --- Sources and explainers go together ---------------------------------
+    // --- Türkiye content: sources and explainers go together ----------------
+    if (event.regionId && !TURKEY_REGIONS.has(event.regionId)) continue;
     const hasSources = Array.isArray(event.sources) && event.sources.length > 0;
     const withOutcome = event.choices.filter(c => c.outcome).length;
 
@@ -178,6 +192,27 @@ for (const event of EVENTS) {
     }));
     if (effects.some(a => effects.every(b => a.h >= b.h && a.c >= b.c))) {
         warn(id, 'one choice is at least as good as every other for both people and environment');
+    }
+}
+
+// Sequels: the event they follow exists, the choices they name exist, and the
+// sequel can spawn where its parent did (a regional sequel of a regional parent).
+const byId = new Map(EVENTS.map(e => [e.id, e]));
+for (const event of EVENTS.filter(e => e.follows)) {
+    const parent = byId.get(event.follows.eventId);
+    if (!parent) { fail(event.id, `follows unknown event "${event.follows.eventId}"`); continue; }
+    const { choices, afterDays = 0 } = event.follows;
+    if (choices?.length === 0) fail(event.id, 'follows.choices is empty, so it can never open');
+    if (!Number.isInteger(afterDays) || afterDays < 0 || afterDays > 30) fail(event.id, 'follows.afterDays must be a whole number from 0 to 30');
+    // Walk up the story: a loop would mean that none of its parts can ever open.
+    for (let e = parent, steps = 0; e; e = byId.get(e.follows?.eventId), steps++) {
+        if (e === event || steps > EVENTS.length) { fail(event.id, 'follows itself'); break; }
+    }
+    for (const i of choices ?? []) {
+        if (!parent.choices[i]) fail(event.id, `follows choice ${i}, but ${parent.id} has ${parent.choices.length} choices`);
+    }
+    if (event.regionId && event.regionId !== parent.regionId) {
+        fail(event.id, `is in region "${event.regionId}" but follows ${parent.id} from "${parent.regionId ?? 'everywhere'}"`);
     }
 }
 

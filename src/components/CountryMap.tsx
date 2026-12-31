@@ -1,4 +1,5 @@
-import { useId, useMemo, useState, memo, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, memo, type ReactNode } from 'react';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import type { ProvincePath } from '../types';
 import { EXHAUSTED, HEALTHY, MAP_FRAME, REGION_COLOR, SEA_WINDOW, TURBID } from '../data/mapPalette';
 
@@ -10,6 +11,7 @@ interface CountryMapProps {
   onRegionSelect?: (regionId: string) => void;
   selectedRegionId?: string | null;
   interactive?: boolean;
+  motion?: boolean; // the drift after the mouse, a setting in the main menu
   cleanliness?: number;
   season?: number; // see getSeason()
   // Map overlays (crisis nodes, project sites). They are rendered *inside* the
@@ -18,9 +20,51 @@ interface CountryMapProps {
   children?: ReactNode;
 }
 
-export const CountryMap = memo(function CountryMap({ countryId, provincePaths, viewBoxWidth, viewBoxHeight, onRegionSelect, selectedRegionId, interactive = true, cleanliness = 100, season = 0, children }: CountryMapProps) {
+export const CountryMap = memo(function CountryMap({ countryId, provincePaths, viewBoxWidth, viewBoxHeight, onRegionSelect, selectedRegionId, interactive = true, motion = true, cleanliness = 100, season = 0, children }: CountryMapProps) {
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
   const id = useId();
+
+  // The map drifts a little away from the mouse, as if it sat under glass.
+  // Written straight to the style, so moving the mouse never re-renders the map.
+  const drift = useRef<HTMLDivElement>(null);
+  const still = useMediaQuery('(prefers-reduced-motion: reduce)');
+  useEffect(() => {
+    const box = drift.current;
+    if (!box || still || !motion) return;
+    box.style.transition = '';
+    const PX = 10; // furthest the map travels from centre
+    // One frame loop eases toward the mouse; restarting a CSS transition on
+    // every pointermove made the map stutter.
+    let tx = 0, ty = 0, x = 0, y = 0, frame = 0;
+    const step = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      const settled = Math.abs(tx - x) < 0.01 && Math.abs(ty - y) < 0.01;
+      if (settled) { x = tx; y = ty; }
+      box.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      frame = settled ? 0 : requestAnimationFrame(step);
+    };
+    const aim = (nx: number, ny: number) => {
+      tx = nx; ty = ny;
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      aim((e.clientX / window.innerWidth - 0.5) * -2 * PX, (e.clientY / window.innerHeight - 0.5) * -2 * PX);
+    };
+    // No element to go to means the mouse left the window.
+    const out = (e: MouseEvent) => { if (!e.relatedTarget) aim(0, 0); };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('mouseout', out);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.removeEventListener('mouseout', out);
+      cancelAnimationFrame(frame);
+      // Switched off mid-drift: glide back instead of jumping.
+      box.style.transition = 'transform .4s ease-out';
+      box.style.transform = '';
+    };
+  }, [still, motion]);
 
   const countryShape = useMemo(() => provincePaths.map(p => p.d).join(''), [provincePaths]);
   // The selected region is painted last, on top of its own outline, so no
@@ -76,8 +120,10 @@ export const CountryMap = memo(function CountryMap({ countryId, provincePaths, v
           resolves against the SVG's default 300x150 intrinsic size instead of the
           actually available space. cqw/cqh give a definite, unambiguous basis. */}
       <div
+        ref={drift}
         className="relative"
         style={{
+          willChange: still ? undefined : 'transform', // its own layer: the GPU slides it, the SVG is not repainted
           width: `min(100cqw, calc(100cqh * ${aspectRatio}))`,
           height: `min(100cqh, calc(100cqw / ${aspectRatio}))`,
         }}

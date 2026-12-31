@@ -4,6 +4,7 @@ import type { GameState } from '../types';
 import { useLanguage } from '../contexts/language-context';
 import { ENDINGS, getEnding, paybackOf } from '../data/story';
 import { TUNING } from '../utils/gameLogic';
+import { getRegion } from '../data/countries';
 import { formatBudget } from '../utils/format';
 import { EVENTS } from '../data/events';
 import { Mikey } from './Mikey';
@@ -36,8 +37,10 @@ export function GameOver({ state, onRestart }: GameOverProps) {
   const fill = (key: string, p: Record<string, string | number>) =>
     t(key).replace(/\{(\w+)\}/g, (m, k) => (k in p ? String(p[k]) : m));
 
+  const headline = (getRegion(state.countryId, state.regionId)?.inland && ending.headlineInland) || ending.headline;
+
   const diagnosis = state.firstCritical
-    ? fill('debrief.firstCritical', { stat: t(`hud.${state.firstCritical.stat}`), day: state.firstCritical.day })
+    ? fill(state.isVictory ? 'debrief.recovered' : 'debrief.firstCritical', { stat: t(`hud.${state.firstCritical.stat}`), day: state.firstCritical.day })
     : t('debrief.noCritical');
 
   const cards: string[] = [];
@@ -54,7 +57,7 @@ export function GameOver({ state, onRestart }: GameOverProps) {
   const back = state.decisions
     .filter(d => d.day + TUNING.paybackDays <= state.day)
     .reduce((sum, d) => { const c = EVENTS.find(e => e.id === d.eventId)?.choices[d.choiceIndex]; return sum + (c ? paybackOf(c) : 0); }, 0);
-  if (back > 0) cards.push(fill('debrief.payback', { sum: formatBudget(back) }));
+  if (back > 0) cards.push(fill('debrief.payback', { sum: formatBudget(back, lang) }));
   if (state.coopTier > 0) cards.push(fill('debrief.coop', { n: state.cleanChoices, tier: state.coopTier }));
   if (state.completedProjectIds.length > 0) cards.push(fill('debrief.projects', { n: state.completedProjectIds.length }));
   cards.push(fill('debrief.decisions', { n: state.decisions.length, days: state.day }));
@@ -72,10 +75,10 @@ export function GameOver({ state, onRestart }: GameOverProps) {
 
         <div className="flex items-center">
           <Mikey mood={ending.happy ? 'happy' : 'sad'} className="w-16 h-[81px] shrink-0 mobile-landscape:w-12 mobile-landscape:h-[61px]" />
-          <p className="mikey-bubble" role="status">{ending.headline[lang]}</p>
+          <p className="mikey-bubble" role="status">{headline[lang]}</p>
         </div>
 
-        <p className={`text-sm font-bold ${state.firstCritical ? 'text-red-300' : 'text-emerald-300'}`}>{diagnosis}</p>
+        <p className={`text-sm font-bold ${state.firstCritical && !state.isVictory ? 'text-red-300' : 'text-emerald-300'}`}>{diagnosis}</p>
 
         <ul className="flex flex-col gap-2">
           {cards.slice(0, 3).map(text => (

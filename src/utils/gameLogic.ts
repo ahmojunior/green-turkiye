@@ -52,6 +52,8 @@ export const TUNING = {
     paybackShare: 1,
     paybackDays: 5,
     dirtyLetterDays: 3,
+    // From this much money on, a choice that harms nature counts as a dirty deal.
+    dirtyDealMoney: 40,
     // Letters about a past decision (delayed cost, dirty deal) tire players when
     // they pile up: at most this many per run, at least this many days apart.
     pastLetterMax: 2,

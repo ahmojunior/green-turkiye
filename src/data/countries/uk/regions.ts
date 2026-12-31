@@ -34,9 +34,10 @@ export const UK_REGIONS: Region[] = [
   },
   {
     id: 'midlands',
+    inland: true,
     name: { tr: 'Midlands', en: 'Midlands', de: 'Midlands' },
     description: { tr: 'Mühendislik ve otomotiv sanayisinin yuvası. İnovasyon iyi kazandırır, ama fabrikaları hava kalitesini baskı altında tutar.', en: 'Home to engineering and the auto industry. Innovation pays well, but its factories keep the air quality under pressure.', de: 'Heimat des Maschinenbaus und der Automobilindustrie. Innovation zahlt sich aus, doch ihre Fabriken setzen die Luftqualität unter Druck.' },
-    difficulty: Difficulty.MEDIUM,
+    difficulty: Difficulty.EASY,
     modifiers: {
       budgetMultiplier: 1.1,
       cleanlinessDecayMultiplier: 1.15,  // Factory emissions

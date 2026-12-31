@@ -1,3 +1,5 @@
+import { readStored, writeStored } from './storage';
+
 // Lightweight synthesized SFX engine — Web Audio oscillators/noise, no audio files.
 // Lets every game event (project done, crisis, choices, victory...) get a sound
 // today; swap in real samples later by replacing the bodies of these functions.
@@ -15,7 +17,7 @@ interface Note {
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
-let muted = localStorage.getItem('gt_sfx_muted') === '1';
+let muted = readStored('gt_sfx_muted') === '1';
 
 function getCtx(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -90,7 +92,7 @@ export const sfx = {
     isMuted: () => muted,
     setMuted(value: boolean) {
         muted = value;
-        localStorage.setItem('gt_sfx_muted', value ? '1' : '0');
+        writeStored('gt_sfx_muted', value ? '1' : '0');
         if (master) master.gain.value = value ? 0 : 0.35;
     },
     toggleMuted() {

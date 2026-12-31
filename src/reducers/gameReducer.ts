@@ -1,4 +1,4 @@
-import type { GameState, Project, ActiveProject, EventNode, Country, Region, ScheduledEffect, Letter, LetterKind, NewsItem, StatKey } from '../types';
+import type { GameState, GameEvent, Project, ActiveProject, EventNode, Country, Region, ScheduledEffect, Letter, LetterKind, NewsItem, StatKey } from '../types';
 import type { QuestState } from '../types/quest';
 import { TaxRate } from '../types/enums';
 import {
@@ -12,7 +12,8 @@ import {
     TUNING,
 } from '../utils/gameLogic';
 import { nextRandom } from '../utils/rng';
-import { getProvinceSpawnPoints, getRegionSpawnPoints } from '../utils/geometry';
+import { getProvinceSpawnPoints, getRegionSpawnPoints, type MapPoint } from '../utils/geometry';
+import { getRegionBuildSlots } from '../utils/buildSlots';
 import { EVENTS } from '../data/events';
 import { getRegion } from '../data/countries';
 import { PROJECTS } from '../data/projects';
@@ -21,6 +22,7 @@ import { CHARACTERS, PROJECT_LETTERS, isCleanChoice, isDirtyDeal, paybackOf } fr
 
 export type GameAction =
     | { type: 'START_GAME'; payload: { country: Country; region: Region; startBudget: number; seed: number } }
+    | { type: 'RESUME_GAME'; payload: GameState } // a saved run, rebuilt from its own log
     | { type: 'RESET_GAME' }
     | { type: 'TICK' }
     | { type: 'SET_TAX_RATE'; payload: TaxRate }
@@ -64,6 +66,11 @@ export const INITIAL_STATE: GameState = {
     firstCritical: null,
     dayReport: null,
 };
+
+// An empty treasury is not yet a debt, so spending the last of it is allowed.
+const hasCollapsed = (budget: number, happiness: number, cleanliness: number) =>
+    budget < 0 || happiness <= 0 || cleanliness <= 0;
+const NO_REWARD = { budget: 0, happiness: 0, cleanliness: 0 };
 
 // The first stat to cross the critical line stays recorded for the debrief.
 const markCritical = (
@@ -115,41 +122,58 @@ function spawnNode(state: GameState, day: number, force: boolean): Pick<GameStat
     rngSeed = spawnRoll.seed;
     const cap = state.eventsSolved === 0 ? 1 : TUNING.maxNodes;
     if ((force || spawnRoll.value < spawnChance) && newNodes.length < cap) {
-        const relevantEvents = EVENTS.filter(e => (!e.regionId || e.regionId === state.regionId)
+        const region = getRegion(state.countryId, state.regionId);
+        // A decided crisis stays decided: the poşet crisis does not come back
+        // after the ban. Its story goes on through its sequels instead.
+        const decided = new Set(state.decisions.map(d => d.eventId));
+        const unlocked = (e: GameEvent) => !e.follows || state.decisions.some(d =>
+            d.eventId === e.follows!.eventId
+            && (!e.follows!.choices || e.follows!.choices.includes(d.choiceIndex))
+            && day - d.day >= (e.follows!.afterDays ?? 0));
+        const available = EVENTS.filter(e => (!e.regionId || e.regionId === state.regionId)
             && (!e.requiresHolding || state.holdingTier >= e.requiresHolding)
-            && (!e.seasons || e.seasons.includes(getSeason(day))));
-        // Draw from the events not yet seen this cycle so the same crisis can't
-        // resurface right away; once every relevant event has been drawn, the
-        // bag reshuffles (starting fresh with just this draw) instead of the
-        // pool going dry and starving the player of new content. The just-drawn
-        // event is excluded from the reshuffled bag too, so a cycle boundary
-        // can't produce the exact back-to-back repeat this is meant to prevent.
-        const lastDrawnId = state.usedEventIds[state.usedEventIds.length - 1];
-        const unseen = relevantEvents.filter(e => !state.usedEventIds.includes(e.id));
-        const reshuffled = relevantEvents.filter(e => e.id !== lastDrawnId);
-        const pool = unseen.length > 0 ? unseen : (reshuffled.length > 0 ? reshuffled : relevantEvents);
+            && (e.coast === undefined || e.coast === !region?.inland)
+            && (!e.seasons || e.seasons.includes(getSeason(day)))
+            && !(e.solvedBy && state.completedProjectIds.includes(e.solvedBy))
+            && !newNodes.some(n => n.eventId === e.id)
+            && unlocked(e));
+        const unseen = available.filter(e => !state.usedEventIds.includes(e.id));
+        const sequels = unseen.filter(e => e.follows);
+        // A long run can use up a season's crises. Then the one drawn longest ago
+        // returns, so a repeat comes as late as it can. A quiet day instead would
+        // make the run much easier (npm run sim). A story that already went on to
+        // its sequel is over: neither the sequel nor its parent returns.
+        const over = (e: GameEvent) => decided.has(e.id)
+            && (!!e.follows || EVENTS.some(s => s.follows?.eventId === e.id && state.usedEventIds.includes(s.id)));
+        const oldest = available.filter(e => !over(e))
+            .sort((a, b) => state.usedEventIds.lastIndexOf(a.id) - state.usedEventIds.lastIndexOf(b.id))
+            .slice(0, 1);
+        const pool = sequels.length > 0 ? sequels : unseen.length > 0 ? unseen : oldest;
         if (pool.length > 0) {
             const eventDraw = nextRandom(rngSeed);
             rngSeed = eventDraw.seed;
             const randomEvent = pool[Math.floor(eventDraw.value * pool.length)];
-            newUsedEventIds = unseen.length > 0
-                ? [...state.usedEventIds, randomEvent.id]
-                : [randomEvent.id];
+            newUsedEventIds = [...state.usedEventIds, randomEvent.id];
             // A crisis lands on a spot measured inside a province of this
             // region, so it can no longer appear in a neighbouring region,
             // across a border or out at sea. Where the event names the
             // provinces it is actually about, it spawns on one of those:
             // the Konya sinkhole appears on Konya, not wherever the region
-            // happens to have room. Spots already taken are skipped, so two
-            // nodes cannot hide each other.
+            // happens to have room. Spots already taken by a crisis or a finished
+            // project are skipped while there are others, so they cannot hide
+            // each other.
             const located = getProvinceSpawnPoints(state.countryId, state.regionId, randomEvent.location?.provinces);
             const spawnPoints = located.length > 0
                 ? located
                 : getRegionSpawnPoints(state.countryId, state.regionId);
-            const free = spawnPoints.filter(
-                p => !newNodes.some(n => n.x === p.x && n.y === p.y)
-            );
-            const usable = free.length > 0 ? free : spawnPoints;
+            const sites = getRegionBuildSlots(state.countryId, state.regionId);
+            const built = state.completedProjectIds.flatMap(id => sites[id] ?? []);
+            const clearOf = (points: MapPoint[], taken: MapPoint[]) =>
+                points.filter(p => !taken.some(t => t.x === p.x && t.y === p.y));
+            const free = clearOf(spawnPoints, newNodes);
+            // Two crises about one small province: the second goes elsewhere in the region.
+            const usable = [clearOf(free, built), free, clearOf(getRegionSpawnPoints(state.countryId, state.regionId), newNodes), spawnPoints]
+                .find(points => points.length > 0) ?? [];
             let spawnX = 50;
             let spawnY = 50;
 
@@ -179,6 +203,7 @@ function spawnNode(state: GameState, day: number, force: boolean): Pick<GameStat
 // (e.g. buying without money) leaves no trace, and replaying the log rebuilds
 // the same state. RESET_GAME clears it with the rest of the run.
 export function gameReducer(state: GameState, action: GameAction): GameState {
+    if (action.type === 'RESUME_GAME') return action.payload;
     const next = reduce(state, action);
     if (next === state || action.type === 'RESET_GAME') return next;
     return { ...next, actionLog: [...next.actionLog, action] };
@@ -259,6 +284,8 @@ function reduce(state: GameState, action: GameAction): GameState {
         }
 
         case 'DISMISS_OUTCOME':
+            // An unanswered card cannot be waved away.
+            if (!state.pendingOutcome) return state;
             return { ...state, activeEvent: null, pendingOutcome: null };
 
         case 'HANDLE_CHOICE': {
@@ -279,14 +306,16 @@ function reduce(state: GameState, action: GameAction): GameState {
                 sustainDays: state.sustainDays,
             });
 
-            const nextBudget = budget + result.reward.budget;
-            const nextHappiness = clampValue(happiness + result.reward.happiness);
-            const nextCleanliness = clampValue(cleanliness + result.reward.cleanliness);
-
             // A choice can bankrupt the region outright, so the run ends here.
             // Deferring the check to the next TICK let the player keep playing on
-            // stats that were already fatal, and even recover from them.
-            const isGameOver = nextBudget <= 0 || nextHappiness <= 0 || nextCleanliness <= 0;
+            // stats that were already fatal, and even recover from them. A goal
+            // reached by the same choice does not save the run either.
+            const isGameOver = hasCollapsed(budget, happiness, cleanliness);
+
+            const reward = isGameOver ? NO_REWARD : result.reward;
+            const nextBudget = budget + reward.budget;
+            const nextHappiness = clampValue(happiness + reward.happiness);
+            const nextCleanliness = clampValue(cleanliness + reward.cleanliness);
 
             // Where the choice carries an explainer, the modal stays open on it:
             // the effect is already applied, and the card is the only place the
@@ -302,7 +331,8 @@ function reduce(state: GameState, action: GameAction): GameState {
             const holdingTier = dirty ? Math.min(5, state.holdingTier + 1) : state.holdingTier;
             const coopTier = Math.min(5, Math.floor(cleanChoices / 2));
             const news: NewsItem[] = [...state.news];
-            if (holdingTier > state.holdingTier) news.push({ day: state.day, key: `holding${holdingTier}` });
+            const inland = getRegion(state.countryId, state.regionId)?.inland;
+            if (holdingTier > state.holdingTier) news.push({ day: state.day, key: `holding${holdingTier}${holdingTier === 5 && inland ? 'Inland' : ''}` });
             if (coopTier > state.coopTier) news.push({ day: state.day, key: `coop${coopTier}` });
 
             return {
@@ -318,8 +348,10 @@ function reduce(state: GameState, action: GameAction): GameState {
                 toasts: [...state.toasts, ...result.completedTitles.map(text => ({ text, kind: 'quest' as const }))],
                 // Consequences this choice books for later. They land on their own
                 // day, long after the modal is closed and forgotten.
+                // Deciding a sequel settles what its first part still had coming:
+                // the waste cannot be turned back at the border a second time.
                 scheduled: [
-                    ...state.scheduled,
+                    ...state.scheduled.filter(i => i.payback || i.eventId !== state.activeEvent?.follows?.eventId),
                     ...(choice.delayed ?? []).map(d => ({
                         dueDay: state.day + d.inDays, effects: d.effects, message: d.message,
                         causeDay: state.day, eventId, choiceIndex: action.payload,
@@ -428,17 +460,13 @@ function reduce(state: GameState, action: GameAction): GameState {
                 budget: nextBudget, happiness: nextHappiness, cleanliness: nextCleanliness,
                 day: nextDay, eventsSolved: state.eventsSolved, sustainDays: nextSustainDays,
             });
-            nextBudget += result.reward.budget;
-            nextHappiness = clampValue(nextHappiness + result.reward.happiness);
-            nextCleanliness = clampValue(nextCleanliness + result.reward.cleanliness);
-
-            let isGameOver = false;
-            let isVictory = false;
-            if (nextBudget <= 0 || nextHappiness <= 0 || nextCleanliness <= 0) {
-                isGameOver = true;
-            } else if (nextSustainDays >= TUNING.sustainGoalDays) {
-                isVictory = true;
-                isGameOver = true;
+            const collapsed = hasCollapsed(nextBudget, nextHappiness, nextCleanliness);
+            const isVictory = !collapsed && nextSustainDays >= TUNING.sustainGoalDays;
+            const isGameOver = collapsed || isVictory;
+            if (!collapsed) {
+                nextBudget += result.reward.budget;
+                nextHappiness = clampValue(nextHappiness + result.reward.happiness);
+                nextCleanliness = clampValue(nextCleanliness + result.reward.cleanliness);
             }
 
             // Letters: delayed costs arrive by mail, dirty deals are remembered a
@@ -469,19 +497,20 @@ function reduce(state: GameState, action: GameAction): GameState {
                 : null;
             if (mood) letters = addLetter(letters, state.regionId, mood, nextDay);
 
+            // Dated with the evening it is read on, so no headline runs twice.
             const news: NewsItem[] = [...state.news];
             for (const id of nextCompletedProjects.slice(state.completedProjectIds.length)) {
-                news.push({ day: nextDay, key: 'project', params: { project: id } });
+                news.push({ day: state.day, key: 'project', params: { project: id } });
                 // A regional project opening gets a letter from the citizen it matters to.
                 const from = PROJECT_LETTERS[id]?.from;
                 if (from) letters = addLetter(letters, state.regionId, 'project', nextDay, { projectId: id, characterId: from });
             }
-            if (nextSustainDays > 0 && nextSustainDays % 5 === 0) news.push({ day: nextDay, key: 'sustain', params: { days: nextSustainDays } });
+            if (nextSustainDays > 0 && nextSustainDays % 5 === 0) news.push({ day: state.day, key: 'sustain', params: { days: nextSustainDays } });
 
             // Spawn a new crisis node (region frequency scales the odds).
             const spawned = isGameOver
                 ? { activeNodes: survivingNodes, usedEventIds: state.usedEventIds, rngSeed: state.rngSeed }
-                : spawnNode({ ...state, activeNodes: survivingNodes }, nextDay, false);
+                : spawnNode({ ...state, activeNodes: survivingNodes, completedProjectIds: nextCompletedProjects }, nextDay, false);
             const newNodes = spawned.activeNodes;
             const newUsedEventIds = spawned.usedEventIds;
             const rngSeed = spawned.rngSeed;

@@ -2,6 +2,8 @@
 
 /* Phone-in-landscape: orientation alone also matches a wide desktop window,
    so pair it with a short-viewport check to target actual handsets. */
+/* A laptop window with little height; before mobile-landscape, which overrides it. */
+@custom-variant low (@media (orientation: landscape) and (max-height: 700px));
 @custom-variant mobile-landscape (@media (orientation: landscape) and (max-height: 500px));
 @custom-variant short (@media (orientation: portrait) and (max-height: 700px));
 
