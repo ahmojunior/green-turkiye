@@ -4,6 +4,7 @@ import { getNodeSeverity } from '../utils/gameLogic';
 import { sfx } from '../utils/sfx';
 
 interface Snapshot {
+    regionId: string | null;
     completedProjectIds: string[];
     nodeIds: string[];
     severities: Record<string, number>;
@@ -28,8 +29,11 @@ export function useGameSfx(gameState: GameState) {
         }
 
         const prev = prevRef.current;
-        if (!prev) {
+        // A resumed run is not news either: everything in it has been heard before.
+        const resumed = prev?.regionId === null && gameState.actionLog.length > 1;
+        if (!prev || resumed) {
             prevRef.current = {
+                regionId: gameState.regionId,
                 completedProjectIds: gameState.completedProjectIds,
                 nodeIds: currentIds,
                 severities: nextSeverities,
@@ -52,8 +56,9 @@ export function useGameSfx(gameState: GameState) {
         }
 
         // A node erupts (removed by TICK, not by the player opening it) only when
-        // the day actually advanced — OPEN_EVENT removes a node without ticking day.
-        if (gameState.day !== prev.day) {
+        // the day actually advanced — OPEN_EVENT removes a node without ticking day,
+        // and a new run goes back to day 1.
+        if (gameState.day > prev.day) {
             const disappeared = prev.nodeIds.filter(id => !currentIds.includes(id));
             if (disappeared.length > 0) sfx.eruption();
         }
@@ -70,6 +75,7 @@ export function useGameSfx(gameState: GameState) {
         if (gameState.letters.length > prev.letters) sfx.letter();
 
         prevRef.current = {
+            regionId: gameState.regionId,
             completedProjectIds: gameState.completedProjectIds,
             nodeIds: currentIds,
             severities: nextSeverities,

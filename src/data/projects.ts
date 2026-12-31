@@ -47,7 +47,7 @@ export const PROJECTS: Project[] = [
     duration: 8,
     effects: {
       cleanliness: 5,
-      budgetPerTurn: 15,
+      budgetPerTurn: 20,
       cleanlinessPerTurn: 1
     }
   },
@@ -145,7 +145,7 @@ export const PROJECTS: Project[] = [
     description: { tr: 'Bozkır tarımında suyu köke verir, yeraltı suyunu ve çiftçinin bütçesini korur.', en: 'Delivers water straight to the roots, saving groundwater and farmers’ money on the steppe.', de: 'Bringt das Wasser direkt an die Wurzeln und schont in der Steppe Grundwasser und Betriebskosten.' },
     cost: 230,
     duration: 5,
-    effects: { cleanliness: 6, cleanlinessPerTurn: 1, budgetPerTurn: 4 }
+    effects: { cleanliness: 6, cleanlinessPerTurn: 1, happinessPerTurn: 1, budgetPerTurn: 4 }
   },
   {
     id: 'anatolian-wetland-restoration',
@@ -202,7 +202,7 @@ export const PROJECTS: Project[] = [
     description: { tr: 'Harran Ovası gibi sıcak ovalarda buharlaşmayı ve toprak tuzlanmasını azaltır.', en: 'Reduces evaporation and soil salinization on hot plains such as Harran.', de: 'Verringert Verdunstung und Bodenversalzung auf heißen Ebenen wie der von Harran.' },
     cost: 270,
     duration: 6,
-    effects: { cleanliness: 10, cleanlinessPerTurn: 2 }
+    effects: { cleanliness: 10, cleanlinessPerTurn: 2, happinessPerTurn: 1 }
   },
   {
     id: 'southeastern-agrivoltaics',
@@ -212,7 +212,102 @@ export const PROJECTS: Project[] = [
     cost: 580,
     duration: 9,
     prerequisites: ['southeastern-closed-irrigation'],
-    effects: { cleanliness: 5, cleanlinessPerTurn: 1, budgetPerTurn: 18 }
+    effects: { happiness: 5, happinessPerTurn: 1, cleanlinessPerTurn: 1, budgetPerTurn: 18 }
+  },
+
+  // Türkiye, second wave: answers to the crises the regions kept running into.
+  {
+    id: 'marmara-rubble-recycling',
+    regionId: 'marmara',
+    name: { tr: "Moloz Geri Kazanım Tesisi", en: "Rubble Recycling Plant", de: "Bauschutt-Recyclinganlage" },
+    description: { tr: "Kentsel dönüşümün molozunu kırıp yol dolgusuna ve betona geri kazandırır. Ormana ve dereye dökülecek yükü azaltır.", en: "Crushes the rubble from urban renewal into road fill and aggregate, so less of it ends up in forests and streams.", de: "Bricht den Schutt der Stadterneuerung zu Straßenschotter und Zuschlag, damit weniger davon in Wäldern und Bächen landet." },
+    cost: 300,
+    duration: 6,
+    effects: { cleanliness: 8, cleanlinessPerTurn: 1, budgetPerTurn: 5 }
+  },
+  {
+    id: 'marmara-sapanca-basin',
+    regionId: 'marmara',
+    name: { tr: "Sapanca Havzası Koruma Planı", en: "Sapanca Basin Protection Plan", de: "Schutzplan für das Sapanca-Becken" },
+    description: { tr: "Gölden çekimi kayda alır, kıyıdaki yapılaşmayı ve kirli dereleri sınırlar. İçme suyunu sanayiden önce korur.", en: "Records every draw from the lake and limits building and dirty streams along the shore, putting drinking water ahead of industry.", de: "Erfasst jede Entnahme aus dem See und begrenzt Bebauung und verschmutzte Zuflüsse am Ufer; Trinkwasser geht vor Industrie." },
+    cost: 560,
+    duration: 9,
+    prerequisites: ['marmara-air-network'],
+    effects: { cleanliness: 14, cleanlinessPerTurn: 2, happinessPerTurn: 1 }
+  },
+  {
+    id: 'aegean-water-reuse',
+    regionId: 'aegean',
+    name: { tr: "Arıtılmış Suyun Yeniden Kullanımı", en: "Treated Water Reuse", de: "Wiederverwendung von Klärwasser" },
+    description: { tr: "Arıtmadan çıkan suyu sanayiye, parklara ve tarlaya verir. Barajın suyu içmeye kalır.", en: "Sends water from the treatment plants to industry, parks and fields, so the dam's water is kept for drinking.", de: "Leitet Wasser aus den Klärwerken an Industrie, Parks und Felder, damit das Wasser des Damms für Trinkwasser bleibt." },
+    cost: 320,
+    duration: 6,
+    effects: { cleanliness: 8, cleanlinessPerTurn: 1, happinessPerTurn: 1, budgetPerTurn: 3 }
+  },
+  {
+    id: 'aegean-offshore-aquaculture',
+    regionId: 'aegean',
+    name: { tr: "Balık Çiftliklerini Açığa Taşıma", en: "Moving Fish Farms Offshore", de: "Fischfarmen aufs offene Meer verlegen" },
+    description: { tr: "Kafesleri kapalı koylardan akıntılı açık suya taşır. Koylar berraklaşır, balıkçılık sürer.", en: "Moves the cages out of enclosed coves into open water with currents. The coves clear up and the fish farming goes on.", de: "Verlegt die Käfige aus geschlossenen Buchten ins offene, strömende Wasser. Die Buchten werden klar, die Fischzucht geht weiter." },
+    cost: 560,
+    duration: 9,
+    prerequisites: ['aegean-olive-wastewater'],
+    effects: { cleanliness: 12, cleanlinessPerTurn: 2, budgetPerTurn: 6 }
+  },
+  {
+    id: 'mediterranean-residue-lab',
+    regionId: 'mediterranean',
+    name: { tr: "Pestisit Kalıntı Laboratuvarı", en: "Pesticide Residue Lab", de: "Labor für Pestizidrückstände" },
+    description: { tr: "Hasattan önce ürünü test eder, üreticiye ilacı ne zaman bırakacağını söyler. Sınırdan dönen ürün azalır.", en: "Tests produce before harvest and tells growers when to stop spraying, so fewer shipments are turned back at the border.", de: "Prüft die Ware vor der Ernte und sagt den Bauern, wann sie aufhören müssen zu spritzen; weniger Lieferungen werden an der Grenze abgewiesen." },
+    cost: 280,
+    duration: 5,
+    effects: { happiness: 4, cleanlinessPerTurn: 1, budgetPerTurn: 6 }
+  },
+  {
+    id: 'anatolian-well-meters',
+    regionId: 'anatolian',
+    name: { tr: "Akıllı Kuyu Sayaçları", en: "Smart Well Meters", de: "Intelligente Brunnenzähler" },
+    description: { tr: "Her kuyunun ne kadar su çektiğini ölçer, havzanın payını aşınca uyarır. Kaçak kuyu görünür olur.", en: "Measures how much each well pumps and warns when the basin's share is exceeded. Illegal wells become visible.", de: "Misst, wie viel jeder Brunnen fördert, und warnt, wenn das Kontingent des Beckens überschritten wird. Illegale Brunnen werden sichtbar." },
+    cost: 300,
+    duration: 6,
+    effects: { cleanliness: 4, cleanlinessPerTurn: 2, budgetPerTurn: 2 }
+  },
+  {
+    id: 'blacksea-stream-gauges',
+    regionId: 'blacksea',
+    name: { tr: "Dere Akım İzleme Ağı", en: "Stream Flow Gauges", de: "Pegelmessnetz für Bäche" },
+    description: { tr: "HES'lerin altına bırakılan suyu anlık ölçer ve herkese açık yayımlar. Can suyu kâğıtta değil, derede görünür.", en: "Measures the water released below each plant in real time and publishes it, so the minimum flow shows in the stream, not just on paper.", de: "Misst das unter jedem Kraftwerk abgegebene Wasser in Echtzeit und veröffentlicht es; der Mindestabfluss zeigt sich im Bach, nicht nur auf dem Papier." },
+    cost: 260,
+    duration: 5,
+    effects: { cleanliness: 5, cleanlinessPerTurn: 1, happinessPerTurn: 1 }
+  },
+  {
+    id: 'eastern-van-lake-treatment',
+    regionId: 'eastern',
+    name: { tr: "Van Gölü Havzası İleri Arıtma", en: "Lake Van Advanced Treatment", de: "Weitergehende Klärung am Vansee" },
+    description: { tr: "Kıyı kentlerinin atık suyundan azot ve fosforu ayırır. Kapalı göle giren yük azalır, yosunlaşma geriler.", en: "Strips nitrogen and phosphorus from the lakeside towns' wastewater, cutting the load on the closed lake and the algae with it.", de: "Entfernt Stickstoff und Phosphor aus dem Abwasser der Uferstädte und senkt so die Last für den abflusslosen See und die Algenblüte." },
+    cost: 600,
+    duration: 11,
+    prerequisites: ['eastern-clean-heating'],
+    effects: { cleanliness: 18, cleanlinessPerTurn: 3 }
+  },
+  {
+    id: 'eastern-mine-waste-safety',
+    regionId: 'eastern',
+    name: { tr: "Maden Atık Sahası Güvenliği", en: "Mine Waste Site Safety", de: "Sicherheit von Bergbauhalden" },
+    description: { tr: "Liç yığınlarının ve atık barajlarının eğimini, sızdırmazlığını sürekli ölçer. Kayma başlamadan uyarır.", en: "Keeps measuring the slopes and liners of leach heaps and tailings dams, and warns before a slide starts.", de: "Überwacht laufend Böschungen und Abdichtungen von Laugungshalden und Absetzbecken und warnt, bevor ein Rutsch beginnt." },
+    cost: 300,
+    duration: 5,
+    effects: { cleanliness: 6, happiness: 6, cleanlinessPerTurn: 1 }
+  },
+  {
+    id: 'southeastern-pipeline-monitoring',
+    regionId: 'southeastern',
+    name: { tr: "Boru Hattı Kaçak Algılama", en: "Pipeline Leak Detection", de: "Leckerkennung für Pipelines" },
+    description: { tr: "Basınç sensörleriyle petrol hattındaki sızıntıyı dakikalar içinde bulur. Dereye ve tarlaya ulaşan petrol azalır.", en: "Finds leaks on the oil line within minutes using pressure sensors, so less oil reaches streams and fields.", de: "Findet mit Drucksensoren Lecks an der Ölleitung binnen Minuten, damit weniger Öl in Bäche und Felder gelangt." },
+    cost: 340,
+    duration: 6,
+    effects: { cleanliness: 6, cleanlinessPerTurn: 1, budgetPerTurn: 6 }
   },
 
   // --- Germany ---
@@ -318,7 +413,7 @@ export const PROJECTS: Project[] = [
     description: { tr: 'Lusatia’daki eski linyit ocaklarını göl ve dinlenme alanlarına dönüştürür.', en: 'Turns Lusatia’s former lignite pits into lakes and recreation areas.', de: 'Verwandelt die ehemaligen Braunkohlegruben der Lausitz in Seen und Erholungsgebiete.' },
     cost: 230,
     duration: 6,
-    effects: { happiness: 9, happinessPerTurn: 1, cleanliness: 4 }
+    effects: { happiness: 9, happinessPerTurn: 2, cleanliness: 4, cleanlinessPerTurn: 1 }
   },
   {
     id: 'ost-green-hydrogen',
@@ -328,7 +423,7 @@ export const PROJECTS: Project[] = [
     cost: 580,
     duration: 10,
     prerequisites: ['ost-mine-lakes'],
-    effects: { cleanliness: 4, cleanlinessPerTurn: 1, budgetPerTurn: 22 }
+    effects: { happiness: 6, happinessPerTurn: 1, cleanlinessPerTurn: 1, budgetPerTurn: 22 }
   },
 
   // --- United Kingdom ---
@@ -339,7 +434,7 @@ export const PROJECTS: Project[] = [
     description: { tr: 'Bozulmuş turbalıkları yeniden ıslatır; toprakta dev bir karbon deposunu korur.', en: 'Re-wets damaged peatlands, protecting a huge store of carbon in the soil.', de: 'Vernässt geschädigte Moore wieder und schützt so einen riesigen Kohlenstoffspeicher im Boden.' },
     cost: 240,
     duration: 6,
-    effects: { cleanliness: 9, cleanlinessPerTurn: 2 }
+    effects: { cleanliness: 9, cleanlinessPerTurn: 1, happinessPerTurn: 1 }
   },
   {
     id: 'scotland-tidal-power',
@@ -349,7 +444,7 @@ export const PROJECTS: Project[] = [
     cost: 600,
     duration: 10,
     prerequisites: ['scotland-peatland'],
-    effects: { cleanliness: 5, cleanlinessPerTurn: 1, budgetPerTurn: 20 }
+    effects: { happiness: 6, happinessPerTurn: 1, cleanlinessPerTurn: 1, budgetPerTurn: 20 }
   },
   {
     id: 'neng-electric-buses',

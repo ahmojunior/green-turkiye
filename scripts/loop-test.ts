@@ -11,6 +11,7 @@ import { EVENTS } from '../src/data/events';
 import { TUNING, getSeason } from '../src/utils/gameLogic';
 import { TaxRate } from '../src/types/enums';
 import type { GameState } from '../src/types';
+import { loadRun, saveRun } from '../src/utils/savedRun';
 
 const country = COUNTRIES[0];
 const region = country.regions[0];
@@ -52,6 +53,11 @@ check('a choice that does not exist is ignored, not a crash', () => {
     const s = open(start());
     const next = run(s, { type: 'HANDLE_CHOICE', payload: 99 });
     assert.equal(next, s);
+});
+
+check('an unanswered crisis cannot be dismissed', () => {
+    const s = open(start());
+    assert.equal(run(s, { type: 'DISMISS_OUTCOME' }), s);
 });
 
 check('opening a second crisis keeps the open card and its node', () => {
@@ -170,6 +176,91 @@ check('replaying the action log still rebuilds the run', () => {
     let s = withNodes(2);
     s = run(open(s), { type: 'HANDLE_CHOICE', payload: 99 }, { type: 'HANDLE_CHOICE', payload: 0 }, { type: 'DISMISS_OUTCOME' }, { type: 'TICK' });
     assert.deepEqual(s.actionLog.reduce(gameReducer, INITIAL_STATE), s);
+});
+
+check('spending the last of the treasury is allowed, going below it is not', () => {
+    const s = open(start());
+    const choices = s.activeEvent!.choices;
+    const i = choices.findIndex(c => (c.effects.budget ?? 0) < 0);
+    const cost = -choices[i].effects.budget!;
+    const choose = (budget: number) => run({ ...s, budget }, { type: 'HANDLE_CHOICE', payload: i });
+    assert.equal(choose(cost).isGameOver, false);
+    assert.equal(choose(cost - 1).isGameOver, true);
+});
+
+check('a goal reached by the same choice does not rescue a lost run', () => {
+    const s = open(start());
+    const choices = s.activeEvent!.choices;
+    const i = choices.findIndex(c => (c.effects.budget ?? 0) < 0);
+    // The fifth crisis solved pays 200.
+    const next = run({ ...s, budget: 0, eventsSolved: 4 }, { type: 'HANDLE_CHOICE', payload: i });
+    assert.equal(next.isGameOver, true);
+    assert.ok(next.budget < 0);
+});
+
+check('holding both stats for the goal days wins the run', () => {
+    let s = start();
+    for (let i = 0; i < TUNING.sustainGoalDays; i++) {
+        assert.equal(s.isGameOver, false, `over after ${i} days`);
+        s = run({ ...s, happiness: 95, cleanliness: 95, budget: 1000, activeNodes: [] }, { type: 'TICK' });
+    }
+    assert.equal(s.isVictory, true);
+});
+
+check('a crisis solved by a project stays away once the project stands', () => {
+    for (const e of EVENTS.filter(e => e.solvedBy)) {
+        const c = COUNTRIES.find(c => c.regions.some(r => r.id === e.regionId))!;
+        const r = c.regions.find(r => r.id === e.regionId)!;
+        const seen = (completedProjectIds: string[]) => {
+            let hits = 0;
+            for (let seed = 1; seed <= 4; seed++) {
+                let s = gameReducer(INITIAL_STATE, { type: 'START_GAME', payload: { country: c, region: r, startBudget: TUNING.startBudget, seed } });
+                s = { ...s, activeNodes: [], usedEventIds: [], completedProjectIds, decisions: EVENTS.flatMap(p => p.choices.map((_, choiceIndex) => ({ day: -30, eventId: p.id, choiceIndex, dirty: false }))).filter(d => d.eventId === e.follows?.eventId) };
+                while (s.day < 60) {
+                    s = run({ ...s, happiness: 70, cleanliness: 70, budget: 10000, eventsSolved: 1 }, { type: 'TICK' });
+                    if (s.activeNodes.some(n => n.eventId === e.id)) hits++;
+                }
+            }
+            return hits;
+        };
+        assert.ok(seen([]) > 0, `setup: ${e.id} never appeared`);
+        assert.equal(seen([e.solvedBy!]), 0, `${e.id} appeared after ${e.solvedBy}`);
+    }
+});
+
+check('a headline is read on one evening only', () => {
+    let s = start();
+    const read: string[] = [];
+    for (let i = 0; i < 12 && !s.isGameOver; i++) {
+        if (s.activeNodes.length > 0) s = run(open(s), { type: 'HANDLE_CHOICE', payload: 0 }, { type: 'DISMISS_OUTCOME' });
+        s = run(s, { type: 'TICK' });
+        // DaySummary shows the news dated with the day that ended.
+        read.push(...s.news.filter(n => n.day === s.dayReport!.day).map(n => JSON.stringify(n)));
+        assert.ok(s.news.every(n => n.day <= s.dayReport!.day), 'news from a day that is not over yet');
+    }
+    assert.ok(read.length > 0, 'setup: no news');
+    assert.equal(new Set(read).size, read.length);
+});
+
+check('a saved run comes back exactly, a broken or finished one does not', () => {
+    const store = new Map<string, string>();
+    Object.assign(globalThis, { localStorage: {
+        getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); },
+    } });
+    const s = run(open(withNodes(2)), { type: 'HANDLE_CHOICE', payload: 0 });
+    saveRun(s);
+    assert.deepEqual(loadRun(), s);
+    assert.deepEqual(gameReducer(INITIAL_STATE, { type: 'RESUME_GAME', payload: loadRun()! }), s);
+    const [key, saved] = [...store.entries()][0];
+    store.set(key, saved.replace('"seed":12345', '"seed":54321'));
+    assert.equal(loadRun(), null, 'a run that no longer adds up was loaded');
+    store.set(key, '{nonsense');
+    assert.equal(loadRun(), null);
+    saveRun(s);
+    saveRun(INITIAL_STATE);
+    assert.ok(loadRun(), 'going back to the menu deleted the run');
+    saveRun({ ...s, isGameOver: true });
+    assert.equal(loadRun(), null, 'a finished run was kept');
 });
 
 console.log(failed ? `loop test: ${failed} failed` : 'loop test: all ok');

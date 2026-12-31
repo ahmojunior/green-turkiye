@@ -11,9 +11,12 @@ import { TUNING } from '../utils/gameLogic';
 // from these, so the rule must stay provable from the decision log.
 // ---------------------------------------------------------------------------
 
-/** Money in, environment out: a bribe, or a deal that pays to pollute. */
+/**
+ * Money in, environment out: a bribe, or a deal that pays to pollute. Small sums
+ * are what doing nothing saves, not a deal, and a fine is marked `dirty: false`.
+ */
 export const isDirtyDeal = (c: EventChoice) =>
-    !!c.bribe || ((c.effects.budget ?? 0) > 0 && (c.effects.cleanliness ?? 0) < 0);
+    c.dirty ?? (!!c.bribe || ((c.effects.budget ?? 0) >= TUNING.dirtyDealMoney && (c.effects.cleanliness ?? 0) < 0));
 
 /** A real clean-up that does not pay for itself. */
 export const isCleanChoice = (c: EventChoice) =>
@@ -187,6 +190,46 @@ export const PROJECT_LETTERS: Record<string, { from: string; highlight: Localize
         'Tarlaların üstüne paneller kuruldu: ekine gölge, bize elektrik. Dükkânımın ışığı artık güneşten.',
         'Panels now stand above the fields: shade for the crops, power for us. The lights in my shop now run on sunshine.',
         'Über den Feldern stehen jetzt Solarpaneele: Schatten für die Pflanzen, Strom für uns. Das Licht in meinem Laden kommt jetzt von der Sonne.'),
+    'marmara-rubble-recycling': pl('ayse',
+        'Okulun arkasındaki orman yoluna artık gece kamyon gelmiyor. Moloz yığınının yerinde çocuklar yine mantar topluyor.',
+        'Trucks no longer come at night to the forest road behind the school. Where the rubble used to be, the children pick mushrooms again.',
+        'Nachts kommen keine Lastwagen mehr auf den Waldweg hinter der Schule. Wo der Schutt lag, sammeln die Kinder wieder Pilze.'),
+    'marmara-sapanca-basin': pl('ayse',
+        'Sapanca bizim musluğumuz. Gölün kıyısı yeniden yaklaşırsa, öğrencilerimle ilk iş oraya gideceğiz.',
+        'Sapanca is our tap. If the shoreline comes back, the first thing I will do is take my pupils there.',
+        'Der Sapanca-See ist unser Wasserhahn. Wenn das Ufer zurückkommt, fahre ich als Erstes mit meinen Schülern hin.'),
+    'aegean-water-reuse': pl('deniz',
+        'Yurtta gece su kesildiğinde bulaşığı sabaha bırakıyorduk. Parkın sulamasının arıtma suyundan geldiğini öğrenince çok sevindim.',
+        'When the water went off at night in the dorm, we left the dishes until morning. I was glad to learn the park is now watered with treated water.',
+        'Als im Wohnheim nachts das Wasser abgestellt wurde, ließen wir den Abwasch bis morgens stehen. Ich habe mich gefreut, dass der Park jetzt mit Klärwasser bewässert wird.'),
+    'aegean-offshore-aquaculture': pl('mustafa',
+        'Torunlarımı yeniden koya yüzmeye götürdüm. Su eskisi gibi berrak, dibini görüyorsun.',
+        'I took my grandchildren swimming in the cove again. The water is as clear as it used to be; you can see the bottom.',
+        'Ich bin wieder mit meinen Enkeln in der Bucht schwimmen gegangen. Das Wasser ist klar wie früher, man sieht den Grund.'),
+    'mediterranean-residue-lab': pl('zeynep',
+        'Limonlarımız bu yıl sınırdan dönmedi. Laboratuvar ilacı ne zaman keseceğimi söyledi, ben de dinledim.',
+        'Our lemons were not turned back at the border this year. The lab told me when to stop spraying, and I listened.',
+        'Unsere Zitronen wurden dieses Jahr an der Grenze nicht abgewiesen. Das Labor sagte mir, wann ich aufhören muss zu spritzen, und ich habe gehört.'),
+    'anatolian-well-meters': pl('halil',
+        'Komşunun kuyusu benimkinden derin diye kavga ederdik. Şimdi herkesin sayacı ortada, kimse fazlasını çekemiyor.',
+        'We used to fight because the neighbour’s well was deeper than mine. Now everyone’s meter is out in the open, and nobody can take more than their share.',
+        'Früher stritten wir, weil der Brunnen des Nachbarn tiefer war als meiner. Jetzt liegt jeder Zähler offen, und keiner kann mehr nehmen, als ihm zusteht.'),
+    'blacksea-stream-gauges': pl('hasan',
+        'Deredeki suyu artık telefondan görüyorum. Can suyu azalınca köy muhtarı hemen arıyor.',
+        'I can now see the water in the stream on my phone. When the minimum flow drops, the village headman calls straight away.',
+        'Ich sehe das Wasser im Bach jetzt auf dem Handy. Sinkt der Mindestabfluss, ruft der Dorfvorsteher sofort an.'),
+    'eastern-van-lake-treatment': pl('rojda',
+        'Erciş kıyısındaki kokuyu öğrencilerim de hatırlıyor. Bu yaz göl yine mavi, inci kefali yine dereye dönüyor.',
+        'My pupils remember the smell on the Erciş shore. This summer the lake is blue again, and the pearl mullet are running up the streams again.',
+        'Meine Schüler erinnern sich an den Geruch am Ufer von Erciş. Diesen Sommer ist der See wieder blau, und die Perlkarpfen ziehen wieder die Bäche hinauf.'),
+    'eastern-mine-waste-safety': pl('kemal',
+        'Yamaçtaki yığına her baktığımda İliç aklıma geliyordu. Artık biri onu her gün ölçüyor, ben de daha rahat uyuyorum.',
+        'Every time I looked at the heap on the slope, I thought of İliç. Now someone measures it every day, and I sleep easier.',
+        'Jedes Mal, wenn ich die Halde am Hang sah, dachte ich an İliç. Jetzt misst sie jemand täglich, und ich schlafe ruhiger.'),
+    'southeastern-pipeline-monitoring': pl('ahmet',
+        'Geçen yıl sulama kanalımda petrol vardı, haftalarca kimse fark etmedi. Bu sefer sızıntı dakikasında kapandı.',
+        'Last year there was oil in my irrigation canal and nobody noticed for weeks. This time the leak was shut off within minutes.',
+        'Letztes Jahr war Öl in meinem Bewässerungskanal, und wochenlang merkte es niemand. Diesmal wurde das Leck binnen Minuten geschlossen.'),
     // Deutschland
     'nord-dike-upgrade': pl('anke',
         'Her fırtınada tekneyi karaya çekip dua ederdik. Yeni set evimden daha yüksek.',
@@ -299,6 +342,7 @@ export const HEADLINES: Record<string, LocalizedText> = {
     holding3: { tr: 'Kara Holding büyümeye doymuyor! Artık bölgenin en büyüğü.', en: 'Kara Holding just keeps growing! Now the biggest in the region.', de: 'Kara Holding wächst und wächst! Jetzt das größte Unternehmen der Region.' },
     holding4: { tr: 'Kara Holding\'den müjde: senin bölgende yeni dev tesis!', en: 'Great news from Kara Holding: a giant new plant in your region!', de: 'Frohe Kunde von Kara Holding: ein riesiges neues Werk in deiner Region!' },
     holding5: { tr: 'Kara Holding sahili satın almak için teklif verdi!', en: 'Kara Holding bids to buy the coastline!', de: 'Kara Holding bietet für die Küste!' },
+    holding5Inland: { tr: 'Kara Holding ormanı satın almak için teklif verdi!', en: 'Kara Holding bids to buy the forest!', de: 'Kara Holding bietet für den Wald!' },
     coop1: { tr: 'Mahallede yeşil kooperatif kuruldu: ilk üyeler kompost yapıyor!', en: 'A green co-op opens in town: its first members are composting!', de: 'Eine grüne Genossenschaft ist gegründet: Die ersten Mitglieder kompostieren!' },
     coop2: { tr: 'Yeşil Kooperatif\'in güneş panelleri okul çatısında!', en: 'The Green Co-op puts solar panels on the school roof!', de: 'Die Grüne Genossenschaft bringt Solarmodule aufs Schuldach!' },
     coop3: { tr: 'Kooperatif gönüllüleri dereyi baştan sona temizledi!', en: 'Co-op volunteers clean the stream from end to end!', de: 'Freiwillige der Genossenschaft reinigen den Bach von vorn bis hinten!' },
@@ -326,6 +370,7 @@ export interface Ending {
     id: string;
     happy: boolean;
     headline: LocalizedText;
+    headlineInland?: LocalizedText;
     when: (f: EndingFacts) => boolean;
 }
 
@@ -345,17 +390,18 @@ export const ENDINGS: Ending[] = [
     {
         id: 'coast-sold', happy: false, when: f => f.cleanliness <= 0 && f.holdingTier >= 4,
         headline: { tr: 'Kara Holding sahili satın aldı!', en: 'Kara Holding has bought the coastline!', de: 'Kara Holding hat die Küste gekauft!' },
+        headlineInland: { tr: 'Kara Holding ormanı satın aldı!', en: 'Kara Holding has bought the forest!', de: 'Kara Holding hat den Wald gekauft!' },
     },
     {
         id: 'toxic', happy: false, when: f => f.cleanliness <= 0,
         headline: { tr: 'Bölge zehirli atık bölgesi ilan edildi.', en: 'The region has been declared a toxic waste zone.', de: 'Die Region wurde zum Giftmüllgebiet erklärt.' },
     },
     {
-        id: 'clean-broke', happy: false, when: f => f.budget <= 0 && f.cleanliness >= 60,
+        id: 'clean-broke', happy: false, when: f => f.budget < 0 && f.cleanliness >= 60,
         headline: { tr: 'Dereler tertemiz ama kasa bomboş.', en: 'The streams are spotless, but the treasury is empty.', de: 'Die Bäche sind blitzsauber, aber die Kasse ist leer.' },
     },
     {
-        id: 'bankrupt', happy: false, when: f => f.budget <= 0,
+        id: 'bankrupt', happy: false, when: f => f.budget < 0,
         headline: { tr: 'Bölge iflas etti, borç kapıda.', en: 'The region is bankrupt, and the debt collectors are at the door.', de: 'Die Region ist pleite, die Gläubiger stehen vor der Tür.' },
     },
     {

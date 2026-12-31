@@ -1,68 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Recycle, TreePine, Leaf, Sun, Droplet, Zap, Radar, Waves, Trees, Siren, Fish, Sprout, Bird,
-  Flame, Heater, Beef, ShieldCheck, Ship, Factory, FlaskConical, TrainFront, Bus, Thermometer,
-  Wind, BatteryCharging, Mountain, Atom, Anchor, type LucideIcon,
-} from 'lucide-react';
 import { useGame } from '../hooks/useGame';
 import { getRegionBuildSlots } from '../utils/buildSlots';
+import { PROJECT_ICON } from '../data/projectIcons';
 import { sfx } from '../utils/sfx';
 import { generateId } from '../utils/id';
-
-// Placeholder icon per project — swap for a real sprite <img> here once art lands.
-// `life` is what moves back in once a nature project is done (circles the site).
-const PROJECT_ICON: Record<string, { Icon: LucideIcon; color: string; life?: LucideIcon }> = {
-  'recycle-plant': { Icon: Recycle, color: 'text-emerald-400' },
-  'public-park': { Icon: TreePine, color: 'text-green-400', life: Bird },
-  'eco-park': { Icon: Leaf, color: 'text-lime-400', life: Bird },
-  'solar-farm': { Icon: Sun, color: 'text-amber-400' },
-  'water-filter': { Icon: Droplet, color: 'text-sky-400', life: Fish },
-  'smart-grid': { Icon: Zap, color: 'text-yellow-300' },
-
-  // Turkey
-  'marmara-air-network': { Icon: Radar, color: 'text-cyan-300' },
-  'marmara-advanced-treatment': { Icon: Waves, color: 'text-sky-400', life: Fish },
-  'blacksea-slope-forest': { Icon: Trees, color: 'text-green-400', life: Bird },
-  'blacksea-flood-warning': { Icon: Siren, color: 'text-orange-400' },
-  'aegean-olive-wastewater': { Icon: Droplet, color: 'text-lime-400', life: Fish },
-  'aegean-marine-reserve': { Icon: Fish, color: 'text-sky-300', life: Fish },
-  'anatolian-drip-irrigation': { Icon: Sprout, color: 'text-green-400' },
-  'anatolian-wetland-restoration': { Icon: Bird, color: 'text-cyan-300', life: Bird },
-  'mediterranean-greenhouse-recycling': { Icon: Recycle, color: 'text-teal-300' },
-  'mediterranean-fire-watch': { Icon: Flame, color: 'text-orange-400' },
-  'eastern-clean-heating': { Icon: Heater, color: 'text-orange-300' },
-  'eastern-biogas': { Icon: Beef, color: 'text-lime-400' },
-  'southeastern-closed-irrigation': { Icon: Droplet, color: 'text-sky-400' },
-  'southeastern-agrivoltaics': { Icon: Sun, color: 'text-yellow-300' },
-
-  // Germany
-  'nord-dike-upgrade': { Icon: ShieldCheck, color: 'text-sky-300' },
-  'nord-shore-power': { Icon: Ship, color: 'text-cyan-300' },
-  'ruhr-landscape-park': { Icon: Factory, color: 'text-green-400', life: Bird },
-  'ruhr-emscher-renewal': { Icon: Waves, color: 'text-sky-400', life: Fish },
-  'rheinmain-river-monitoring': { Icon: FlaskConical, color: 'text-cyan-300', life: Fish },
-  'rheinmain-rail-freight': { Icon: TrainFront, color: 'text-amber-300' },
-  'bayern-alpine-shuttle': { Icon: Bus, color: 'text-emerald-300' },
-  'bayern-geothermal': { Icon: Thermometer, color: 'text-orange-400' },
-  'bw-fresh-air-corridors': { Icon: Wind, color: 'text-sky-300', life: Bird },
-  'bw-battery-recycling': { Icon: BatteryCharging, color: 'text-lime-400' },
-  'ost-mine-lakes': { Icon: Waves, color: 'text-cyan-300', life: Fish },
-  'ost-green-hydrogen': { Icon: Atom, color: 'text-emerald-300' },
-
-  // United Kingdom
-  'scotland-peatland': { Icon: Sprout, color: 'text-green-400', life: Bird },
-  'scotland-tidal-power': { Icon: Waves, color: 'text-sky-400' },
-  'neng-electric-buses': { Icon: Bus, color: 'text-emerald-300' },
-  'neng-arc-furnace': { Icon: Factory, color: 'text-orange-400' },
-  'midlands-canal-restoration': { Icon: Ship, color: 'text-cyan-300', life: Bird },
-  'midlands-gigafactory': { Icon: BatteryCharging, color: 'text-lime-400' },
-  'wales-native-woodland': { Icon: Trees, color: 'text-green-400', life: Bird },
-  'wales-pumped-hydro': { Icon: Mountain, color: 'text-sky-300' },
-  'seng-clean-air-zone': { Icon: Wind, color: 'text-sky-300' },
-  'seng-super-sewer': { Icon: Waves, color: 'text-cyan-300', life: Fish },
-  'ni-lough-neagh': { Icon: Droplet, color: 'text-sky-400', life: Fish },
-  'ni-wind-port': { Icon: Anchor, color: 'text-emerald-300' },
-};
 
 interface Arrival {
   id: string;
@@ -71,19 +12,21 @@ interface Arrival {
   y: number;
 }
 
-export function ProjectSites() {
+export function ProjectSites({ paused }: { paused: boolean }) {
   const { gameState } = useGame();
   const { countryId, regionId, completedProjectIds } = gameState;
   // Derived from the geometry of the region, so sites always sit on its provinces.
   const slots = useMemo(() => getRegionBuildSlots(countryId, regionId), [countryId, regionId]);
 
   const [arrivals, setArrivals] = useState<Arrival[]>([]);
-  const prevCompletedRef = useRef<string[]>([]);
+  // A resumed run opens with its projects already standing.
+  const prevCompletedRef = useRef<string[]>(completedProjectIds);
 
   // Detect projects that finished since the last render and play a one-shot
   // "delivery" flight + burst before they settle into a permanent site icon.
+  // Projects finish overnight, under the day summary, so the flight waits for it.
   useEffect(() => {
-    if (Object.keys(slots).length === 0) return;
+    if (paused || Object.keys(slots).length === 0) return;
     const prev = prevCompletedRef.current;
     const fresh = completedProjectIds.filter(id => !prev.includes(id));
     prevCompletedRef.current = completedProjectIds;
@@ -95,11 +38,11 @@ export function ProjectSites() {
       .map(id => ({ id: generateId(), projectId: id, x: slots[id].x, y: slots[id].y }));
     setArrivals(prevArr => [...prevArr, ...newArrivals]);
 
-    const timer = setTimeout(() => {
+    // Not cleared when the day moves on: the icons would then stay on the map.
+    setTimeout(() => {
       setArrivals(prevArr => prevArr.filter(a => !newArrivals.some(n => n.id === a.id)));
     }, 1600);
-    return () => clearTimeout(timer);
-  }, [completedProjectIds, slots]);
+  }, [completedProjectIds, slots, paused]);
 
   if (Object.keys(slots).length === 0) return null;
 

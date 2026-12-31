@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { GameEvent } from '../types';
+import type { EventChoice, GameEvent } from '../types';
 import { Wallet, Smile, Leaf, Lightbulb, ExternalLink, HelpCircle, Check, X, Coins } from 'lucide-react';
 import { useGameEffects } from '../contexts/game-effects-context';
 import { useLanguage } from '../contexts/language-context';
 import { sfx } from '../utils/sfx';
 import { formatBudget } from '../utils/format';
 import { useGame } from '../hooks/useGame';
+import { useViewChange } from '../hooks/useViewChange';
 import { CrisisScene } from './CrisisScene';
 
 interface EventModalProps {
@@ -94,83 +95,38 @@ export function EventModal({
   // for a decision and never account for it.
   const hideEffects = canPredict;
 
-  // Keyboard and screen-reader users need focus held inside the dialog while it
-  // is open: the game behind it is paused and offers nothing until a choice is
-  // made. Escape is swallowed on purpose — there is no way to cancel a crisis,
-  // so a key that looks like it should close the dialog must not strand focus.
-  // Re-runs when the explainer replaces the choices, so focus lands on Devam.
+  // Everything behind the dialog is inert (App), so focus only has to be moved in.
+  // There is no way to cancel a crisis, so no key closes it. Re-runs when the
+  // explainer replaces the choices: the card is then read from its top.
+  useViewChange(`${event.id}:${outcomeChoiceIndex}:${predicted}`);
   useEffect(() => {
     const node = dialogRef.current;
-    if (!node) return;
-
-    const focusables = () => Array.from(node.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
-    focusables()[0]?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-
-      const items = focusables();
-      if (items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      const outside = !node.contains(active);
-
-      if (e.shiftKey && (active === first || outside)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || outside)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    node?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
+    node?.scrollTo({ top: 0 });
   }, [event.id, outcomeChoiceIndex, predicted]);
 
-  const handleChoiceClick = (e: React.MouseEvent, index: number) => {
-    const choice = event.choices[index];
-    const { clientX, clientY } = e;
+  // The numbers and the sound that goes with them give the result away, so on a
+  // card with a prediction they come after the guess.
+  const showEffects = (choice: EventChoice, clientX: number, clientY: number) => {
+    const { budget: b = 0, happiness: h = 0, cleanliness: c = 0 } = choice.effects;
+    // Colours match the HUD icon for the same stat, so a stat reads the same
+    // wherever it appears.
+    const float = (value: number, up: string, dx: number, delay: number) => {
+      if (value) setTimeout(() => showFloatingText(clientX + dx, clientY - Math.abs(dx), `${value > 0 ? '+' : ''}${value}`, value > 0 ? up : DOWN), delay);
+    };
+    float(b, BUDGET_UP, 0, 0);
+    float(h, HAPPINESS_UP, 20, 100);
+    float(c, CLEANLINESS_UP, -20, 200);
 
-    // Budget — colour matches the HUD icon for the same stat, so a stat reads
-    // the same wherever it appears.
-    if (choice.effects.budget) {
-      showFloatingText(clientX, clientY,
-        `${choice.effects.budget > 0 ? '+' : ''}${choice.effects.budget}`,
-        choice.effects.budget > 0 ? BUDGET_UP : DOWN
-      );
-    }
-    // Happiness (offset slightly)
-    const happinessChange = choice.effects.happiness;
-    if (happinessChange) {
-      setTimeout(() => {
-        showFloatingText(clientX + 20, clientY - 20,
-          `${happinessChange > 0 ? '+' : ''}${happinessChange}`,
-          happinessChange > 0 ? HAPPINESS_UP : DOWN
-        );
-      }, 100);
-    }
-    // Cleanliness
-    const cleanlinessChange = choice.effects.cleanliness;
-    if (cleanlinessChange) {
-      setTimeout(() => {
-        showFloatingText(clientX - 20, clientY - 20,
-          `${cleanlinessChange > 0 ? '+' : ''}${cleanlinessChange}`,
-          cleanlinessChange > 0 ? CLEANLINESS_UP : DOWN
-        );
-      }, 200);
-    }
-
-    const net = (choice.effects.budget ?? 0) / 50 + (choice.effects.happiness ?? 0) + (choice.effects.cleanliness ?? 0);
+    const net = b / 50 + h + c;
     if (net > 0.5) sfx.choiceGood();
     else if (net < -0.5) sfx.choiceBad();
     else sfx.choiceNeutral();
+  };
 
+  const handleChoiceClick = (e: React.MouseEvent, index: number) => {
+    if (canPredict) sfx.click();
+    else showEffects(event.choices[index], e.clientX, e.clientY);
     onChoice(index);
   };
 
@@ -210,10 +166,11 @@ export function EventModal({
         className="bg-[#0E2A36] border border-white/15 rounded-2xl shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-fade-in mobile-landscape:max-h-[calc(100dvh-1rem)]"
       >
 
-        {/* Current stats — visible while deciding, not just on the HUD behind the backdrop */}
-        <div className="flex items-center justify-around gap-2 px-4 py-2 mobile-landscape:px-3 mobile-landscape:py-1.5 bg-black/30 border-b border-white/10 text-xs mobile-landscape:text-[10px] font-bold">
+        {/* Current stats — visible while deciding, not just on the HUD behind the backdrop.
+            Hidden during the prediction: they have already moved. */}
+        <div className={`${asking ? 'hidden' : 'flex'} items-center justify-around gap-2 px-4 py-2 mobile-landscape:px-3 mobile-landscape:py-1.5 bg-black/30 border-b border-white/10 text-xs mobile-landscape:text-[10px] font-bold`}>
           <span className="flex items-center gap-1 text-yellow-400">
-            <Wallet className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {formatBudget(budget)}
+            <Wallet className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {formatBudget(budget, lang)}
           </span>
           <span className="flex items-center gap-1 text-blue-400">
             <Smile className="w-3.5 h-3.5 mobile-landscape:w-3 mobile-landscape:h-3" /> {Math.round(happiness)}%
@@ -248,7 +205,7 @@ export function EventModal({
             {order.map(i => (
               <button
                 key={i}
-                onClick={() => { sfx.click(); setGuess({ eventId: event.id, index: i }); }}
+                onClick={e => { if (chosen) showEffects(chosen, e.clientX, e.clientY); setGuess({ eventId: event.id, index: i }); }}
                 className="text-left w-full p-4 mobile-landscape:p-2 rounded-xl border border-white/10 bg-white/5 hover:border-sky-400/50 hover:bg-sky-900/20 focus-visible:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 transition-all"
               >
                 <p className="text-white/90 leading-snug mobile-landscape:text-xs">{event.choices[i].outcome?.what[lang]}</p>

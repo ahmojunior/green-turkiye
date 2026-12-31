@@ -42,6 +42,7 @@ export const TURKEY_REGIONS: Region[] = [
   },
   {
     id: 'anatolian',
+    inland: true,
     name: { tr: 'İç Anadolu', en: 'Central Anatolia', de: 'Zentralanatolien' },
     description: { tr: 'Bozkır iklimi ve kapalı havza. Sanayi yükü düşük görünür, ama yeraltı suyu Türkiye’nin en kırılgan kaynağıdır: obruklar bunun işaretidir.', en: 'Steppe climate and a closed basin. The industrial load looks light, but the groundwater here is Turkey’s most fragile resource, and the sinkholes are the warning sign.', de: 'Steppenklima und abflussloses Becken. Die Industrielast wirkt gering, doch das Grundwasser ist hier die empfindlichste Ressource des Landes: Die Dolinen sind das Warnzeichen.' },
     difficulty: Difficulty.EASY,
@@ -66,6 +67,7 @@ export const TURKEY_REGIONS: Region[] = [
   },
   {
     id: 'eastern',
+    inland: true,
     name: { tr: 'Doğu Anadolu', en: 'Eastern Anatolia', de: 'Ostanatolien' },
     description: { tr: 'Zorlu kış şartları ve hayvancılık. Halkı memnun tutmak sürekli yatırım ister.', en: 'Harsh winters and livestock farming. Keeping the public happy demands constant investment.', de: 'Strenge Winter und Viehwirtschaft. Die Bevölkerung zufriedenzustellen erfordert ständige Investitionen.' },
     difficulty: Difficulty.HARD,
@@ -78,6 +80,7 @@ export const TURKEY_REGIONS: Region[] = [
   },
   {
     id: 'southeastern',
+    inland: true,
     name: { tr: 'Güneydoğu Anadolu', en: 'Southeastern Anatolia', de: 'Südostanatolien' },
     description: { tr: 'Tarihi doku ve tarım. Kuraklık ve baraj yönetimi çevreyi sürekli tehdit eder.', en: 'Historic fabric and agriculture. Drought and dam management constantly threaten the environment.', de: 'Geschichtsträchtige Region mit Landwirtschaft. Dürre und Staudammpolitik bedrohen die Umwelt fortwährend.' },
     difficulty: Difficulty.HARD,

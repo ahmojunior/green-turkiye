@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { useGame } from './hooks/useGame';
 import { useQuestNotifications } from './hooks/useQuests';
 import { useGameSfx } from './hooks/useGameSfx';
+import { clickGuard, useViewChange } from './hooks/useViewChange';
 import { useLanguage } from './contexts/language-context';
 import { TUNING, getNodeSeverity, getSeason } from './utils/gameLogic';
 import { sfx } from './utils/sfx';
 import { MainMenu } from './components/MainMenu';
 import { GameHUD } from './components/GameHUD';
 import { ManagementPanel } from './components/ManagementPanel';
+import { ProjectsDialog } from './components/ProjectsDialog';
 import { EventModal } from './components/EventModal';
 import { GameOver } from './components/GameOver';
 import { QuestPanel } from './components/QuestPanel';
@@ -20,6 +22,7 @@ import { EVENTS } from './data/events';
 import { getCountry, getRegion } from './data/countries';
 import { MikeyHints } from './components/MikeyHints';
 import { readMikeyMuted, writeMikeyMuted } from './utils/mikeyMute';
+import { readStored, writeStored } from './utils/storage';
 import { LetterModal } from './components/LetterModal';
 import { DaySummary } from './components/DaySummary';
 import { Mic, MicOff, RotateCw, SkipForward, Volume2, VolumeX } from 'lucide-react';
@@ -34,40 +37,58 @@ function App() {
     resetGame,
     endDay,
     readLetter,
+    savedRun,
   } = useGame();
 
-  useQuestNotifications();
   useGameSfx(gameState);
   const { lang, t } = useLanguage();
 
   const [muted, setMuted] = useState(sfx.isMuted());
   const [mikeyMuted, setMikeyMuted] = useState(readMikeyMuted);
-  // The end-of-day screen shows once per finished day.
-  const [summaryDismissed, setSummaryDismissed] = useState<number | null>(null);
-  const showSummary = !!gameState.dayReport && gameState.dayReport.day !== summaryDismissed && !gameState.isGameOver;
+  const [mapMotion, setMapMotion] = useState(() => readStored('greenTurkiye_mapMotion') !== '0');
+  const [showProjects, setShowProjects] = useState(false);
+  // The end-of-day screen shows once per finished day. A resumed run starts past it.
+  const [summaryDismissed, setSummaryDismissed] = useState(savedRun?.dayReport ?? null);
+  const showSummary = !!gameState.dayReport && gameState.dayReport !== summaryDismissed && !gameState.isGameOver;
   // The day's mail is read first, one letter at a time; then the day is over.
   const letter = gameState.isGameOver ? undefined : gameState.letters.find(l => !l.read);
 
-  const { quests, toasts } = gameState;
+  // One window at a time; while it is open nothing behind it can be reached.
+  const dialog = gameState.isGameOver ? 'over'
+    : gameState.activeEvent ? `event:${gameState.activeEvent.id}:${gameState.pendingOutcome?.choiceIndex ?? ''}`
+    : letter ? letter.id
+    : showSummary ? `day:${gameState.day}`
+    : showProjects ? 'projects'
+    : null;
+  useViewChange(dialog);
+  useQuestNotifications(dialog !== null);
 
   const currentCountry = getCountry(gameState.countryId);
   const currentRegion = getRegion(gameState.countryId, gameState.regionId);
 
   if (!gameState.isPlaying && !gameState.isGameOver) {
-    return <MainMenu onStart={startGame} />;
+    return (
+      <MainMenu
+        onStart={startGame}
+        mapMotion={mapMotion}
+        onToggleMapMotion={() => { writeStored('greenTurkiye_mapMotion', mapMotion ? '0' : '1'); setMapMotion(!mapMotion); }}
+      />
+    );
   }
 
   return (
-    <div className="relative h-full w-full bg-slate-950 overflow-hidden flex flex-col font-sans select-none">
+    <div {...clickGuard} className="relative h-full w-full bg-slate-950 overflow-hidden flex flex-col font-sans select-none">
 
-      {/* Rotate-device nudge — browsers that can't be orientation-locked (e.g. iOS Safari) need a manual prompt */}
-      <div className="hidden max-sm:portrait:flex fixed inset-0 z-[100] flex-col items-center justify-center gap-4 bg-slate-950 text-center p-8">
+      {/* Phones and tablets play in landscape only; a narrow desktop window is left alone.
+          Browsers that can't be orientation-locked (e.g. iOS Safari) need a manual prompt. */}
+      <div className="hidden portrait:pointer-coarse:flex fixed inset-0 z-[100] flex-col items-center justify-center gap-4 bg-slate-950 text-center p-8">
         <RotateCw className="w-12 h-12 text-emerald-400 animate-pulse" />
         <p className="text-white font-bold text-lg">{t('app.rotateDevice')}</p>
       </div>
 
       <TacticalBackground />
 
+      <div className="contents" inert={dialog !== null}>
       {/* HUD */}
       <GameHUD state={gameState} regionName={currentRegion?.name[lang] || t('app.unknownRegion')} />
 
@@ -106,10 +127,10 @@ function App() {
       <MikeyHints state={gameState} muted={mikeyMuted} />
 
       {/* Goals Panel */}
-      <QuestPanel quests={quests} toast={toasts[0] ?? null} />
+      <QuestPanel state={gameState} toast={dialog ? null : gameState.toasts[0] ?? null} />
 
       {/* Management Panel */}
-      <ManagementPanel />
+      <ManagementPanel onOpenProjects={() => setShowProjects(true)} />
 
       {/* Main Game Area - Map & Nodes */}
       <div className="flex-1 relative w-full h-full flex items-center justify-center z-10">
@@ -129,9 +150,10 @@ function App() {
             viewBoxHeight={currentCountry?.viewBoxHeight ?? 422}
             selectedRegionId={gameState.regionId}
             interactive={false}
+            motion={mapMotion}
             cleanliness={gameState.cleanliness}
           >
-            <ProjectSites />
+            <ProjectSites paused={dialog !== null} />
 
             {/* Event Nodes Layer — a pin says what the crisis is about; its size,
                 colour and filled ring segments all grow with severity, so the
@@ -161,8 +183,11 @@ function App() {
             </div>
           </CountryMap>
         </div>
-        <SeasonWeather season={getSeason(gameState.day)} paused={!!gameState.activeEvent || !!letter || showSummary || gameState.isGameOver} />
+        <SeasonWeather season={getSeason(gameState.day)} paused={dialog !== null} />
       </div>
+      </div>
+
+      {dialog === 'projects' && <ProjectsDialog onClose={() => setShowProjects(false)} />}
 
       {/* Event Popup */}
       {gameState.activeEvent && (
@@ -191,7 +216,7 @@ function App() {
       {showSummary && !letter && (
         <DaySummary
           state={gameState}
-          onClose={() => setSummaryDismissed(gameState.dayReport?.day ?? null)}
+          onClose={() => setSummaryDismissed(gameState.dayReport)}
         />
       )}
 

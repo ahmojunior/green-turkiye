@@ -5,13 +5,14 @@ import { useGame } from './useGame';
 // auto-dismissing the "goal completed" toast a few seconds after it appears.
 // Toasts are a queue, so goals completed in the same tick are shown one after
 // another instead of all but the last being dropped.
-export function useQuestNotifications() {
+// While a window covers the screen (`paused`) the toast waits, or it would expire unseen.
+export function useQuestNotifications(paused: boolean) {
     const { gameState, clearQuestToast } = useGame();
     const current = gameState.toasts[0];
 
     useEffect(() => {
-        if (!current) return;
+        if (!current || paused) return;
         const timer = setTimeout(clearQuestToast, 3000);
         return () => clearTimeout(timer);
-    }, [current, clearQuestToast]);
+    }, [current, paused, clearQuestToast]);
 }

@@ -1,13 +1,15 @@
-// Balance sim: plays 200 seeded runs per policy and writes scripts/sim-report.md
+// Balance sim: plays 190 seeded runs per policy, ten in every region, and writes scripts/sim-report.md
 // (win rate, run length, dominant strategy, endings, how often each event shows up).
 // Balance changes are made against these numbers, not by feel.
 // Run: npm run sim
 import { writeFileSync } from 'node:fs';
 import { EVENTS } from '../src/data/events';
 import { ENDINGS, getEnding } from '../src/data/story';
-import { POLICIES, play, SECONDS } from './play';
+import { POLICIES, REGIONS, play, SECONDS } from './play';
 
-const N = 200;
+const N = REGIONS.length * 10;
+// More runs for the per-region table, where ten would only show noise.
+const PER_REGION = 100;
 const pct = (xs: number[], p: number) => [...xs].sort((a, b) => a - b)[Math.floor(p * (xs.length - 1))];
 
 const rows: string[] = [];
@@ -16,7 +18,7 @@ const seen = new Map<string, number>(EVENTS.map(e => [e.id, 0]));
 const endings = new Map<string, number>(ENDINGS.map(e => [e.id, 0]));
 
 for (const [name, policy] of Object.entries(POLICIES)) {
-    const runs = Array.from({ length: N }, (_, i) => play(policy, (i * 2654435761) | 0));
+    const runs = Array.from({ length: N }, (_, i) => play(policy, (i * 2654435761) | 0, REGIONS[i % REGIONS.length]));
     const win = runs.filter(r => r.win).length / N;
     winRates.push([name, win]);
     for (const r of runs) for (const id of r.eventsOpened) seen.set(id, (seen.get(id) ?? 0) + 1);
@@ -24,6 +26,14 @@ for (const [name, policy] of Object.entries(POLICIES)) {
     const days = runs.map(r => r.days);
     rows.push(`| ${name} | ${(win * 100).toFixed(0)}% | ${runs.filter(r => r.timeout).length} | ${pct(days, .25)} / ${pct(days, .5)} / ${pct(days, .75)} | ${(pct(runs.map(r => r.seconds), .5) / 60).toFixed(1)} |`);
 }
+
+const regionRows = REGIONS.map(place => {
+    const rate = (name: string) => {
+        const runs = Array.from({ length: PER_REGION }, (_, i) => play(POLICIES[name], (i * 2654435761) | 0, place));
+        return `${(100 * runs.filter(r => r.win).length / PER_REGION).toFixed(0)}% (${pct(runs.map(r => r.days), .5)})`;
+    };
+    return `| ${place.region.id} | ${place.region.difficulty} | ${['smart', 'patient', 'random'].map(rate).join(' | ')} |`;
+});
 
 const [best] = [...winRates].sort((a, b) => b[1] - a[1]);
 const freq = [...seen.entries()].sort((a, b) => b[1] - a[1]);
@@ -40,6 +50,14 @@ ${N} seeded runs per policy, all countries and regions. Minutes assume ${SECONDS
 ${rows.join('\n')}
 
 **Dominant strategy:** ${best[0]} (${(best[1] * 100).toFixed(0)}% wins).
+
+## Regions
+
+Win rate and, in brackets, the median day a run ends. ${PER_REGION} runs per cell.
+
+| Region | Label | smart | patient | random |
+|---|---|---|---|---|
+${regionRows.join('\n')}
 
 ## Endings
 

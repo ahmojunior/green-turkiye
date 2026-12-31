@@ -1,12 +1,15 @@
-import React, { useReducer, useCallback, type PropsWithChildren } from 'react';
+import React, { useReducer, useCallback, useEffect, useState, type PropsWithChildren } from 'react';
 import type { Country, Region, Project, TaxRate } from '../types';
 import { GameContext } from './game-context';
 import { gameReducer, INITIAL_STATE } from '../reducers/gameReducer';
 import { TUNING } from '../utils/gameLogic';
 import { createSeed } from '../utils/rng';
+import { loadRun, saveRun } from '../utils/savedRun';
 
 export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const [gameState, dispatch] = useReducer(gameReducer, INITIAL_STATE);
+    const [savedRun, setSavedRun] = useState(loadRun);
+    useEffect(() => saveRun(gameState), [gameState]);
 
     const startGame = useCallback((country: Country, region: Region) => {
         // The seed is drawn here, outside the reducer, so the reducer stays pure
@@ -14,7 +17,12 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
         dispatch({ type: 'START_GAME', payload: { country, region, startBudget: TUNING.startBudget, seed: createSeed() } });
     }, []);
 
+    const resumeGame = useCallback(() => {
+        if (savedRun) dispatch({ type: 'RESUME_GAME', payload: savedRun });
+    }, [savedRun]);
+
     const resetGame = useCallback(() => {
+        setSavedRun(null); // that run has ended, or a newer one took its place
         dispatch({ type: 'RESET_GAME' });
     }, []);
 
@@ -54,6 +62,8 @@ export const GameProvider: React.FC<PropsWithChildren> = ({ children }) => {
     const value = {
         gameState,
         startGame,
+        savedRun,
+        resumeGame,
         resetGame,
         handleChoice,
         dismissOutcome,

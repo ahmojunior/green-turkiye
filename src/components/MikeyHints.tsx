@@ -58,8 +58,9 @@ export function MikeyHints({ state, muted }: { state: GameState; muted: boolean 
     const [shownId, setShownId] = useState<string | null>(null);
     const boxRef = useRef<HTMLButtonElement>(null);
 
-    // Hidden while a crisis card is open: it covers the screen anyway.
-    const list = muted || state.activeEvent || state.isGameOver ? [] : activeHints(state);
+    // Hidden while a crisis card is open, which covers the screen anyway, and
+    // while a finished goal is announced in the same place.
+    const list = muted || state.activeEvent || state.isGameOver || state.toasts.length > 0 ? [] : activeHints(state);
     const hint = list.find(h => h.id === shownId) ?? list.find(h => !seen.includes(h.id));
     if (hint && hint.id !== shownId) {
         setShownId(hint.id);
@@ -91,7 +92,7 @@ export function MikeyHints({ state, muted }: { state: GameState; muted: boolean 
             ref={boxRef}
             key={hint.id}
             onClick={dismiss}
-            className="absolute top-16 left-1/2 -translate-x-1/2 z-40 flex items-center pointer-events-auto max-w-[min(90vw,360px)] text-left mobile-landscape:top-2"
+            className="absolute top-20 left-1/2 -translate-x-1/2 z-40 flex items-center pointer-events-auto max-w-[min(90vw,360px)] text-left max-xl:top-32 mobile-landscape:top-16"
         >
             <Mikey mood={hint.mood} className="w-16 h-[81px] shrink-0 mobile-landscape:w-12 mobile-landscape:h-[61px]" />
             <span className="mikey-bubble mobile-landscape:!text-lg" role="status">{t(hint.text)}</span>

@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, type ReactNode } from 'react';
 import { UI_STRINGS } from '../i18n/translations';
 import { LanguageContext, type Lang } from './language-context';
+import { readStored, writeStored } from '../utils/storage';
 
 const STORAGE_KEY = 'gt_lang';
 
@@ -8,7 +9,7 @@ const warnedKeys = new Set<string>();
 
 function readStoredLang(): Lang {
   if (typeof window === 'undefined') return 'tr';
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  const stored = readStored(STORAGE_KEY);
   return stored === 'en' || stored === 'tr' || stored === 'de' ? stored : 'tr';
 }
 
@@ -16,7 +17,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readStoredLang);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, lang);
+    writeStored(STORAGE_KEY, lang);
     // Screen readers take their pronunciation from this attribute, and the UI
     // defaults to Turkish — a static lang="en" had them read every label wrong.
     document.documentElement.lang = lang;

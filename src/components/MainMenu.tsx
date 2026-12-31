@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Country, Region } from '../types';
-import { COUNTRIES } from '../data/countries';
+import { COUNTRIES, getRegion } from '../data/countries';
 import { TUNING } from '../utils/gameLogic';
 import { CountryMap } from './CountryMap';
 import { Wordmark } from './Wordmark';
 import { TacticalBackground } from './TacticalBackground';
-import { Map, ArrowLeft, ArrowRight, Play, HelpCircle, Users, X, Target, AlertTriangle, Scale, Siren, Lightbulb, RotateCw } from 'lucide-react';
+import { Map, ArrowLeft, ArrowRight, Play, HelpCircle, Users, X, Target, AlertTriangle, Scale, Siren, Lightbulb, Mouse, MouseOff, RotateCw } from 'lucide-react';
 import { sfx } from '../utils/sfx';
 import { useLanguage } from '../contexts/language-context';
 import { MAP_FRAME, REGION_COLOR } from '../data/mapPalette';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { getRegionPoints } from '../utils/geometry';
+import { useGame } from '../hooks/useGame';
 
 // Region name tags for the map: name plus one to three dots for difficulty.
 const DOTS: Record<string, { n: number; color: string }> = {
@@ -52,8 +53,16 @@ function RegionTraits({ region }: { region: Region }) {
   );
 }
 
+const lockLandscape = () => {
+  try {
+    (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('landscape')?.catch(() => { });
+  } catch { /* orientation lock unsupported/denied — non-critical */ }
+};
+
 interface MainMenuProps {
   onStart: (country: Country, region: Region) => void;
+  mapMotion: boolean;
+  onToggleMapMotion: () => void;
 }
 
 type MenuPhase = 'SPLASH' | 'COUNTRY_SELECT' | 'REGION_SELECT' | 'HELP' | 'CREDITS';
@@ -64,11 +73,12 @@ const LANGUAGES: { code: 'tr' | 'en' | 'de'; label: string }[] = [
   { code: 'de', label: 'DE' },
 ];
 
-export function MainMenu({ onStart }: MainMenuProps) {
+export function MainMenu({ onStart, mapMotion, onToggleMapMotion }: MainMenuProps) {
   const [phase, setPhase] = useState<MenuPhase>('SPLASH');
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const { lang, setLang, t } = useLanguage();
+  const { savedRun, resumeGame } = useGame();
   // The menu's map suits the screen: wide Turkey beside the menu, tall UK above it.
   const upright = useMediaQuery('(orientation: portrait)');
   const menuCountry = COUNTRIES.find(c => c.id === (upright ? 'uk' : 'turkey'))!;
@@ -143,7 +153,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
       {(phase === 'SPLASH' || phase === 'HELP' || phase === 'CREDITS') && (
         <div className="absolute inset-0 z-[1] overflow-hidden pointer-events-none" aria-hidden="true">
           <div className="menu-revive absolute inset-y-0 left-[30%] -right-[6%] portrait:inset-x-0 portrait:bottom-[59%] short:bottom-[66%]">
-            <CountryMap countryId={menuCountry.id} provincePaths={menuCountry.provincePaths} viewBoxWidth={menuCountry.viewBoxWidth} viewBoxHeight={menuCountry.viewBoxHeight} interactive={false} />
+            <CountryMap countryId={menuCountry.id} provincePaths={menuCountry.provincePaths} viewBoxWidth={menuCountry.viewBoxWidth} viewBoxHeight={menuCountry.viewBoxHeight} interactive={false} motion={mapMotion} />
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(90deg,#0b2c3cf2_0%,#0b2c3cd9_26%,#0b2c3c00_52%)] portrait:bg-[linear-gradient(0deg,#0b2c3c_0%,#0b2c3cf2_48%,#0b2c3c00_66%)] short:bg-[linear-gradient(0deg,#0b2c3c_0%,#0b2c3cf2_60%,#0b2c3c00_80%)]" />
         </div>
@@ -157,9 +167,16 @@ export function MainMenu({ onStart }: MainMenuProps) {
             </h1>
             <p className="mt-3 text-lg text-[#D3E4E6] font-medium text-balance short:mt-1 short:text-base">{t('menu.tagline')}</p>
 
-            <button onClick={handlePlayClick} className="menu-btn menu-btn-sun mt-8 short:mt-5 w-full !py-4 !text-xl">
-              <Play className="w-6 h-6" fill="currentColor" />
-              {t('menu.play')}
+            {savedRun && (
+              <button onClick={() => { sfx.menuConfirm(); lockLandscape(); resumeGame(); }} className="menu-btn menu-btn-sun mt-8 short:mt-5 w-full !py-4 !text-xl">
+                <Play className="w-6 h-6" fill="currentColor" />
+                {t('menu.resume')}
+                <span className="text-sm font-bold">{getRegion(savedRun.countryId, savedRun.regionId)?.name[lang]}, {t('hud.day')} {savedRun.day}</span>
+              </button>
+            )}
+            <button onClick={handlePlayClick} className={`menu-btn w-full !py-4 !text-xl ${savedRun ? 'menu-btn-sea mt-3' : 'menu-btn-sun mt-8 short:mt-5'}`}>
+              {!savedRun && <Play className="w-6 h-6" fill="currentColor" />}
+              {t(savedRun ? 'menu.newGame' : 'menu.play')}
             </button>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <button onClick={() => { sfx.menuClick(); setPhase('HELP'); }} className="menu-btn menu-btn-sea !px-2 short:!text-sm">
@@ -183,6 +200,16 @@ export function MainMenu({ onStart }: MainMenuProps) {
                   {l.label}
                 </button>
               ))}
+              {/* Only a mouse moves the map, and never with reduced motion on. */}
+              <button
+                aria-pressed={mapMotion}
+                title={t(mapMotion ? 'menu.mapMotionOff' : 'menu.mapMotionOn')}
+                onClick={() => { sfx.menuClick(); onToggleMapMotion(); }}
+                className={`ml-auto portrait:ml-2 h-11 px-3 flex items-center gap-2 text-sm font-bold rounded-full cursor-pointer transition-colors hover:bg-white/10 pointer-coarse:hidden motion-reduce:hidden ${mapMotion ? 'text-[#D3E4E6]' : 'text-[#D3E4E6]/60'}`}
+              >
+                {mapMotion ? <Mouse className="w-4 h-4" /> : <MouseOff className="w-4 h-4" />}
+                {t('menu.mapMotion')}
+              </button>
             </div>
           </div>
         </div>
@@ -396,6 +423,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
               viewBoxHeight={selectedCountry.viewBoxHeight}
               onRegionSelect={(id) => { sfx.menuClick(); setSelectedRegionId(id); }}
               selectedRegionId={selectedRegionId}
+              motion={mapMotion}
             >
               <div className="absolute inset-0 pointer-events-none max-md:hidden">
                 {selectedCountry.regions.map(r => {
@@ -457,9 +485,7 @@ export function MainMenu({ onStart }: MainMenuProps) {
                 <button
                   onClick={() => {
                     sfx.menuConfirm();
-                    try {
-                      (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('landscape')?.catch(() => { });
-                    } catch { /* orientation lock unsupported/denied — non-critical */ }
+                    lockLandscape();
                     onStart(selectedCountry, selectedRegion);
                   }}
                   className="group flex items-center gap-3 menu-btn menu-btn-primary !px-8 !py-4 !text-xl max-md:!py-3 max-md:!text-lg min-w-[200px] justify-center"
