@@ -2,11 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GameState } from '../types';
 import { TUNING, getNodeSeverity } from '../utils/gameLogic';
 import { useLanguage } from '../contexts/language-context';
-import { Mikey, type MikeyMood } from './Mikey';
+import type { MikeyPose } from '../utils/mikey3d';
+import type { MikeyMood } from './Mikey';
+import { Mikey3D } from './Mikey3D';
 
 // First-time hints. Each fires once per player (remembered in localStorage),
 // only one is on screen at a time, and a tap closes it. The game never waits
-// for a hint: it is never modal.
+// for a hint: it is never modal, and Mikey himself lets taps through to the map.
+// He stands on the left, turns his head after the cursor and says the line.
 
 interface Hint {
     id: string;
@@ -15,16 +18,9 @@ interface Hint {
     target?: string;       // CSS selector Mikey points at and highlights
 }
 
-// Resting arm directions: right arm from (69,104) to (95,90), left mirrored.
-const REST_R = Math.atan2(90 - 104, 95 - 69) * 180 / Math.PI;
-
-// Swings the arm on the target's side so it points at screen angle `deg`
-// (0 = right, 90 = down). Writes straight to the SVG, outside React's props.
-function aimMikeyArm(svg: SVGSVGElement, deg: number) {
-    const left = Math.abs(deg) > 90;
-    svg.dataset.arm = left ? 'l' : 'r';
-    svg.style.setProperty('--mikey-point', `${left ? deg - (180 - REST_R) : deg - REST_R}deg`);
-}
+// Typing speed; the mouth moves with the letter being typed.
+const CHAR_MS = 45;
+const mouthFor = (ch: string) => /[aeıioöuüäAEIİOÖUÜÄ]/.test(ch) ? 1 : /\p{L}|\p{N}/u.test(ch) ? .35 : 0;
 
 const SEEN_KEY = 'greenTurkiye_hintsSeen';
 
@@ -51,12 +47,15 @@ function activeHints(s: GameState): Hint[] {
 }
 
 export function MikeyHints({ state, muted }: { state: GameState; muted: boolean }) {
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
     const [seen, setSeen] = useState(readSeen);
     // The hint on screen. It counts as seen the moment it shows, and stays only
     // while its trigger holds or until tapped, so it never comes back later.
     const [shownId, setShownId] = useState<string | null>(null);
-    const boxRef = useRef<HTMLButtonElement>(null);
+    // How much of the line Mikey has said so far.
+    const [typed, setTyped] = useState({ line: '', count: 0 });
+    const figureRef = useRef<HTMLDivElement>(null);
+    const poseRef = useRef<MikeyPose>({ mood: 'idle', talking: false, mouth: 0, aim: null });
 
     // Hidden while a crisis card is open, which covers the screen anyway, and
     // while a finished goal is announced in the same place.
@@ -68,34 +67,63 @@ export function MikeyHints({ state, muted }: { state: GameState; muted: boolean 
     }
     useEffect(() => writeSeen(seen), [seen]);
 
+    const text = hint ? t(hint.text) : '';
+    const line = hint ? `${hint.id}:${lang}` : '';
+    const count = typed.line === line ? typed.count : 0;
+    const talking = count < text.length;
+
+    // Say the line letter by letter.
+    useEffect(() => {
+        if (!talking) return;
+        const timer = setTimeout(() => setTyped({ line, count: count + 1 }), CHAR_MS);
+        return () => clearTimeout(timer);
+    }, [line, count, talking]);
+
+    useLayoutEffect(() => {
+        poseRef.current.mood = hint?.mood ?? 'idle';
+        poseRef.current.talking = talking;
+        poseRef.current.mouth = talking ? mouthFor(text[count]) : 0;
+    }, [hint?.mood, talking, text, count]);
+
     // Highlight the target and aim Mikey's arm at it.
     useLayoutEffect(() => {
+        const pose = poseRef.current;
+        pose.aim = null;
         if (!hint?.target) return;
         const el = document.querySelector<HTMLElement>(hint.target);
-        const box = boxRef.current?.querySelector('svg');
-        if (!el || !box) return;
+        const figure = figureRef.current;
+        if (!el || !figure) return;
         el.classList.add('hint-target');
         // shortcut: aimed once per hint, not on resize; fine while hints are short-lived.
         const a = el.getBoundingClientRect();
-        const b = box.getBoundingClientRect();
-        // Shoulder sits about two thirds down Mikey's body.
-        aimMikeyArm(box, Math.atan2(a.top + a.height / 2 - (b.top + b.height * 0.68), a.left + a.width / 2 - (b.left + b.width / 2)) * 180 / Math.PI);
+        const b = figure.getBoundingClientRect();
+        // The shoulders sit a little over two thirds down the figure.
+        pose.aim = Math.atan2(a.top + a.height / 2 - (b.top + b.height * 0.69), a.left + a.width / 2 - (b.left + b.width / 2)) * 180 / Math.PI;
         return () => el.classList.remove('hint-target');
     }, [hint?.id, hint?.target]);
 
     if (!hint) return null;
 
-    const dismiss = () => setShownId(null);
+    // The first tap finishes the line, the next one closes it.
+    const tap = () => {
+        if (talking) setTyped({ line, count: text.length });
+        else setShownId(null);
+    };
 
     return (
-        <button
-            ref={boxRef}
-            key={hint.id}
-            onClick={dismiss}
-            className="absolute top-20 left-1/2 -translate-x-1/2 z-40 flex items-center pointer-events-auto max-w-[min(90vw,360px)] text-left max-xl:top-32 mobile-landscape:top-16"
-        >
-            <Mikey mood={hint.mood} className="w-16 h-[81px] shrink-0 mobile-landscape:w-12 mobile-landscape:h-[61px]" />
-            <span className="mikey-bubble mobile-landscape:!text-lg" role="status">{t(hint.text)}</span>
-        </button>
+        <div className="mikey-tutor">
+            <div ref={figureRef} className="mikey-tutor-figure">
+                <Mikey3D pose={poseRef} fallbackMood={hint.mood} className="w-full h-full" />
+            </div>
+            <button key={hint.id} type="button" onClick={tap} className="mikey-speech glass-panel">
+                {/* Screen readers get the whole line at once. The unsaid part
+                    stays invisible in place, so the box never changes size. */}
+                <span className="sr-only" role="status">{text}</span>
+                <span aria-hidden="true">
+                    <span className="mikey-speech-said">{text.slice(0, count)}</span>
+                    <span className="opacity-0">{text.slice(count)}</span>
+                </span>
+            </button>
+        </div>
     );
 }
