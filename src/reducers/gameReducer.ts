@@ -15,7 +15,7 @@ import { nextRandom } from '../utils/rng';
 import { getProvinceSpawnPoints, getRegionSpawnPoints, type MapPoint } from '../utils/geometry';
 import { getRegionBuildSlots } from '../utils/buildSlots';
 import { EVENTS } from '../data/events';
-import { getRegion } from '../data/countries';
+import { getCountry, getRegion } from '../data/countries';
 import { PROJECTS } from '../data/projects';
 import { ALL_QUESTS } from '../data/quests';
 import { CHARACTERS, PROJECT_LETTERS, isCleanChoice, isDirtyDeal, paybackOf } from '../data/story';
@@ -107,21 +107,20 @@ const addLetter = (
 const createInitialQuests = (): QuestState[] =>
     ALL_QUESTS.map(q => ({ id: q.id, progress: 0, isCompleted: false }));
 
-// Rolls for one new crisis node on `day`; with `force` it skips the roll.
+// Rolls for new crisis nodes on `day`. Each one that lands rolls for another, so a
+// day can bring several, up to what the map holds.
 // Until the first crisis is solved only one node may be open, so a new player
 // meets a single decision at a time.
-function spawnNode(state: GameState, day: number, force: boolean): Pick<GameState, 'activeNodes' | 'usedEventIds' | 'rngSeed'> {
-    const modifiers = getRegion(state.countryId, state.regionId)?.modifiers;
+function spawnNodes(state: GameState, day: number, chance: number): Pick<GameState, 'activeNodes' | 'usedEventIds' | 'rngSeed'> {
     let newNodes = state.activeNodes;
     let newUsedEventIds = state.usedEventIds;
     // Every random draw threads the seed through state, so a run with the
     // same seed and the same inputs always plays out identically.
     let rngSeed = state.rngSeed;
-    const spawnChance = TUNING.baseSpawnChance * (modifiers?.eventFrequencyMultiplier ?? 1);
     const spawnRoll = nextRandom(rngSeed);
     rngSeed = spawnRoll.seed;
     const cap = state.eventsSolved === 0 ? 1 : TUNING.maxNodes;
-    if ((force || spawnRoll.value < spawnChance) && newNodes.length < cap) {
+    if (spawnRoll.value < chance && newNodes.length < cap) {
         const region = getRegion(state.countryId, state.regionId);
         // A decided crisis stays decided: the poşet crisis does not come back
         // after the ban. Its story goes on through its sequels instead.
@@ -174,26 +173,34 @@ function spawnNode(state: GameState, day: number, force: boolean): Pick<GameStat
             // Two crises about one small province: the second goes elsewhere in the region.
             const usable = [clearOf(free, built), free, clearOf(getRegionSpawnPoints(state.countryId, state.regionId), newNodes), spawnPoints]
                 .find(points => points.length > 0) ?? [];
+            // Pins next to each other overlap on a small screen, so a crisis takes one
+            // of the spots in the half farther from those already open.
+            const country = getCountry(state.countryId);
+            const tall = country ? country.viewBoxHeight / country.viewBoxWidth : 1;
+            const room = (p: MapPoint) => Math.min(...newNodes.map(n => Math.hypot(p.x - n.x, (p.y - n.y) * tall)));
+            const roomy = newNodes.length === 0 ? usable
+                : [...usable].sort((a, b) => room(b) - room(a)).slice(0, Math.ceil(usable.length / 2));
             let spawnX = 50;
             let spawnY = 50;
 
-            if (usable.length > 0) {
+            if (roomy.length > 0) {
                 const placeDraw = nextRandom(rngSeed);
                 rngSeed = placeDraw.seed;
-                const point = usable[Math.floor(placeDraw.value * usable.length)];
+                const point = roomy[Math.floor(placeDraw.value * roomy.length)];
                 spawnX = point.x;
                 spawnY = point.y;
             }
 
             const newNode: EventNode = {
-                // One spawn per tick, so the day is a stable unique id.
-                id: `node-${day}`,
+                // Every spawn adds to this list, so its length is a stable unique id.
+                id: `node-${newUsedEventIds.length}`,
                 eventId: randomEvent.id,
                 x: spawnX,
                 y: spawnY,
                 spawnDay: day
             };
             newNodes = [...newNodes, newNode];
+            return spawnNodes({ ...state, activeNodes: newNodes, usedEventIds: newUsedEventIds, rngSeed }, day, TUNING.extraSpawnChance);
         }
     }
     return { activeNodes: newNodes, usedEventIds: newUsedEventIds, rngSeed };
@@ -223,7 +230,7 @@ function reduce(state: GameState, action: GameAction): GameState {
             };
             // The first crisis is on the map from the start, so the first
             // decision comes before the player has to learn "End Day".
-            return { ...started, ...spawnNode(started, started.day, true) };
+            return { ...started, ...spawnNodes(started, started.day, 1) };
         }
 
         case 'RESET_GAME':
@@ -507,10 +514,11 @@ function reduce(state: GameState, action: GameAction): GameState {
             }
             if (nextSustainDays > 0 && nextSustainDays % 5 === 0) news.push({ day: state.day, key: 'sustain', params: { days: nextSustainDays } });
 
-            // Spawn a new crisis node (region frequency scales the odds).
+            // Spawn new crisis nodes (region frequency scales the odds).
             const spawned = isGameOver
                 ? { activeNodes: survivingNodes, usedEventIds: state.usedEventIds, rngSeed: state.rngSeed }
-                : spawnNode({ ...state, activeNodes: survivingNodes, completedProjectIds: nextCompletedProjects }, nextDay, false);
+                : spawnNodes({ ...state, activeNodes: survivingNodes, completedProjectIds: nextCompletedProjects }, nextDay,
+                    TUNING.baseSpawnChance * (modifiers?.eventFrequencyMultiplier ?? 1));
             const newNodes = spawned.activeNodes;
             const newUsedEventIds = spawned.usedEventIds;
             const rngSeed = spawned.rngSeed;

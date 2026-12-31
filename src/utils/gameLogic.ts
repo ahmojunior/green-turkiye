@@ -27,7 +27,8 @@ export const TUNING = {
     // Crisis nodes. Instead of a hard timeout, a node escalates the longer it is
     // ignored: it bleeds stats every day, gets more severe every few days, and
     // finally erupts for a big one-time hit. This forces triage over reflex-clicking.
-    baseSpawnChance: 0.75,
+    baseSpawnChance: 0.6,
+    extraSpawnChance: 0.3,   // after a crisis lands, the odds of another the same day
     maxNodes: 3,
     nodeEscalationDays: 2,   // every N unhandled days, severity rises by 1
     nodeMaxSeverity: 3,
