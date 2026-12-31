@@ -27,7 +27,11 @@ export function Mikey3D({ pose, fallbackMood, className = '' }: Mikey3DProps) {
         let gone = false;
         import('../utils/mikey3d')
             .then(({ mountMikey }) => { if (!gone) unmount = mountMikey(canvas, () => pose.current); })
-            .catch(() => { if (!gone) setFailed(true); });
+            .catch(() => {
+                if (gone) return;
+                canvas.remove(); // makes room for the drawing
+                setFailed(true);
+            });
         return () => {
             gone = true;
             unmount?.();
