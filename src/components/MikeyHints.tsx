@@ -9,7 +9,8 @@ import { Mikey3D } from './Mikey3D';
 // First-time hints. Each fires once per player (remembered in localStorage),
 // only one is on screen at a time, and a tap closes it. The game never waits
 // for a hint: it is never modal, and Mikey himself lets taps through to the map.
-// He stands on the left, turns his head after the cursor and says the line.
+// He rises from the bottom edge, turns his head after the cursor and says the
+// line; he moves to the right edge when he would stand in front of his subject.
 
 interface Hint {
     id: string;
@@ -20,7 +21,25 @@ interface Hint {
 
 // Typing speed; the mouth moves with the letter being typed.
 const CHAR_MS = 45;
-const mouthFor = (ch: string) => /[aeıioöuüäAEIİOÖUÜÄ]/.test(ch) ? 1 : /\p{L}|\p{N}/u.test(ch) ? .35 : 0;
+const CLOSED = { open: 0, wide: 1 };
+function mouthFor(ch: string): MikeyPose['mouth'] {
+    if (/[aeäAEÄ]/.test(ch)) return { open: 1, wide: 1 };
+    if (/[oöuüOÖUÜ]/.test(ch)) return { open: .8, wide: 0 };
+    if (/[ıiIİ]/.test(ch)) return { open: .4, wide: 1 };
+    if (/[bmpBMP]/.test(ch)) return CLOSED;
+    return /[\p{L}\p{N}]/u.test(ch) ? { open: .3, wide: .6 } : CLOSED;
+}
+
+// How far down the figure his shoulders are, from SHOULDER_Y and FRAME in mikey3d
+// (not imported: that would pull three.js into the first download).
+const SHOULDER_AT = .57;
+
+/** Where `el` ends up in the window, without the entrance animation's offset. */
+function restingBox(root: HTMLElement, el: HTMLElement) {
+    const r = root.getBoundingClientRect();
+    const left = r.left + el.offsetLeft, top = r.top + el.offsetTop;
+    return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+}
 
 const SEEN_KEY = 'greenTurkiye_hintsSeen';
 
@@ -54,8 +73,19 @@ export function MikeyHints({ state, muted }: { state: GameState; muted: boolean 
     const [shownId, setShownId] = useState<string | null>(null);
     // How much of the line Mikey has said so far.
     const [typed, setTyped] = useState({ line: '', count: 0 });
+    // Changes with the window, so everything measured below is measured again;
+    // a phone turns on its side just as the first hint shows.
+    const [view, setView] = useState('');
+    useEffect(() => {
+        const onResize = () => setView(`${innerWidth}x${innerHeight}`);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+    const rootRef = useRef<HTMLDivElement>(null);
     const figureRef = useRef<HTMLDivElement>(null);
-    const poseRef = useRef<MikeyPose>({ mood: 'idle', talking: false, mouth: 0, aim: null });
+    const speechRef = useRef<HTMLButtonElement>(null);
+    const wordsRef = useRef<HTMLSpanElement>(null);
+    const poseRef = useRef<MikeyPose>({ mood: 'idle', talking: false, mouth: CLOSED, aim: null, side: 1 });
 
     // Hidden while a crisis card is open, which covers the screen anyway, and
     // while a finished goal is announced in the same place.
@@ -82,25 +112,41 @@ export function MikeyHints({ state, muted }: { state: GameState; muted: boolean 
     useLayoutEffect(() => {
         poseRef.current.mood = hint?.mood ?? 'idle';
         poseRef.current.talking = talking;
-        poseRef.current.mouth = talking ? mouthFor(text[count]) : 0;
+        poseRef.current.mouth = talking ? mouthFor(text[count]) : CLOSED;
     }, [hint?.mood, talking, text, count]);
 
-    // Highlight the target and aim Mikey's arm at it.
+    // Wrapped text leaves its box as wide as it may get; pull it in to the lines.
+    useLayoutEffect(() => {
+        const speech = speechRef.current, words = wordsRef.current;
+        if (!speech || !words) return;
+        speech.style.width = '';
+        const { paddingLeft, paddingRight } = getComputedStyle(speech);
+        speech.style.width = `${Math.ceil(words.offsetWidth + parseFloat(paddingLeft) + parseFloat(paddingRight)) + 1}px`;
+    }, [text, view]);
+
+    // Highlight the target, stand clear of it and aim Mikey's arm at it.
     useLayoutEffect(() => {
         const pose = poseRef.current;
+        const root = rootRef.current, figure = figureRef.current, speech = speechRef.current;
         pose.aim = null;
-        if (!hint?.target) return;
-        const el = document.querySelector<HTMLElement>(hint.target);
-        const figure = figureRef.current;
-        if (!el || !figure) return;
+        if (!root || !figure || !speech) return;
+        const el = hint?.target ? document.querySelector<HTMLElement>(hint.target) : null;
+        const a = el?.getBoundingClientRect();
+        // The HUD lies above Mikey; only a crisis on the map can end up behind him.
+        const covers = (box: ReturnType<typeof restingBox>) => el?.dataset.hint === 'node' && !!a
+            && a.right > box.left - 16 && a.left < box.right + 16 && a.bottom > box.top - 16 && a.top < box.bottom + 16;
+        const blocked = (side: 'left' | 'right') => {
+            root.dataset.side = side;
+            return covers(restingBox(root, figure)) || covers(restingBox(root, speech));
+        };
+        if (blocked('left') && blocked('right')) root.dataset.side = 'left';
+        pose.side = root.dataset.side === 'right' ? -1 : 1;
+        if (!el || !a) return;
         el.classList.add('hint-target');
-        // shortcut: aimed once per hint, not on resize; fine while hints are short-lived.
-        const a = el.getBoundingClientRect();
-        const b = figure.getBoundingClientRect();
-        // The shoulders sit a little over two thirds down the figure.
-        pose.aim = Math.atan2(a.top + a.height / 2 - (b.top + b.height * 0.69), a.left + a.width / 2 - (b.left + b.width / 2)) * 180 / Math.PI;
+        const b = restingBox(root, figure);
+        pose.aim = Math.atan2(a.top + a.height / 2 - (b.top + (b.bottom - b.top) * SHOULDER_AT), a.left + a.width / 2 - (b.left + b.right) / 2) * 180 / Math.PI;
         return () => el.classList.remove('hint-target');
-    }, [hint?.id, hint?.target]);
+    }, [hint?.id, hint?.target, text, view]);
 
     if (!hint) return null;
 
@@ -111,18 +157,20 @@ export function MikeyHints({ state, muted }: { state: GameState; muted: boolean 
     };
 
     return (
-        <div className="mikey-tutor">
+        <div ref={rootRef} className="mikey-tutor">
             <div ref={figureRef} className="mikey-tutor-figure">
                 <Mikey3D pose={poseRef} fallbackMood={hint.mood} className="w-full h-full" />
             </div>
-            <button key={hint.id} type="button" onClick={tap} className="mikey-speech glass-panel">
+            <button ref={speechRef} key={hint.id} type="button" onClick={tap} className="mikey-speech">
+                <svg className="mikey-speech-tail" viewBox="0 0 40 34" aria-hidden="true"><path d="M40 2C28 9 14 10 1 5C8 21 23 31 40 32Z" /></svg>
                 {/* Screen readers get the whole line at once. The unsaid part
                     stays invisible in place, so the box never changes size. */}
                 <span className="sr-only" role="status">{text}</span>
-                <span aria-hidden="true">
+                <span ref={wordsRef} aria-hidden="true">
                     <span className="mikey-speech-said">{text.slice(0, count)}</span>
                     <span className="opacity-0">{text.slice(count)}</span>
                 </span>
+                <span className="mikey-speech-ok" data-ready={!talking}>{t('hint.ok')}</span>
             </button>
         </div>
     );
