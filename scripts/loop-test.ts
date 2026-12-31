@@ -80,6 +80,26 @@ check('a crisis cannot be opened while its explainer is on screen', () => {
     assert.equal(next, s);
 });
 
+check('a day can bring several crises, but not before the first one is solved', () => {
+    let most = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+        let s = start(seed);
+        assert.equal(s.activeNodes.length, 1, 'a run opens with one crisis');
+        s = run(s, { type: 'TICK' });
+        assert.equal(s.activeNodes.length, 1, 'a second crisis came before the first was solved');
+        for (let d = 0; d < 10 && !s.isGameOver; d++) {
+            while (s.activeNodes.length > 0) s = run(open(s), { type: 'HANDLE_CHOICE', payload: 0 }, { type: 'DISMISS_OUTCOME' });
+            s = run({ ...s, happiness: 60, cleanliness: 60, budget: 10000 }, { type: 'TICK' });
+            const today = s.activeNodes;
+            assert.ok(today.length <= TUNING.maxNodes, `${today.length} crises on the map`);
+            for (const key of ['id', 'eventId'] as const) assert.equal(new Set(today.map(n => n[key])).size, today.length, `two crises share one ${key}`);
+            assert.equal(new Set(today.map(n => `${n.x},${n.y}`)).size, today.length, 'two crises share one spot');
+            most = Math.max(most, today.length);
+        }
+    }
+    assert.equal(most, TUNING.maxNodes, 'no day ever filled the map');
+});
+
 check('the same project cannot be bought twice', () => {
     const s = { ...start(), budget: 100000 };
     const project = getProjectsForRegion(s.regionId).find(p => !p.prerequisites?.length)!;

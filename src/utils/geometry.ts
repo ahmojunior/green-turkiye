@@ -249,7 +249,9 @@ export const getProvinceSlots = (countryId: string | null | undefined): Map<stri
 
 // Shetland sits at the very top of the framed UK map (MAP_FRAME), under the HUD's
 // buttons, so no crisis or project is placed there, not even one that names it.
-const NO_PINS = new Set(['Shetland Islands']);
+// Edirne and Kırklareli lie under the region card on a low screen; every crisis
+// that names them also names Tekirdağ.
+const NO_PINS = new Set(['Shetland Islands', 'Edirne', 'Kırklareli']);
 
 const regionCache = new Map<string, { anchors: MapPoint[]; spawns: MapPoint[] }>();
 

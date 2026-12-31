@@ -89,6 +89,7 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'trait.high': { tr: 'yüksek', en: 'high', de: 'hoch' },
   'hud.day': { tr: 'Gün', en: 'Day', de: 'Tag' },
   'hud.sustainability': { tr: 'Sürdürülebilirlik', en: 'Sustainability', de: 'Nachhaltigkeit' },
+  'hud.daysUnit': { tr: 'gün', en: 'days', de: 'Tage' },
   'hud.budget': { tr: 'Bütçe', en: 'Budget', de: 'Budget' },
   'hud.happiness': { tr: 'Mutluluk', en: 'Happiness', de: 'Zufriedenheit' },
   'hud.cleanliness': { tr: 'Temizlik', en: 'Cleanliness', de: 'Sauberkeit' },
