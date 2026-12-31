@@ -37,6 +37,7 @@ function App() {
     resetGame,
     endDay,
     readLetter,
+    savedRun,
   } = useGame();
 
   useGameSfx(gameState);
@@ -47,7 +48,7 @@ function App() {
   const [mapMotion, setMapMotion] = useState(() => readStored('greenTurkiye_mapMotion') !== '0');
   const [showProjects, setShowProjects] = useState(false);
   // The end-of-day screen shows once per finished day. A resumed run starts past it.
-  const [summaryDismissed, setSummaryDismissed] = useState(gameState.dayReport);
+  const [summaryDismissed, setSummaryDismissed] = useState(savedRun?.dayReport ?? null);
   const showSummary = !!gameState.dayReport && gameState.dayReport !== summaryDismissed && !gameState.isGameOver;
   // The day's mail is read first, one letter at a time; then the day is over.
   const letter = gameState.isGameOver ? undefined : gameState.letters.find(l => !l.read);

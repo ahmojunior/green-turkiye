@@ -33,7 +33,7 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'hint.firstNode': { tr: 'Dokun, ne yapacağına karar ver.', en: 'Tap it and decide what to do.', de: 'Tippe darauf und entscheide.' },
   'hint.endDay': { tr: 'Hazır olunca günü bitir.', en: 'End the day when you are ready.', de: 'Beende den Tag, wenn du bereit bist.' },
   'hint.nodeGrew': { tr: 'Bekleyen krizler büyür.', en: 'Crises you leave waiting grow.', de: 'Krisen, die warten, wachsen.' },
-  'hint.lowBudget': { tr: 'Kasa 0 olursa iflas edersin.', en: 'If the treasury hits 0, you go bankrupt.', de: 'Ist die Kasse bei 0, bist du pleite.' },
+  'hint.lowBudget': { tr: "Kasa 0'ın altına inerse iflas edersin.", en: 'If the treasury drops below 0, you go bankrupt.', de: 'Fällt die Kasse unter 0, bist du pleite.' },
   'hint.lowHappiness': { tr: 'Mutluluk 0 olursa halk ayaklanır.', en: 'If happiness hits 0, the people revolt.', de: 'Fällt die Zufriedenheit auf 0, gibt es Aufstand.' },
   'hint.lowCleanliness': { tr: 'Temizlik 0 olursa her şey biter.', en: 'If cleanliness hits 0, it is all over.', de: 'Fällt die Sauberkeit auf 0, ist alles vorbei.' },
   'hint.tax': { tr: 'Vergi para getirir, mutluluğu düşürür.', en: 'Tax brings money and costs happiness.', de: 'Steuern bringen Geld und kosten Zufriedenheit.' },
@@ -89,7 +89,6 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'trait.high': { tr: 'yüksek', en: 'high', de: 'hoch' },
   'hud.day': { tr: 'Gün', en: 'Day', de: 'Tag' },
   'hud.sustainability': { tr: 'Sürdürülebilirlik', en: 'Sustainability', de: 'Nachhaltigkeit' },
-  'hud.daysUnit': { tr: 'gün', en: 'days', de: 'Tage' },
   'hud.budget': { tr: 'Bütçe', en: 'Budget', de: 'Budget' },
   'hud.happiness': { tr: 'Mutluluk', en: 'Happiness', de: 'Zufriedenheit' },
   'hud.cleanliness': { tr: 'Temizlik', en: 'Cleanliness', de: 'Sauberkeit' },
@@ -159,9 +158,9 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'menu.about': { tr: 'Hakkında', en: 'About', de: 'Über das Spiel' },
   'menu.help.goalTitle': { tr: 'Oyunun Hedefi', en: 'The Goal of the Game', de: 'Das Ziel des Spiels' },
   'menu.help.goalBody1': {
-    tr: 'Bir bölgeyi yönetirsin ve üç göstergeyi dengelersin: {budget}, {happiness} ve {cleanliness}. Kazanmak için {highlight} tutman gerekir (üst-soldaki "Sürdürülebilirlik" çubuğu ilerlemeni gösterir). Göstergelerden biri 0\'a inerse oyun biter.',
-    en: 'You manage a region and balance three indicators: {budget}, {happiness} and {cleanliness}. To win, you need to {highlight} (the "Sustainability" bar in the top left shows your progress). If any indicator drops to 0, the game ends.',
-    de: 'Du verwaltest eine Region und hältst drei Werte im Gleichgewicht: {budget}, {happiness} und {cleanliness}. Um zu gewinnen, musst du {highlight} (die Leiste „Nachhaltigkeit“ oben links zeigt deinen Fortschritt). Fällt einer der Werte auf 0, ist das Spiel vorbei.'
+    tr: 'Bir bölgeyi yönetirsin ve üç göstergeyi dengelersin: {budget}, {happiness} ve {cleanliness}. Kazanmak için {highlight} tutman gerekir (üst-soldaki "Sürdürülebilirlik" çubuğu ilerlemeni gösterir). Mutluluk ya da temizlik 0\'a, bütçe 0\'ın altına inerse oyun biter.',
+    en: 'You manage a region and balance three indicators: {budget}, {happiness} and {cleanliness}. To win, you need to {highlight} (the "Sustainability" bar in the top left shows your progress). The game ends if happiness or cleanliness drops to 0, or the budget goes below 0.',
+    de: 'Du verwaltest eine Region und hältst drei Werte im Gleichgewicht: {budget}, {happiness} und {cleanliness}. Um zu gewinnen, musst du {highlight} (die Leiste „Nachhaltigkeit“ oben links zeigt deinen Fortschritt). Das Spiel ist vorbei, wenn Zufriedenheit oder Sauberkeit auf 0 fällt oder das Budget unter 0.'
   },
   'menu.help.goalBudget': { tr: 'Bütçe', en: 'Budget', de: 'Budget' },
   'menu.help.goalHappiness': { tr: 'Halkın Mutluluğu', en: 'Public Happiness', de: 'Zufriedenheit der Bevölkerung' },

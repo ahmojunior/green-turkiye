@@ -6,11 +6,11 @@ import { calculateDailyTax } from '../utils/gameLogic';
 import { getRegion } from '../data/countries';
 import { useLanguage } from '../contexts/language-context';
 
-const signed = (n: number) => `${n > 0 ? '+' : ''}${Math.round(n * 10) / 10}`;
+const signed = (n: number, lang: string) => `${n > 0 ? '+' : ''}${n.toLocaleString(lang, { maximumFractionDigits: 1 })}`;
 
 export function ManagementPanel({ onOpenProjects }: { onOpenProjects: () => void }) {
     const { gameState, setTaxRate } = useGame();
-    const { t } = useLanguage();
+    const { lang, t } = useLanguage();
 
     const { taxRate, activeProjects, countryId, regionId } = gameState;
     // What this rate really brings here: every region has its own tax base.
@@ -47,8 +47,8 @@ export function ManagementPanel({ onOpenProjects }: { onOpenProjects: () => void
                         ))}
                     </div>
                     <div className="mt-2 text-xs text-slate-200 font-medium h-4 low:mt-1 mobile-landscape:hidden">
-                        {signed(daily.dailyBudgetChange)} {t('mgmt.budgetPerDay')}
-                        {daily.dailyHappinessChange !== 0 && `, ${signed(daily.dailyHappinessChange)} ${t('mgmt.happinessPerDay')}`}
+                        {signed(daily.dailyBudgetChange, lang)} {t('mgmt.budgetPerDay')}
+                        {daily.dailyHappinessChange !== 0 && `, ${signed(daily.dailyHappinessChange, lang)} ${t('mgmt.happinessPerDay')}`}
                     </div>
                 </div>
             </div>
