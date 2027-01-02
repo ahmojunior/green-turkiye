@@ -45,6 +45,12 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'hud.info.cleanliness': { tr: 'Her gün kendiliğinden düşer. Kirlilik birikir.', en: 'Falls on its own every day. Pollution builds up.', de: 'Sinkt jeden Tag von selbst. Verschmutzung sammelt sich.' },
 
   // --- EventModal.tsx: the "Ne oldu?" explainer shown after a decision ---
+  // Above a crisis the player brought on, and one that comes back. Filled only from the run's record.
+  'event.cause.choice': { tr: '{day}. gündeki kararın: “{choice}” ({event})', en: 'Your decision on day {day}: “{choice}” ({event})', de: 'Deine Entscheidung an Tag {day}: „{choice}“ ({event})' },
+  'event.cause.project': { tr: '{project} projesini {day}. gün açtın.', en: 'You opened this project on day {day}: {project}', de: 'Dieses Projekt hast du an Tag {day} eröffnet: {project}' },
+  'event.cause.coop': { tr: '{n} temiz seçim yaptın, Yeşil Kooperatif büyüdü.', en: 'You made {n} clean choices, and the Green Co-op grew.', de: 'Du hast {n} saubere Entscheidungen getroffen, und die Grüne Genossenschaft wuchs.' },
+  'event.cause.holding': { tr: '{n} kez paranın tarafını tuttun, Kara Holding büyüdü.', en: 'You sided with the money ({n}×), and Kara Holding grew.', de: 'Du hast dich {n}-mal für das Geld entschieden, und Kara Holding wuchs.' },
+  'event.cause.again': { tr: 'Bu kriz geri geldi. {day}. gün şunu seçmiştin: “{choice}”', en: 'This crisis is back. On day {day} you chose: “{choice}”', de: 'Diese Krise ist zurück. An Tag {day} hast du gewählt: „{choice}“' },
   'event.whatHappened': { tr: 'Ne oldu?', en: 'What happened?', de: 'Was ist passiert?' },
   'event.why': { tr: 'Neden?', en: 'Why?', de: 'Warum?' },
   'event.effectLabel': { tr: 'Bu kararın etkisi', en: 'Effect of this decision', de: 'Wirkung dieser Entscheidung' },

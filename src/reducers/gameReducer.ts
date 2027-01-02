@@ -11,6 +11,7 @@ import {
     clampValue,
     TUNING,
 } from '../utils/gameLogic';
+import { causeOf, isConsequence } from '../utils/consequences';
 import { nextRandom } from '../utils/rng';
 import { getProvinceSpawnPoints, getRegionSpawnPoints, type MapPoint } from '../utils/geometry';
 import { getRegionBuildSlots } from '../utils/buildSlots';
@@ -122,32 +123,25 @@ function spawnNodes(state: GameState, day: number, chance: number): Pick<GameSta
     const cap = state.eventsSolved === 0 ? 1 : TUNING.maxNodes;
     if (spawnRoll.value < chance && newNodes.length < cap) {
         const region = getRegion(state.countryId, state.regionId);
-        // A decided crisis stays decided: the poşet crisis does not come back
-        // after the ban. Its story goes on through its sequels instead.
-        const decided = new Set(state.decisions.map(d => d.eventId));
-        const unlocked = (e: GameEvent) => !e.follows || state.decisions.some(d =>
-            d.eventId === e.follows!.eventId
-            && (!e.follows!.choices || e.follows!.choices.includes(d.choiceIndex))
-            && day - d.day >= (e.follows!.afterDays ?? 0));
         const available = EVENTS.filter(e => (!e.regionId || e.regionId === state.regionId)
-            && (!e.requiresHolding || state.holdingTier >= e.requiresHolding)
             && (e.coast === undefined || e.coast === !region?.inland)
             && (!e.seasons || e.seasons.includes(getSeason(day)))
             && !(e.solvedBy && state.completedProjectIds.includes(e.solvedBy))
             && !newNodes.some(n => n.eventId === e.id)
-            && unlocked(e));
+            && (!isConsequence(e) || causeOf(e, state, day)));
         const unseen = available.filter(e => !state.usedEventIds.includes(e.id));
-        const sequels = unseen.filter(e => e.follows);
+        // What the player's own choices brought on comes before anything else.
+        const consequences = unseen.filter(isConsequence);
         // A long run can use up a season's crises. Then the one drawn longest ago
-        // returns, so a repeat comes as late as it can. A quiet day instead would
-        // make the run much easier (npm run sim). A story that already went on to
-        // its sequel is over: neither the sequel nor its parent returns.
-        const over = (e: GameEvent) => decided.has(e.id)
-            && (!!e.follows || EVENTS.some(s => s.follows?.eventId === e.id && state.usedEventIds.includes(s.id)));
+        // returns, so the map never runs out and a repeat comes as late as it can.
+        // A consequence comes once, and the crisis that led to a sequel is over too:
+        // the poşet crisis does not come back after the smugglers did.
+        const over = (e: GameEvent) => isConsequence(e)
+            || (state.decisions.some(d => d.eventId === e.id) && EVENTS.some(s => s.follows?.eventId === e.id && state.usedEventIds.includes(s.id)));
         const oldest = available.filter(e => !over(e))
             .sort((a, b) => state.usedEventIds.lastIndexOf(a.id) - state.usedEventIds.lastIndexOf(b.id))
             .slice(0, 1);
-        const pool = sequels.length > 0 ? sequels : unseen.length > 0 ? unseen : oldest;
+        const pool = consequences.length > 0 ? consequences : unseen.length > 0 ? unseen : oldest;
         if (pool.length > 0) {
             const eventDraw = nextRandom(rngSeed);
             rngSeed = eventDraw.seed;

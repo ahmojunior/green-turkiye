@@ -162,7 +162,7 @@ export function EventModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="event-modal-title"
-        aria-describedby={outcome ? 'event-modal-outcome' : 'event-modal-description'}
+        aria-describedby={outcome ? 'event-modal-outcome' : 'event-modal-cause event-modal-description'}
         className="bg-[#0E2A36] border border-white/15 rounded-2xl shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-fade-in mobile-landscape:max-h-[calc(100dvh-1rem)]"
       >
 
@@ -182,7 +182,7 @@ export function EventModal({
 
         {/* Header — a crisis opens on its place and topic, its explainer reads as a lesson. */}
         {!outcome ? (
-          <CrisisScene event={event} countryId={gameState.countryId} regionId={gameState.regionId} />
+          <CrisisScene event={event} run={gameState} />
         ) : (
           <div className={`p-6 mobile-landscape:p-3 border-b flex items-start gap-4 mobile-landscape:gap-2 ${asking ? 'bg-sky-900/20 border-sky-500/20' : 'bg-emerald-900/20 border-emerald-500/20'}`}>
             <div className={`p-3 mobile-landscape:p-1.5 rounded-full ${asking ? 'bg-sky-500/20' : 'bg-emerald-500/20'}`}>
