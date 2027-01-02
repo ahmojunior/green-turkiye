@@ -58,6 +58,29 @@
   to { filter: none; }
 }
 
+/* ...and the leaf that dots the "i" blows in from beyond the right edge. --from is
+   just far enough to start out of sight: the title stands at the left of a wide
+   screen and in the middle of an upright one. The layer carries the leaf across; the
+   drawing bobs and turns on its stem, touches down, and sways before it is still. */
+@media (prefers-reduced-motion: no-preference) {
+  .leaf-fly-in { --from: 95vw; animation: leaf-blow 2s .3s cubic-bezier(.3, .5, .45, 1) both; }
+  .leaf-fly-in > svg { transform-origin: 84% 22.7%; animation: leaf-flutter 2.6s .3s ease-in-out both; }
+  @media (orientation: portrait) { .leaf-fly-in { --from: 55vw; } }
+}
+
+@keyframes leaf-blow {
+  from { translate: var(--from); filter: drop-shadow(0 8px 6px rgb(4 20 28 / .5)); }
+}
+
+@keyframes leaf-flutter {
+  0% { translate: 0 -90%; rotate: 60deg; }
+  25% { translate: 0 45%; rotate: -45deg; scale: .55 1; }
+  53% { translate: 0 -60%; rotate: 50deg; scale: 1; }
+  82% { translate: 0 0; rotate: -16deg; }
+  91% { rotate: 6deg; }
+  100% { rotate: 0deg; }
+}
+
 /* ============================================
    Project completion — delivery drop + burst
    ============================================ */
