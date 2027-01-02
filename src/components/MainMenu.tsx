@@ -79,6 +79,8 @@ export function MainMenu({ onStart, mapMotion, onToggleMapMotion }: MainMenuProp
   const [selectedRegionId, setSelectedRegionId] = useState<string | null>(null);
   const { lang, setLang, t } = useLanguage();
   const { savedRun, resumeGame } = useGame();
+  // The leaf flies in once per visit, not again each time the help or about window closes.
+  const [leafLanded, setLeafLanded] = useState(false);
   // The menu's map suits the screen: wide Turkey beside the menu, tall UK above it.
   const upright = useMediaQuery('(orientation: portrait)');
   const menuCountry = COUNTRIES.find(c => c.id === (upright ? 'uk' : 'turkey'))!;
@@ -159,11 +161,11 @@ export function MainMenu({ onStart, mapMotion, onToggleMapMotion }: MainMenuProp
         </div>
       )}
       {phase === 'SPLASH' && (
-        <div className="absolute inset-0 z-30 flex flex-col justify-center px-[6vw] overflow-y-auto portrait:justify-end portrait:px-6 portrait:pb-10 short:pb-5">
+        <div className="absolute inset-0 z-30 flex flex-col justify-center px-[6vw] overflow-x-hidden overflow-y-auto portrait:justify-end portrait:px-6 portrait:pb-10 short:pb-5">
           <div className="w-full max-w-[400px] portrait:max-w-[440px] portrait:mx-auto portrait:text-center">
             <img src={import.meta.env.BASE_URL + 'logo.png'} alt="" className="w-28 h-28 object-contain -ml-3 portrait:mx-auto portrait:w-24 portrait:h-24 short:w-16 short:h-16" />
             <h1 aria-label={t('menu.title')} className="mt-2 text-white">
-              <Wordmark className="h-auto w-[clamp(15rem,24vw,21rem)] -ml-1 portrait:mx-auto short:w-48" />
+              <Wordmark flyIn={!leafLanded} onLanded={() => setLeafLanded(true)} className="w-[clamp(15rem,24vw,21rem)] -ml-1 portrait:mx-auto short:w-48" />
             </h1>
             <p className="mt-3 text-lg text-[#D3E4E6] font-medium text-balance short:mt-1 short:text-base">{t('menu.tagline')}</p>
 
