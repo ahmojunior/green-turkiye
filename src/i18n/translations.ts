@@ -16,7 +16,6 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'letter.close': { tr: 'Mektubu kapat', en: 'Close letter', de: 'Brief schließen' },
   'letter.from': { tr: 'Mektup:', en: 'Letter from', de: 'Brief von' },
   'letter.addressee': { tr: 'Bölge Yöneticisi', en: 'The Regional Manager', de: 'An die Regionalverwaltung' },
-  'letter.ps': { tr: 'Not:', en: 'P.S.', de: 'PS:' },
   'letter.dayLabel': { tr: '{day}. gün', en: 'Day {day}', de: 'Tag {day}' },
   'news.channel': { tr: 'YEŞİL TV', en: 'GREEN TV', de: 'GRÜN TV' },
   'news.live': { tr: 'CANLI', en: 'LIVE', de: 'LIVE' },

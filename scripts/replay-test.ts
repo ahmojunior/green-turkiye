@@ -31,9 +31,7 @@ const cast = Object.values(CHARACTERS).flat();
 assert.deepEqual(Object.keys(VOICES).sort(), cast.map(c => c.id).sort(), 'VOICES and CHARACTERS differ');
 const checkLetters = (letters: Letter[]) => {
     for (const l of letters) for (const lang of ['tr', 'en', 'de'] as const) {
-        const { ps, ...text } = letterText(l, letters, lang);
-        for (const [part, value] of Object.entries(text)) assert.ok(value && !/[{}]|undefined|“”|„“/.test(value), `${l.characterId} ${l.kind} ${lang}: bad ${part} "${value}"`);
-        assert.ok(ps !== '', `${l.characterId}: empty P.S.`);
+        for (const [part, value] of Object.entries(letterText(l, letters, lang))) assert.ok(value && !/[{}]|undefined|“”|„“/.test(value), `${l.characterId} ${l.kind} ${lang}: bad ${part} "${value}"`);
     }
 };
 for (const c of cast) checkLetters((['cleanGood', 'cleanBad', 'happyBad'] as const).map((kind, i) => ({ id: `${i}`, kind, day: i + 1, read: false, characterId: c.id })));

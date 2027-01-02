@@ -63,7 +63,7 @@ export const CHARACTERS: Record<string, Character[]> = {
         c('zeynep', 'Zeynep', 'Mersin', 'narenciye üreticisi', 'citrus grower', 'Zitrusbäuerin'),
     ],
     eastern: [
-        c('rojda', 'Rojda', 'Van', 'öğretmen', 'teacher', 'Lehrerin'),
+        c('necla', 'Necla', 'Van', 'öğretmen', 'teacher', 'Lehrerin'),
         c('kemal', 'Kemal amca', 'Erzurum', 'hayvan yetiştiricisi', 'livestock farmer', 'Viehzüchter'),
     ],
     southeastern: [
@@ -174,7 +174,7 @@ export const PROJECT_LETTERS: Record<string, { from: string; highlight: Localize
         'Geçen yaz misafirlerimi dumanın içinden tahliye ettim. Bu yaz tepedeki kule bizi izliyor.',
         'Last summer I evacuated my guests through the smoke. This summer the tower on the hill is watching over us.',
         'Letzten Sommer habe ich meine Gäste durch den Rauch evakuiert. Diesen Sommer wacht der Turm auf dem Hügel über uns.'),
-    'eastern-clean-heating': pl('rojda',
+    'eastern-clean-heating': pl('necla',
         'Kışın sınıfta sobanın dumanından tahtayı göremiyorduk. Artık çocuklar öksürmeden ders dinleyecek.',
         'In winter we could not see the board through the stove smoke. Now the children can listen without coughing.',
         'Im Winter konnten wir die Tafel vor lauter Ofenrauch nicht sehen. Jetzt können die Kinder zuhören, ohne zu husten.'),
@@ -218,7 +218,7 @@ export const PROJECT_LETTERS: Record<string, { from: string; highlight: Localize
         'Deredeki suyu artık telefondan görüyorum. Can suyu azalınca köy muhtarı hemen arıyor.',
         'I can now see the water in the stream on my phone. When the minimum flow drops, the village headman calls straight away.',
         'Ich sehe das Wasser im Bach jetzt auf dem Handy. Sinkt der Mindestabfluss, ruft der Dorfvorsteher sofort an.'),
-    'eastern-van-lake-treatment': pl('rojda',
+    'eastern-van-lake-treatment': pl('necla',
         'Erciş kıyısındaki kokuyu öğrencilerim de hatırlıyor. Bu yaz göl yine mavi, inci kefali yine dereye dönüyor.',
         'My pupils remember the smell on the Erciş shore. This summer the lake is blue again, and the pearl mullet are running up the streams again.',
         'Meine Schüler erinnern sich an den Geruch am Ufer von Erciş. Diesen Sommer ist der See wieder blau, und die Perlkarpfen ziehen wieder die Bäche hinauf.'),
