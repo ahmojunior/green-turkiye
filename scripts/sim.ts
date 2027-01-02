@@ -24,7 +24,7 @@ for (const [name, policy] of Object.entries(POLICIES)) {
     for (const r of runs) for (const id of r.eventsOpened) seen.set(id, (seen.get(id) ?? 0) + 1);
     for (const r of runs) if (!r.timeout) { const id = getEnding(r.state).id; endings.set(id, (endings.get(id) ?? 0) + 1); }
     const days = runs.map(r => r.days);
-    rows.push(`| ${name} | ${(win * 100).toFixed(0)}% | ${runs.filter(r => r.timeout).length} | ${pct(days, .25)} / ${pct(days, .5)} / ${pct(days, .75)} | ${(pct(runs.map(r => r.seconds), .5) / 60).toFixed(1)} |`);
+    rows.push(`| ${name} | ${(win * 100).toFixed(0)}% | ${runs.filter(r => r.timeout).length} | ${pct(days, .25)} / ${pct(days, .5)} / ${pct(days, .75)} | ${(pct(runs.map(r => r.seconds), .5) / 60).toFixed(1)} | ${pct(runs.map(r => r.eventsOpened.length), .5)} | ${pct(runs.map(r => r.eventsOpened.length - new Set(r.eventsOpened).size), .5)} |`);
 }
 
 const regionRows = REGIONS.map(place => {
@@ -45,8 +45,8 @@ const report = `# Sim report
 
 ${N} seeded runs per policy, all countries and regions. Minutes assume ${SECONDS.decision} s per decision, ${SECONDS.endDay} s per day and ${SECONDS.project} s per project; playtests calibrate these.
 
-| Policy | Win | Timeout | Days p25 / p50 / p75 | Minutes p50 |
-|---|---|---|---|---|
+| Policy | Win | Timeout | Days p25 / p50 / p75 | Minutes p50 | Crises p50 | Repeats p50 |
+|---|---|---|---|---|---|---|
 ${rows.join('\n')}
 
 **Dominant strategy:** ${best[0]} (${(best[1] * 100).toFixed(0)}% wins).

@@ -108,14 +108,20 @@ export interface GameEvent {
   location?: EventLocation;
   tags?: EventTags;
   sources?: SourceRef[];
+  // --- Consequences: a crisis with one of these four is only drawn because of
+  // what the player did earlier. It is drawn before anything else, comes once per
+  // run, and its card names the cause (see utils/consequences.ts).
   /** Only drawn once Kara Holding has grown to this tier (its own crises). */
   requiresHolding?: number;
+  /** Only drawn once the Green Co-op has grown to this tier: what clean choices bring. */
+  requiresCoop?: number;
   /**
    * A sequel: only drawn after the player decided `eventId` (with one of
-   * `choices`, any choice when absent) at least `afterDays` days ago. An open
-   * sequel is drawn before anything else, so the story follows the decision.
+   * `choices`, any choice when absent) at least `afterDays` days ago.
    */
   follows?: { eventId: string; choices?: number[]; afterDays?: number };
+  /** Only drawn once this project has been open for at least `afterDays` days. */
+  followsProject?: { projectId: string; afterDays?: number };
   /** The project that takes care of this for good; once it stands, the crisis stays away. */
   solvedBy?: string;
   /** true: only in regions with a coast, false: only in inland ones. */
@@ -269,7 +275,7 @@ export interface GameState {
   // Every player action that changed state, in order. Replaying it from
   // INITIAL_STATE rebuilds this exact state (see scripts/replay-test.ts).
   actionLog: GameAction[];
-  usedEventIds: string[];      // every event drawn this run, in order; once none is left, the one drawn longest ago returns
+  usedEventIds: string[];      // every event drawn this run, in order; once nothing new is left, the one drawn longest ago returns
   decisions: Decision[];
   holdingTier: number;         // Kara Holding, 0..5: one step per dirty deal
   coopTier: number;            // Green co-op, 0..5: one step per two clean choices
