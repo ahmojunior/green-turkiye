@@ -216,6 +216,22 @@ for (const event of EVENTS.filter(e => e.follows)) {
     }
 }
 
+// Consequences that do not follow a decision: the project exists and can be built
+// where the crisis appears, and the co-op or the holding can grow that far.
+for (const event of EVENTS) {
+    const kinds = ['follows', 'followsProject', 'requiresCoop', 'requiresHolding'].filter(k => event[k] !== undefined);
+    if (kinds.length > 1) fail(event.id, `has more than one cause (${kinds.join(', ')}), and the card can only name one`);
+    for (const k of ['requiresCoop', 'requiresHolding']) {
+        if (event[k] !== undefined && ![1, 2, 3, 4, 5].includes(event[k])) fail(event.id, `${k} must be a tier from 1 to 5`);
+    }
+    if (!event.followsProject) continue;
+    const { projectId, afterDays = 0 } = event.followsProject;
+    const project = PROJECTS.find(p => p.id === projectId);
+    if (!project) fail(event.id, `followsProject unknown project "${projectId}"`);
+    else if (project.regionId && project.regionId !== event.regionId) fail(event.id, `followsProject a project of ${project.regionId}`);
+    if (!Number.isInteger(afterDays) || afterDays < 0 || afterDays > 30) fail(event.id, 'followsProject.afterDays must be a whole number from 0 to 30');
+}
+
 const dominated = warnings.filter(w => w.includes('at least as good')).length;
 
 console.log(`Checked ${EVENTS.length} events (${sourced} sourced, ${unsourced} awaiting sources).`);

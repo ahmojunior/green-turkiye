@@ -10,7 +10,9 @@ import { PROJECTS } from '../src/data/projects';
 import { PROJECT_ICON } from '../src/data/projectIcons';
 import { VOICES } from '../src/data/letters';
 import { CHARACTERS, PROJECT_LETTERS } from '../src/data/story';
-import { letterText } from '../src/utils/storyText';
+import { causeText, letterText } from '../src/utils/storyText';
+import { causeOf, isConsequence } from '../src/utils/consequences';
+import { UI_STRINGS } from '../src/i18n/translations';
 import { TUNING } from '../src/utils/gameLogic';
 import { EVENTS } from '../src/data/events';
 
@@ -35,6 +37,11 @@ const checkLetters = (letters: Letter[]) => {
     }
 };
 for (const c of cast) checkLetters((['cleanGood', 'cleanBad', 'happyBad'] as const).map((kind, i) => ({ id: `${i}`, kind, day: i + 1, read: false, characterId: c.id })));
+
+// A crisis that every region can draw never simply ends: each of its choices has
+// a next chapter, so what the player meets later follows from what they chose.
+for (const e of EVENTS.filter(e => !e.regionId && !isConsequence(e))) e.choices.forEach((c, i) =>
+    assert.ok(EVENTS.some(s => s.follows?.eventId === e.id && (!s.follows.choices || s.follows.choices.includes(i))), `${e.id}: nothing follows from "${c.text.en}"`));
 
 // The game must never teach that polluting pays: a player who refuses dirty deals
 // has to win about as often as the same player who takes them. Checked per region,
@@ -92,6 +99,7 @@ for (const [name, policy] of Object.entries(POLICIES)) {
 // neither it nor the crisis it grew out of comes back. Another crisis returns
 // only when the season has nothing new left. Played in every region.
 let sequelsSeen = 0;
+let causesShown = 0;
 for (const place of REGIONS) for (let i = 0; i < 12; i++) for (const name of ['random', 'patient'] as const) {
     const { state } = play(POLICIES[name], (i * 40503) | 0, place);
     const where = `${place.region.id} ${name} seed #${i}`;
@@ -110,15 +118,43 @@ for (const place of REGIONS) for (let i = 0; i < 12; i++) for (const name of ['r
     // Crises keep coming: no stretch of ten days without one, however long the run.
     let last = 1;
     let live = INITIAL_STATE;
+    const met = new Set<string>();
     for (const action of state.actionLog) {
         const drawn = live.usedEventIds.length;
         live = gameReducer(live, action);
+        // A crisis the player brought on comes once, and its card names a cause that
+        // is in the record of this very run.
+        const opened = action.type === 'OPEN_EVENT' ? live.activeEvent : null;
+        if (opened && isConsequence(opened)) {
+            assert.ok(!met.has(opened.id), `${where}: ${opened.id} came twice`);
+            assert.ok(causeOf(opened, live, live.day), `${where}: ${opened.id} has no cause on day ${live.day}`);
+            causesShown++;
+        }
+        if (opened) for (const lang of ['tr', 'en', 'de'] as const) {
+            const line = causeText(opened, live, lang, key => UI_STRINGS[key][lang]);
+            assert.equal(line !== null, isConsequence(opened) || met.has(opened.id), `${where}: ${opened.id} ${lang}: wrong cause line "${line}"`);
+            assert.ok(line === null || !/[{}]|undefined|“”|„“/.test(line), `${where}: ${opened.id} ${lang}: bad cause line "${line}"`);
+        }
+        if (opened) met.add(opened.id);
         if (live.usedEventIds.length > drawn || live.activeNodes.length > 0) last = live.day;
         assert.ok(live.day - last < 12, `${where}: no crisis from day ${last} to ${live.day}`);
     }
 }
 assert.ok(sequelsSeen > 0, 'no sequel ever opened');
 
+// Repeats stay rare. A crisis may come back when a season has nothing new left,
+// but a careful player's typical run should hardly ever get there.
+const MAX_TYPICAL_REPEATS = { region: 5, overall: 1 };
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+const repeats = REGIONS.map(place => Array.from({ length: 60 }, (_, i) => {
+    const { eventsOpened } = play(POLICIES.smart, (i * 2654435761) | 0, place);
+    return eventsOpened.length - new Set(eventsOpened).size;
+}));
+repeats.forEach((xs, i) => assert.ok(median(xs) <= MAX_TYPICAL_REPEATS.region, `${REGIONS[i].region.id}: a typical run repeats ${median(xs)} crises`));
+assert.ok(median(repeats.flat()) <= MAX_TYPICAL_REPEATS.overall, `a typical run repeats ${median(repeats.flat())} crises`);
+
 console.log(`replay ok: ${runs} runs, ${causal} pending delayed effects traced to their choice, ${projectLetters} project letters`);
 console.log(`sequels ok: ${sequelsSeen} sequel decisions, each after its parent`);
+console.log(`causes ok: ${causesShown} crises brought on by the player, each with its cause on the card`);
+console.log(`repeats ok: ${median(repeats.flat())} in a typical run, ${Math.max(...repeats.map(median))} in the region with the most`);
 console.log(`balance ok in all ${REGIONS.length} regions: ${total.honest.toFixed(0)}% wins without dirty deals, ${total.smart.toFixed(0)}% with them`);
