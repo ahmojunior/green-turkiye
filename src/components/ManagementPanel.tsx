@@ -16,10 +16,6 @@ export function ManagementPanel({ onOpenProjects }: { onOpenProjects: () => void
     // What this rate really brings here: every region has its own tax base.
     const daily = calculateDailyTax(taxRate, getRegion(countryId, regionId)?.modifiers);
 
-    // Tax and projects stay locked until the first crisis is solved, so a new
-    // player meets one decision at a time.
-    if (gameState.eventsSolved === 0) return null;
-
     return (
         <>
             {/* Tax Controls - Bottom Left */}

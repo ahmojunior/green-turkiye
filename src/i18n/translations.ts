@@ -30,6 +30,7 @@ export const UI_STRINGS: Record<string, { tr: string; en: string; de: string }> 
   'app.controls.mikeyOn': { tr: "Mikey'i aç", en: 'Unmute Mikey', de: 'Mikey einschalten' },
 
   // --- MikeyHints.tsx: one line each, shown once per player ---
+  'hint.ok': { tr: 'Tamam', en: 'Got it', de: 'Alles klar' },
   'hint.firstNode': { tr: 'Dokun, ne yapacağına karar ver.', en: 'Tap it and decide what to do.', de: 'Tippe darauf und entscheide.' },
   'hint.endDay': { tr: 'Hazır olunca günü bitir.', en: 'End the day when you are ready.', de: 'Beende den Tag, wenn du bereit bist.' },
   'hint.nodeGrew': { tr: 'Bekleyen krizler büyür.', en: 'Crises you leave waiting grow.', de: 'Krisen, die warten, wachsen.' },

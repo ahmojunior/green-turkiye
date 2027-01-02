@@ -148,7 +148,6 @@ body {
 .mikey[data-mood="happy"] .arm.r, .mikey[data-mood="alarmed"] .arm.r { transform: rotate(-28deg); }
 .mikey[data-mood="sad"] .arm.l { transform: rotate(-52deg); }
 .mikey[data-mood="sad"] .arm.r { transform: rotate(52deg); }
-.mikey[data-mood="point"][data-arm="r"] .arm.r, .mikey[data-mood="point"][data-arm="l"] .arm.l { transform: rotate(var(--mikey-point, 0deg)); }
 .mikey .v-happy, .mikey .v-sad, .mikey .v-think, .mikey .v-point, .mikey .v-alarmed { display: none; }
 .mikey:not([data-mood="idle"]) .v-idle { display: none; }
 .mikey[data-mood="happy"] .v-happy, .mikey[data-mood="sad"] .v-sad, .mikey[data-mood="think"] .v-think,
@@ -205,12 +204,93 @@ body {
 }
 @keyframes bubblepop { from { transform: scale(.85); opacity: .3; } to { transform: none; opacity: 1; } }
 
-/* The element Mikey is pointing at. */
-.hint-target { outline: 3px solid #E2AB38; outline-offset: 4px; border-radius: 12px; }
+/* ---- The tutorial: 3D Mikey rising from the bottom edge, saying his line ----
+   The figure lies between the map and the HUD, so the tax panel stands in front
+   of him like a desk; the speech box lies above both and alone takes taps.
+   `data-side` is the edge he stands at (see MikeyHints). */
+.mikey-tutor {
+  --h: clamp(300px, 64vh, 640px);
+  /* From the figure's outer edge to the side of his head. */
+  --reach: calc(var(--h) * .63);
+  /* How far he is sunk below the edge. */
+  --sink: 0px;
+  position: absolute; bottom: calc(var(--sink) * -1); left: calc(var(--h) * -.07);
+  width: calc(var(--h) * .8); height: var(--h); pointer-events: none;
+}
+/* The projects button is lower than the tax panel, so he stands lower behind it. */
+.mikey-tutor[data-side="right"] { --sink: 64px; left: auto; right: calc(var(--h) * -.07); }
+/* Cut off behind the panel, so the stick does not come out again below it. */
+.mikey-tutor-figure { position: absolute; inset: 0; z-index: 15; clip-path: inset(0 0 calc(var(--sink) + 40px)); }
+/* The corner of the map goes dark behind him. */
+.mikey-tutor::before {
+  content: ""; position: absolute; z-index: 14; inset: -12% -60% 0 -20%;
+  background: radial-gradient(ellipse 72% 88% at 32% 100%, rgb(5 24 34 / .82), rgb(5 24 34 / .45) 48%, transparent 100%);
+}
+.mikey-tutor[data-side="right"]::before { transform: scaleX(-1); inset: -12% -20% 0 -60%; }
+
+/* White with sea-dark ink, as the names on the map are, and the menu's yellow. */
+.mikey-speech {
+  position: absolute; z-index: 40; pointer-events: auto; cursor: pointer;
+  left: calc(var(--reach) + 40px); top: calc(var(--h) * .3); translate: 0 -50%;
+  width: max-content; max-width: min(350px, calc(100vw - var(--reach) - 56px));
+  padding: 20px 26px 32px; border-radius: 26px;
+  background: #fff; color: #17323D; filter: drop-shadow(0 8px 18px rgb(4 20 28 / .45));
+  font-weight: 700; font-size: clamp(20px, 2.7vh, 26px); line-height: 1.28; text-align: left; text-wrap: pretty;
+  transform-origin: -34px 60%;
+}
+.mikey-tutor[data-side="right"] .mikey-speech { left: auto; right: calc(var(--reach) + 40px); transform-origin: calc(100% + 34px) 60%; }
+.mikey-speech:focus-visible { outline: 3px solid #F5C33B; outline-offset: 4px; }
+.mikey-speech-tail { position: absolute; right: calc(100% - 3px); top: calc(50% - 14px); width: 40px; height: 34px; fill: #fff; }
+.mikey-tutor[data-side="right"] .mikey-speech-tail { right: auto; left: calc(100% - 3px); transform: scaleX(-1); }
+/* Shows once the line is said; sits on the lower edge. */
+.mikey-speech-ok {
+  position: absolute; right: 20px; bottom: -16px; padding: 7px 20px; border-radius: 999px;
+  background: #F5C33B; color: #17323D; font-size: 16px; line-height: 1.4;
+  transition: opacity .2s, scale .25s cubic-bezier(.2,1.6,.4,1), background .2s;
+}
+.mikey-speech-ok[data-ready="false"] { opacity: 0; scale: .6; }
+.mikey-speech:hover .mikey-speech-ok { background: #FFD35A; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mikey-tutor::before { animation: mikey-scrim .5s ease-out; }
+  .mikey-tutor-figure { animation: mikey-rise .6s cubic-bezier(.2,1.35,.4,1) both; }
+  .mikey-speech { animation: mikey-speak .35s cubic-bezier(.2,1.5,.4,1) .3s both; }
+}
+/* No typing effect for players who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .mikey-speech-said + span { opacity: 1; }
+}
+@keyframes mikey-rise { from { transform: translateY(70%); } }
+@keyframes mikey-scrim { from { opacity: 0; } }
+@keyframes mikey-speak { from { transform: scale(.4); opacity: 0; } }
+
+/* Phones on their side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mikey-tutor { --h: 72vh; }
+  .mikey-tutor[data-side="right"] { --sink: 30px; }
+  .mikey-speech { left: calc(var(--reach) + 28px); max-width: 270px; padding: 12px 18px 22px; border-radius: 20px; font-size: 17px; }
+  .mikey-tutor[data-side="right"] .mikey-speech { right: calc(var(--reach) + 28px); }
+  .mikey-speech-tail { width: 28px; height: 24px; top: calc(50% - 10px); }
+  .mikey-speech-ok { right: 14px; bottom: -14px; padding: 5px 16px; font-size: 14px; }
+}
+/* A narrow upright window: small, between the map and the tax panel. */
+@media (max-width: 639px) {
+  .mikey-tutor, .mikey-tutor[data-side="right"] { --h: 240px; --sink: -120px; }
+  .mikey-tutor-figure { clip-path: inset(0 0 40px); }
+  .mikey-tutor::before { display: none; }
+  .mikey-speech { left: calc(var(--reach) + 26px); max-width: calc(100vw - var(--reach) - 26px); padding: 12px 16px 24px; border-radius: 20px; font-size: 17px; }
+  .mikey-tutor[data-side="right"] .mikey-speech { right: calc(var(--reach) + 26px); }
+  .mikey-speech-tail { width: 28px; height: 24px; top: calc(50% - 10px); }
+  .mikey-speech-ok { right: 14px; bottom: -14px; padding: 5px 16px; font-size: 14px; }
+}
+
+/* The element Mikey is pointing at. Everything but a map pin keeps its shape. */
+.hint-target { outline: 3px solid #F5C33B; outline-offset: 4px; }
+.hint-target[data-hint="node"] { border-radius: 999px; }
 @media (prefers-reduced-motion: no-preference) {
   .hint-target { animation: hint-glow 1.2s ease-in-out infinite alternate; }
 }
-@keyframes hint-glow { from { outline-color: #E2AB38; } to { outline-color: #FFF3CF; } }
+@keyframes hint-glow { from { outline-offset: 2px; } to { outline-offset: 8px; } }
 
 /* A citizen's letter: an envelope with stamp and postmark, and the page that
    came out of it. The hand decides pen, ink and paper. Everything sits on a

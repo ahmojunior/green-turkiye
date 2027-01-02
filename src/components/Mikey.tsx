@@ -1,8 +1,7 @@
 // Mikey, the reporter mascot. Drawing and colours come from Mikey's Lounge
 // (MIKEY.md); they are fixed illustration values, never theme tokens.
 // Every mood lives in one SVG and `data-mood` picks which parts show.
-// For `point`, the caller sets `data-arm` and `--mikey-point` on the SVG once
-// it knows where the target is on screen (see MikeyHints).
+// The tutorial shows him in 3D instead (Mikey3D).
 export type MikeyMood = 'idle' | 'happy' | 'sad' | 'think' | 'point' | 'alarmed';
 
 interface MikeyProps {
