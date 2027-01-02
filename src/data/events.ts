@@ -3425,6 +3425,938 @@ export const EVENTS: GameEvent[] = [
     ]
   },
 
+  // --- Sonuçlar: dokuz ortak krizin her seçeneği, kararın ardından yeni bir krize yol açar ---
+  {
+    id: 'factory-locked-gate',
+    follows: { eventId: 'factory-waste', choices: [0], afterDays: 4 },
+    title: { tr: "Kilitli Kapının Önünde", en: "At the Locked Gate", de: "Vor dem verschlossenen Tor" },
+    description: { tr: "Nehre atık döken fabrikayı kapattınız. Su berraklaşıyor ama işçiler kilitli kapının önünde bekliyor ve neyle geçineceklerini soruyor.", en: "You shut the factory that was dumping waste into the river. The water is clearing, but its workers are waiting at the locked gate and asking what they are supposed to live on.", de: "Sie haben die Fabrik geschlossen, die ihren Abfall in den Fluss leitete. Das Wasser wird klarer, doch vor dem verschlossenen Tor warten die Beschäftigten und fragen, wovon sie leben sollen." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['water'] },
+    sources: [
+      { label: "ILO: adil geçiş rehberi, beceri eğitimi ve sosyal koruma", url: 'https://www.ilo.org/resource/news/ilo-adopts-guidelines-sustainable-development-decent-work-and-green-jobs', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "İşçileri Nehir Onarımı İçin Eğit", en: "Retrain Them to Restore the River", de: "Für die Flusssanierung umschulen" },
+        effects: { budget: -50, happiness: +10, cleanliness: +6 },
+        outcome: {
+          what: { tr: "İşçilerin bir kısmı kursa yazıldı ve kıyıda çalışmaya başladı. Yaşı ilerlemiş olanlar kendilerini kimin işe alacağını sordu.", en: "Some of the workers joined the course and started work on the river banks. The older ones asked who would still hire them.", de: "Ein Teil der Beschäftigten begann die Umschulung und arbeitet nun am Ufer. Die Älteren fragten, wer sie noch einstellen würde." },
+          why: { tr: "Uluslararası Çalışma Örgütü’nün adil geçiş rehberi, çevre kararlarının yanına beceri eğitimini ve sosyal korumayı koyar. Önünde bir yol gören insan temiz nehri savunur, yalnız bırakılan insan fabrikayı geri ister.", en: "The International Labour Organization’s guidelines for a just transition put skills training and social protection alongside environmental decisions. People who see a way forward defend a clean river. People left alone want the factory back.", de: "Die Leitlinien der Internationalen Arbeitsorganisation für einen gerechten Übergang stellen Weiterbildung und soziale Absicherung neben Umweltentscheidungen. Wer eine Perspektive hat, verteidigt den sauberen Fluss. Wer allein gelassen wird, will die Fabrik zurück." }
+        }
+      },
+      {
+        text: { tr: "Arıtma Kurup Yeniden Aç", en: "Reopen It with a Treatment Unit", de: "Mit Kläranlage wieder öffnen" },
+        effects: { budget: -30, happiness: +12, cleanliness: -5 },
+        outcome: {
+          what: { tr: "Kapı açıldı, bu kez arkasında bir arıtma ünitesi var. İşçilerin çoğu döndü, su ise fabrika kapalıyken olduğu kadar berrak değil.", en: "The gate opened again, this time with a treatment unit behind it. Most workers returned, but the water is not as clear as it was while the factory stood still.", de: "Das Tor ging wieder auf, diesmal mit einer Kläranlage dahinter. Die meisten kehrten zurück, doch das Wasser ist nicht so klar wie während des Stillstands." },
+          why: { tr: "Arıtma kirliliği azaltır, sıfırlamaz. Temiz suyun bir kısmını verip karşılığında iş aldınız.", en: "Treatment lowers pollution, it does not bring it to zero. You gave up part of the clean water in return for jobs.", de: "Eine Kläranlage senkt die Verschmutzung, aber nicht auf null. Sie haben einen Teil des sauberen Wassers gegen Arbeitsplätze getauscht." }
+        }
+      },
+      {
+        text: { tr: "Kapı Kapalı Kalsın", en: "The Gate Stays Shut", de: "Das Tor bleibt zu" },
+        effects: { budget: 0, happiness: -14, cleanliness: +5 },
+        outcome: {
+          what: { tr: "Nehir temiz kaldı. Çadırlar haftalarca kalkmadı, birkaç aile kasabadan taşındı.", en: "The river stayed clean. The tents stood for weeks, and a few families moved away.", de: "Der Fluss blieb sauber. Die Zelte standen wochenlang, einige Familien zogen weg." },
+          why: { tr: "Temiz nehrin bedelini tek bir grup ödediğinde, o grup temizliğe karşı çıkar. İşçilerin ne olacağı bu yüzden çevre kararının parçasıdır.", en: "When one group alone pays for a clean river, that group turns against it. What happens to the workers is part of the environmental decision.", de: "Wenn eine einzige Gruppe für den sauberen Fluss bezahlt, wendet sie sich gegen ihn. Was aus den Beschäftigten wird, gehört deshalb zur Umweltentscheidung." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'factory-downstream-taps',
+    follows: { eventId: 'factory-waste', choices: [2], afterDays: 5 },
+    title: { tr: "Aşağı Kasabanın Muslukları", en: "The Taps Downstream", de: "Die Wasserhähne flussabwärts" },
+    description: { tr: "Zarfı aldınız ve fabrika nehre dökmeye devam etti. Aynı nehirden içme suyu alan aşağıdaki kasaba, numunelerinde kimyasal buldu.", en: "You took the envelope and the factory kept dumping. The town downstream draws its drinking water from the same river, and its samples now show chemicals.", de: "Sie nahmen den Umschlag, und die Fabrik leitete weiter ein. Die Stadt flussabwärts gewinnt ihr Trinkwasser aus demselben Fluss und findet jetzt Chemikalien in ihren Proben." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['water'] },
+    sources: [
+      { label: "DSÖ: içme suyu bilgi notu", url: 'https://www.who.int/en/news-room/fact-sheets/detail/drinking-water', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Boruyu Kapat, Kasabaya Tanker Gönder", en: "Seal the Pipe and Send Tankers", de: "Rohr verschließen und Tankwagen schicken" },
+        effects: { budget: -95, happiness: +2, cleanliness: +12 },
+        outcome: {
+          what: { tr: "Boru mühürlendi, meydanlara tankerler geldi. Musluklar haftalar sonra açıldı, kimin ne zamandır bildiği sorusu ise kaldı.", en: "The pipe was sealed and tankers parked in the squares. The taps came back after weeks, and so did the question of who had known.", de: "Das Rohr wurde versiegelt, auf den Plätzen standen Tankwagen. Nach Wochen lief das Wasser wieder, doch die Frage blieb, wer davon gewusst hatte." },
+          why: { tr: "Nehir, yukarıda ne dökülürse aşağı taşır. Dünya Sağlık Örgütü’ne göre kötü yönetilen kent, sanayi ve tarım atık suyu yüz milyonlarca insanın içme suyunu tehlikeli biçimde kirletiyor.", en: "A river carries down whatever is poured in upstream. According to the World Health Organization, badly managed urban, industrial and farm wastewater leaves the drinking water of hundreds of millions of people dangerously contaminated or chemically polluted.", de: "Ein Fluss trägt alles weiter, was oben hineingekippt wird. Laut Weltgesundheitsorganisation ist das Trinkwasser von Hunderten Millionen Menschen gefährlich verunreinigt, weil Abwasser aus Städten, Industrie und Landwirtschaft schlecht behandelt wird." }
+        }
+      },
+      {
+        text: { tr: "Kasabaya Ek Filtre Kur", en: "Add a Filter at the Town’s Waterworks", de: "Zusatzfilter im Wasserwerk einbauen" },
+        effects: { budget: -70, happiness: +6, cleanliness: -4 },
+        outcome: {
+          what: { tr: "Musluk suyu yeniden temiz çıktı. Fabrika dökmeye devam ettiği için filtreler çabuk doldu, her değişimi siz ödediniz.", en: "The tap water came back clean. The factory kept dumping, so the filters clogged quickly and you paid for every new one.", de: "Das Leitungswasser war wieder sauber. Die Fabrik leitete weiter ein, die Filter waren schnell voll, und jeden neuen bezahlten Sie." },
+          why: { tr: "Hattın sonundaki filtre tek bir kasabanın suyunu temizler. Balıklar, tarlalar ve bir sonraki kasaba boruyla yaşamayı sürdürür.", en: "A filter at the end of the line cleans the water of one town. The fish, the fields and the next town go on living with the pipe.", de: "Ein Filter am Ende der Leitung reinigt das Wasser einer Stadt. Fische, Felder und die nächste Stadt leben weiter mit dem Rohr." }
+        }
+      },
+      {
+        text: { tr: "Numuneler Hatalı De", en: "Say the Samples Are Wrong", de: "Die Proben für falsch erklären" },
+        effects: { budget: 0, happiness: -16, cleanliness: -8 },
+        outcome: {
+          what: { tr: "Kasaba numuneleri başka bir laboratuvara gönderdi, sonuç aynı çıktı. Bu kez iki rapor da gazetedeydi.", en: "The town sent its samples to another laboratory, and the result was the same. This time both reports were in the newspaper.", de: "Die Stadt ließ die Proben in einem anderen Labor prüfen, das Ergebnis war dasselbe. Diesmal standen beide Berichte in der Zeitung." },
+          why: { tr: "Bir ölçümü inkâr etmek suyu değiştirmez. Yalnızca herkesin öğreneceği günü erteler, o güne kadar su içilmeye devam eder.", en: "Denying a measurement does not change the water. It only puts off the day everyone finds out, and until then people go on drinking it.", de: "Eine Messung abzustreiten ändert das Wasser nicht. Es verschiebt nur den Tag, an dem es alle erfahren, und bis dahin wird es weiter getrunken." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'tourist-full-landfill',
+    follows: { eventId: 'tourist-season', choices: [0], afterDays: 3 },
+    title: { tr: "Oteller Gibi Çöplük de Doldu", en: "The Landfill Is as Full as the Hotels", de: "Die Deponie ist so voll wie die Hotels" },
+    description: { tr: "Gelen herkesi kabul ettiniz, oteller doldu. Çöplük de doldu: sezonun çöpü sığmıyor, kamyonlar kapıda sıra bekliyor.", en: "You welcomed everyone who came, and the hotels filled up. So did the landfill: the season’s rubbish no longer fits, and the trucks are queuing at the gate.", de: "Sie haben alle willkommen geheißen, und die Hotels wurden voll. Die Deponie auch: Der Müll der Saison passt nicht mehr hinein, und die Lastwagen stauen sich vor dem Tor." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['waste'] },
+    sources: [
+      { label: "Interreg Europe: Balear Adaları’nın sürdürülebilir turizm vergisi", url: 'https://interregeurope.eu/good-practices/sustainable-tourism-tax', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Konaklamaya Küçük Bir Vergi Koy", en: "Put a Small Tax on Overnight Stays", de: "Kleine Übernachtungssteuer einführen" },
+        effects: { budget: +20, happiness: -7, cleanliness: +8 },
+        outcome: {
+          what: { tr: "Otelciler söylendi, misafirlerin çoğu farkına varmadı. Gelen parayla ek kamyon ve ayrıştırma kutusu alındı.", en: "Hotel owners grumbled, and most guests hardly noticed. The money paid for extra trucks and sorting bins.", de: "Die Hoteliers murrten, die meisten Gäste merkten es kaum. Das Geld floss in zusätzliche Lastwagen und Sortierbehälter." },
+          why: { tr: "Balear Adaları böyle yapıyor: otellerde ve kruvaziyer gemilerinde kalanlar vergi ödüyor, para çevre koruma ve su projelerine gidiyor. Masraf, çöpü çıkarana geçiyor.", en: "The Balearic Islands do this: people staying in hotels and on cruise ships pay a tax, and the money goes to environmental protection and water projects, among others. The cost moves to those who make the rubbish.", de: "Die Balearen machen es so: Wer im Hotel oder auf einem Kreuzfahrtschiff übernachtet, zahlt eine Steuer, die unter anderem in Umweltschutz und Wasserprojekte fließt. Die Kosten tragen dann die, die den Müll verursachen." }
+        }
+      },
+      {
+        text: { tr: "Ayrıştırma Hattı Kur", en: "Build a Sorting Line", de: "Eine Sortieranlage bauen" },
+        effects: { budget: -70, happiness: +1, cleanliness: +12 },
+        outcome: {
+          what: { tr: "Çöpün bir kısmı kâğıt, cam ve komposta ayrıldı, kamyon kuyruğu kısaldı. Hattın masrafını bölge halkı ödedi.", en: "Part of the rubbish was separated into paper, glass and compost, and the queue of trucks got shorter. The people who live here paid for the line.", de: "Ein Teil des Mülls wurde in Papier, Glas und Kompost getrennt, und die Schlange wurde kürzer. Bezahlt haben die Anlage die Menschen, die hier wohnen." },
+          why: { tr: "Çöplüğe girmeyen her torba, çöplüğün ömrünü uzatır. Ama ayrıştırma çöpü azaltmaz, yalnızca bir kısmını yeniden kullanılır hâle getirir.", en: "Every bag that does not go to landfill makes the landfill last longer. But sorting does not reduce rubbish, it only makes part of it usable again.", de: "Jeder Sack, der nicht auf die Deponie kommt, verlängert ihre Lebensdauer. Sortieren verringert den Müll aber nicht, es macht nur einen Teil wieder nutzbar." }
+        }
+      },
+      {
+        text: { tr: "Eski Taş Ocağına Dök", en: "Tip It into the Old Quarry", de: "In den alten Steinbruch kippen" },
+        effects: { budget: 0, happiness: +3, cleanliness: -14 },
+        outcome: {
+          what: { tr: "Kamyonlar aynı gün boşaldı, kimse sıra beklemedi. İlk yağmurdan sonra yığının altından koyu bir su sızdı.", en: "The trucks were emptied the same day and nobody had to queue. After the first rain, dark water seeped out from under the pile.", de: "Die Lastwagen waren noch am selben Tag leer, niemand musste warten. Nach dem ersten Regen sickerte dunkles Wasser unter dem Haufen hervor." },
+          why: { tr: "Çöpün içinden geçen yağmur, içindekileri alıp toprağa ve yeraltı suyuna taşır. Düzenli depolama sahasının tabanı bu yüzden yalıtılır, taş ocağının tabanında ise hiçbir şey yoktur.", en: "Rain that runs through rubbish picks up what is in it and carries it into the soil and the groundwater. That is why a proper landfill has a sealed floor. A quarry has none.", de: "Regen, der durch Müll läuft, nimmt Stoffe daraus mit und trägt sie in Boden und Grundwasser. Eine ordentliche Deponie hat deshalb eine dichte Sohle. Ein Steinbruch hat keine." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'tourist-everyone-wants-in',
+    follows: { eventId: 'tourist-season', choices: [1], afterDays: 4 },
+    title: { tr: "Artık Herkes Gelmek İstiyor", en: "Now Everyone Wants In", de: "Jetzt wollen alle herein" },
+    description: { tr: "Koyduğunuz ziyaretçi kotası yöreyi sakin ve temiz tuttu. Bu duyuldu: tur şirketleri sınırı yükseltmeniz için iyi para öneriyor.", en: "Your visitor quota kept the place quiet and clean. Word has got around: tour companies are offering good money if you raise the limit.", de: "Ihre Besucherquote hat den Ort ruhig und sauber gehalten. Das hat sich herumgesprochen: Reiseveranstalter bieten gutes Geld, wenn Sie die Grenze anheben." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['landuse'] },
+    sources: [
+      { label: "VisasNews: Butan’ın gecelik 100 dolarlık sürdürülebilir kalkınma ücreti", url: 'https://visasnews.com/en/bhutan-extends-50-tourist-fee-discount-through-2029/', status: 'partly-verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Kota Kalsın, Giriş Ücreti Artsın", en: "Keep the Quota, Raise the Fee", de: "Quote behalten, Gebühr erhöhen" },
+        effects: { budget: +40, happiness: -7, cleanliness: +4 },
+        outcome: {
+          what: { tr: "Gelen sayısı değişmedi, her biri daha çok ödedi. Bazı aileler artık buraya yalnızca zenginlerin gelebildiğini söyledi.", en: "The number of visitors stayed the same and each one paid more. Some families said that only the rich can afford to come now.", de: "Die Zahl der Gäste blieb gleich, und jeder zahlte mehr. Manche Familien sagten, jetzt könnten nur noch Reiche kommen." },
+          why: { tr: "Butan ziyaretçilerden gecelik 100 dolar alıyor, bu para kamu hizmetlerine ve doğa korumaya da gidiyor. Yüksek fiyat yeri korur ama kimin girebileceğini de seçer.", en: "Bhutan charges visitors 100 dollars a night, and the money helps to pay for public services and nature conservation. A high price protects the place, but it also decides who gets in.", de: "Bhutan verlangt von Gästen 100 Dollar pro Nacht, und das Geld hilft, öffentliche Dienste und Naturschutz zu bezahlen. Ein hoher Preis schützt den Ort, entscheidet aber auch, wer hineinkommt." }
+        }
+      },
+      {
+        text: { tr: "Ek Kotayı Yalnız Sakin Aylara Aç", en: "Allow More Only in the Quiet Months", de: "Mehr Gäste nur in der Nebensaison" },
+        effects: { budget: -10, happiness: +7, cleanliness: +1 },
+        outcome: {
+          what: { tr: "Fazladan gelenler yoğun sezon dışında ağırlandı. Lokantalar çalışanlarını kışın da işte tuttu.", en: "The extra visitors came outside the high season. Restaurants kept their staff through the winter.", de: "Die zusätzlichen Gäste kamen außerhalb der Hochsaison. Restaurants behielten ihr Personal auch im Winter." },
+          why: { tr: "Suyu, çöpü ve yolu zorlayan, yılın toplamı değil en kalabalık günüdür. Aynı sayıda insan yıla yayılınca daha az iz bırakır.", en: "Water, waste and roads are strained by the busiest day, not by the total for the year. The same number of people leaves less of a mark when spread over twelve months.", de: "Wasser, Müllabfuhr und Straßen leiden unter dem vollsten Tag, nicht unter der Jahressumme. Über das Jahr verteilt hinterlassen gleich viele Menschen weniger Spuren." }
+        }
+      },
+      {
+        text: { tr: "Kotayı İkiye Katla", en: "Double the Quota", de: "Die Quote verdoppeln" },
+        dirty: false,
+        effects: { budget: +70, happiness: +4, cleanliness: -13 },
+        outcome: {
+          what: { tr: "Otobüsler arka arkaya geldi, kasa doldu. Sahilin ve patikaların çöpü akşama kadar toplanamadı.", en: "The coaches came one after another and the till filled up. By evening, the litter on the paths had still not been collected.", de: "Ein Bus nach dem anderen kam, und die Kasse füllte sich. Am Abend lag der Müll noch immer auf den Wegen." },
+          why: { tr: "İnsanlar buraya sakin ve temiz olduğu için gelmek istiyordu. Sınırı kaldıran, sattığı şeyi de tüketmeye başlar.", en: "People wanted to come because the place was quiet and clean. Whoever lifts the limit starts to use up the very thing they are selling.", de: "Die Leute wollten kommen, weil es ruhig und sauber war. Wer die Grenze aufhebt, verbraucht genau das, was er verkauft." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'fire-growing-undergrowth',
+    follows: { eventId: 'forest-fire-risk', choices: [0], afterDays: 3 },
+    title: { tr: "Kulelerin Altında Biriken Çalı", en: "The Brush Below the Towers", de: "Das Gestrüpp unter den Türmen" },
+    description: { tr: "Kurduğunuz kuleler her yangını erkenden yakalıyor. Ormancılar yine de tedirgin: hiçbir şey yanmadıkça ağaçların altında kuru çalı ve dal birikiyor.", en: "The towers you built catch every fire early. The foresters are uneasy all the same: with nothing burning, dry brush and branches keep piling up under the trees.", de: "Ihre Wachtürme entdecken jeden Brand früh. Die Förster sind trotzdem beunruhigt: Weil nichts mehr brennt, sammeln sich unter den Bäumen trockenes Gestrüpp und Äste." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['hazard', 'biodiversity'] },
+    sources: [
+      { label: "Nature Communications: yangın söndürmek yangınları şiddetlendiriyor (2024)", url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10963776', status: 'verified' },
+      { label: "Avrupa Çevre Ajansı: yangına dayanıklı ormanlar için doğa temelli çözümler", url: 'https://www.eea.europa.eu/en/analysis/publications/nature-based-solutions-for-fire-resilient-european-forests', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Serin Havada Kontrollü Yak", en: "Burn Small Strips in Cool Weather", de: "Bei kühlem Wetter kontrolliert abbrennen" },
+        effects: { budget: -25, happiness: -8, cleanliness: +11 },
+        outcome: {
+          what: { tr: "Ekipler dar şeritleri gözetim altında yaktı, duman kokusu günlerce şikâyet konusu oldu. Çamların altı artık neredeyse boş.", en: "Crews burned narrow strips under supervision, and people complained about the smell of smoke for days. The ground under the pines is now almost bare.", de: "Die Trupps brannten schmale Streifen unter Aufsicht ab, und tagelang beschwerten sich Leute über den Rauch. Unter den Kiefern ist der Boden jetzt fast leer." },
+          why: { tr: "2024’te yayımlanan bir araştırma buna “söndürme paradoksu” diyor: bugün bir yangını söndürmek, gelecekteki yangınları söndürmeyi zorlaştırır. Çünkü yanmayan alanda yakıt birikir.", en: "A study published in 2024 calls this the fire suppression paradox: by putting out a fire today, we make fires harder to put out in the future. Where nothing burns, fuel builds up.", de: "Eine 2024 veröffentlichte Studie nennt das Löschparadox: Wer heute ein Feuer löscht, macht künftige Feuer schwerer löschbar. Denn wo nichts brennt, sammelt sich Brennmaterial." }
+        }
+      },
+      {
+        text: { tr: "Keçi ve Çoban Getir", en: "Bring In Goats and Shepherds", de: "Ziegen und Hirten holen" },
+        effects: { budget: -30, happiness: +7, cleanliness: +6 },
+        outcome: {
+          what: { tr: "Sürüler yol kenarlarındaki ve köy çevresindeki çalıyı yedi. Her yamaca çıkamıyorlar, çobanlar da yıllık sözleşme istiyor.", en: "The herds ate the brush along the roads and around the villages. They cannot reach every slope, and the shepherds want a yearly contract.", de: "Die Herden fraßen das Gestrüpp an den Straßen und rund um die Dörfer. Jeden Hang erreichen sie nicht, und die Hirten wollen einen Jahresvertrag." },
+          why: { tr: "Avrupa Çevre Ajansı, ormandaki yakıtı azaltmanın yolları arasında otlatmayı da sayıyor. Daha az yakıt, daha alçak ve daha yavaş bir yangın demektir.", en: "The European Environment Agency lists grazing among the ways to reduce the fuel in a forest. Less fuel means a lower, slower fire.", de: "Die Europäische Umweltagentur zählt Beweidung zu den Wegen, das Brennmaterial im Wald zu verringern. Weniger Brennmaterial bedeutet ein niedrigeres, langsameres Feuer." }
+        }
+      },
+      {
+        text: { tr: "Kuleler Yeter", en: "The Towers Are Enough", de: "Die Türme reichen" },
+        effects: { budget: 0, happiness: +3, cleanliness: -10 },
+        outcome: {
+          what: { tr: "Küçük yangınlar yine dakikalar içinde söndürüldü. Rüzgârlı bir günde biri elden kaçtı ve öncekilerin hepsinden daha sert yandı.", en: "The small fires were put out within minutes, as before. On a windy day one got away and burned harder than any before it.", de: "Die kleinen Feuer waren wie immer in Minuten gelöscht. An einem windigen Tag entkam eines und brannte heftiger als alle zuvor." },
+          why: { tr: "Kolay yangınlar söndürülünce geriye en zor havada çıkanlar kalır. Biriken yakıt ve sert rüzgâr aynı yangında buluşur.", en: "When the easy fires are put out, the ones left are those that start in the worst weather. Piled-up fuel and strong wind then meet in the same fire.", de: "Sind die leichten Feuer gelöscht, bleiben die übrig, die beim schlimmsten Wetter entstehen. Dann treffen angesammeltes Brennmaterial und starker Wind in einem Feuer zusammen." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'fire-bare-slope',
+    follows: { eventId: 'forest-fire-risk', choices: [1], afterDays: 3 },
+    title: { tr: "Yanan Yamaç ve Yağmur", en: "Rain on the Burned Slope", de: "Regen auf dem verbrannten Hang" },
+    description: { tr: "Yangına bütçe ayırmadınız ve bir yamaç kül oldu. Şimdi çıplak yamacın üstünde bulutlar toplanıyor, hemen altında bir köy var.", en: "You set no money aside for fires and a hillside burned to ash. Now clouds are gathering above the bare slope, and right below it there is a village.", de: "Sie haben kein Geld für den Brandschutz eingeplant, und ein Hang verbrannte. Nun ziehen Wolken über dem kahlen Hang auf, und direkt darunter liegt ein Dorf." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['hazard', 'soil'] },
+    sources: [
+      { label: "USGS: orman yangını sonrası moloz akıntıları", url: 'https://ca.water.usgs.gov/wildfires/wildfires-debris-flow.html', status: 'verified' },
+      { label: "ABD Orman Servisi: yanan yamaçlarda malç denemeleri (2013)", url: 'https://research.fs.usda.gov/treesearch/43349', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Yamacı Saman ve Odunla Ört", en: "Cover the Slope with Straw and Wood", de: "Den Hang mit Stroh und Holz abdecken" },
+        effects: { budget: -75, happiness: -2, cleanliness: +12 },
+        outcome: {
+          what: { tr: "Gönüllüler yağmurdan önce saman serdi. Yine biraz çamur indi ama son bahçenin önünde durdu.", en: "Volunteers spread straw before the rain came. Some mud still slid down, but it stopped at the last garden.", de: "Freiwillige verteilten vor dem Regen Stroh. Etwas Schlamm kam trotzdem herunter, blieb aber vor dem letzten Garten liegen." },
+          why: { tr: "Yanan toprak suyu daha yavaş emer, yağmur yüzeyden akar ve toprağı götürür. ABD’deki yamaç denemelerinde malç, örtülü alanı hemen yüzde 60’ın üstüne çıkardı ve örtü arttıkça erozyon azaldı.", en: "Burned soil takes in water more slowly, so rain runs off and carries the soil with it. In trials on burned slopes in the US, mulch raised ground cover above 60 percent at once, and more cover meant less erosion.", de: "Verbrannter Boden nimmt Wasser langsamer auf, der Regen läuft ab und reißt Erde mit. Bei Versuchen an verbrannten Hängen in den USA lag die Bodenbedeckung mit Mulch sofort über 60 Prozent, und mehr Bedeckung hieß weniger Erosion." }
+        }
+      },
+      {
+        text: { tr: "Köyü Bir Geceliğine Boşalt", en: "Evacuate the Village for the Night", de: "Das Dorf für die Nacht räumen" },
+        effects: { budget: -40, happiness: +5, cleanliness: -6 },
+        outcome: {
+          what: { tr: "Herkes okulun spor salonunda uyudu, kimseye bir şey olmadı. Sabah sokak ve iki bahçe çamur altındaydı.", en: "Everyone slept in the school gym, and nobody was hurt. In the morning the street and two gardens were under mud.", de: "Alle schliefen in der Turnhalle, niemand wurde verletzt. Am Morgen lagen die Straße und zwei Gärten unter Schlamm." },
+          why: { tr: "ABD Jeoloji Araştırmaları Kurumu’na göre Güney Kaliforniya’da yarım saatte 7 milimetre yağmur bile yanmış arazide moloz akıntısı başlattı. Boşaltmak insanı korur, toprağı korumaz.", en: "According to the US Geological Survey, as little as 7 millimetres of rain in half an hour has set off debris flows in southern California. Evacuating protects people, not the soil.", de: "Laut der US-Geologiebehörde haben in Südkalifornien schon 7 Millimeter Regen in einer halben Stunde Schlammlawinen ausgelöst. Eine Räumung schützt die Menschen, nicht den Boden." }
+        }
+      },
+      {
+        text: { tr: "Önce Yağsın, Sonra Bakarız", en: "Wait and See If It Rains", de: "Abwarten, ob es regnet" },
+        effects: { budget: 0, happiness: -15, cleanliness: -10 },
+        outcome: {
+          what: { tr: "Yağdı. Çamur gece ilk evlere ulaştı, insanlar bodrumlarını kürekle boşalttı.", en: "It rained. The mud reached the first houses in the night, and people dug out their cellars with shovels.", de: "Es regnete. In der Nacht erreichte der Schlamm die ersten Häuser, und die Leute schaufelten ihre Keller frei." },
+          why: { tr: "En büyük akıntıların bir kısmı yangından sonraki ilk yağış mevsiminde olur. Beklemek, yamacın hâlâ örtülebileceği günleri harcar.", en: "Some of the largest debris flows happen in the first rainy season after a fire. Waiting uses up the days in which the slope could still be covered.", de: "Einige der größten Schlammlawinen passieren in der ersten Regenzeit nach dem Brand. Wer wartet, verbraucht die Tage, in denen man den Hang noch abdecken könnte." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'solar-noon-surplus',
+    follows: { eventId: 'solar-incentive', choices: [1], afterDays: 5 },
+    title: { tr: "Öğlen Fazla, Akşam Eksik", en: "Too Much at Noon, Too Little at Night", de: "Mittags zu viel, abends zu wenig" },
+    description: { tr: "Çatılara ve çorak araziye kurduğunuz panellerin hepsi öğlen üretiyor. Eski şebeke bu kadarını taşıyamıyor, güneşli günlerde bir kısmı kapatılıyor.", en: "The panels you put on roofs and barren land all produce at noon. The old grid cannot carry that much, so on sunny days some of them are switched off.", de: "Ihre Module auf Dächern und Brachflächen liefern alle mittags Strom. So viel schafft das alte Netz nicht, an sonnigen Tagen werden einige abgeschaltet." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['energy'] },
+    sources: [
+      { label: "Uluslararası Enerji Ajansı: şebekeler zayıf halka olabilir (2023)", url: 'https://www.iea.org/news/lack-of-ambition-and-attention-risks-making-electricity-grids-the-weak-link-in-clean-energy-transitions', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Mahalle Bataryaları Kur", en: "Build Neighbourhood Batteries", de: "Quartiersspeicher bauen" },
+        effects: { budget: -60, happiness: +3, cleanliness: +10 },
+        outcome: {
+          what: { tr: "Öğlenin elektriği artık akşamın lambasını yakıyor. Bataryalar pahalıydı ve bir gün yenilenmeleri gerekecek.", en: "The noon power now lights the evening lamps. The batteries were expensive, and one day they will have to be replaced.", de: "Der Mittagsstrom brennt jetzt in den Abendlampen. Die Speicher waren teuer und müssen eines Tages ersetzt werden." },
+          why: { tr: "Güneş öğlen tepeye çıkar, insanlar ışığı akşam açar. Kablo elektriği bir yerden başka yere, batarya ise bir saatten başka saate taşır.", en: "The sun peaks at noon, but people switch on the lights in the evening. Cables move power from place to place. Batteries move it from hour to hour.", de: "Die Sonne steht mittags am höchsten, das Licht schalten die Menschen abends ein. Kabel bringen Strom von Ort zu Ort, Speicher von Stunde zu Stunde." }
+        }
+      },
+      {
+        text: { tr: "Kabloları Güçlendir", en: "Strengthen the Cables", de: "Die Kabel verstärken" },
+        effects: { budget: -35, happiness: -7, cleanliness: +8 },
+        outcome: {
+          what: { tr: "Sokaklar haftalarca kazıldı, sürücüler söylendi. Sonunda paneller kapatılmadan çalışabildi.", en: "Streets were dug up for weeks and drivers grumbled. In the end, the panels could run without being switched off.", de: "Wochenlang waren Straßen aufgerissen, und die Autofahrer schimpften. Am Ende konnten die Module ohne Abschaltung laufen." },
+          why: { tr: "Panel kurmak hızlı, şebeke kurmak yavaştır. Uluslararası Enerji Ajansı 2023’te, bağlantı bekleyen 1.500 gigavatlık ileri aşamada yenilenebilir proje saydı.", en: "Putting up panels is quick, building a grid is slow. In 2023 the International Energy Agency counted 1,500 gigawatts of renewable projects at an advanced stage that were still waiting for a grid connection.", de: "Module sind schnell montiert, Netze wachsen langsam. Die Internationale Energieagentur zählte 2023 weit fortgeschrittene Ökostromprojekte mit 1.500 Gigawatt, die noch auf einen Netzanschluss warteten." }
+        }
+      },
+      {
+        text: { tr: "Öğlen Elektriğini Ucuzlat", en: "Make Noon Power Cheaper", de: "Mittagsstrom billiger machen" },
+        effects: { budget: -20, happiness: +7, cleanliness: +2 },
+        outcome: {
+          what: { tr: "Çamaşır makineleri öğlen çalışmaya başladı. Evde olmayanlar yararlanamadı, fazlanın kalanı yine boşa gitti.", en: "Washing machines began to run at midday. People who are not at home got nothing out of it, and the rest of the surplus was still lost.", de: "Die Waschmaschinen liefen nun mittags. Wer nicht zu Hause ist, hatte nichts davon, und der Rest des Überschusses ging weiter verloren." },
+          why: { tr: "Tüketimi güneşin saatine kaydırmak en ucuz bataryadır. Ama ancak insanların gününü değiştirebildiği kadar işe yarar.", en: "Moving consumption to the sunny hours is the cheapest battery there is. But it only works as far as people can rearrange their day.", de: "Verbrauch in die Sonnenstunden zu verschieben ist der billigste Speicher. Er reicht aber nur so weit, wie Menschen ihren Tag umstellen können." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'solar-next-door',
+    follows: { eventId: 'solar-incentive', choices: [2], afterDays: 5 },
+    title: { tr: "Hibe Komşuya Gitti", en: "The Grant Went Next Door", de: "Der Zuschuss ging an die Nachbarn" },
+    description: { tr: "Geri çevirdiğiniz güneş hibesini komşu bölge aldı. Onların panelleri çalışıyor ve size elektrik satmayı öneriyorlar. Burada eski santralin bacası hâlâ tütüyor.", en: "The region next door took the solar grant you turned down. Their panels are running, and they are offering to sell you power. Here, the chimney of the old plant is still smoking.", de: "Den Solarzuschuss, den Sie abgelehnt haben, bekam die Nachbarregion. Deren Module laufen, und sie bietet Ihnen Strom an. Hier raucht noch immer der Schornstein des alten Kraftwerks." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['energy', 'air'] },
+    sources: [
+      { label: "IRENA: yeni yenilenebilir projelerin %91’i fosil seçeneklerden ucuz (2025)", url: 'https://www.irena.org/News/pressreleases/2025/Jul/91-Percent-of-New-Renewable-Projects-Now-Cheaper-Than-Fossil-Fuels-Alternatives', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Hibesiz Kendi Panellerini Kur", en: "Build Our Own Without the Grant", de: "Ohne Zuschuss selbst bauen" },
+        effects: { budget: -100, happiness: -3, cleanliness: +12 },
+        outcome: {
+          what: { tr: "İlk paneller kamu binalarının çatısına, hazineden ödenerek kondu. Halk hibenin neden geri çevrildiğini sordu.", en: "The first panels went up on public roofs, paid for by the treasury. People asked why the grant had been turned away.", de: "Die ersten Module kamen auf öffentliche Dächer, bezahlt aus der Staatskasse. Die Leute fragten, warum der Zuschuss abgelehnt worden war." },
+          why: { tr: "IRENA’ya göre 2024’te devreye giren yeni yenilenebilir projelerin yüzde 91’i, yeni fosil yakıtlı seçeneklerin hepsinden ucuzdu. Hibe gitti ama hesap hâlâ tutuyor, yalnızca daha yavaş.", en: "According to IRENA, 91 percent of the renewable projects that started up in 2024 were cheaper than any new fossil alternative. The grant is gone, but the sum still works out, only more slowly.", de: "Laut IRENA waren 91 Prozent der 2024 in Betrieb genommenen Ökostromprojekte günstiger als jede neue fossile Alternative. Der Zuschuss ist weg, doch die Rechnung geht trotzdem auf, nur langsamer." }
+        }
+      },
+      {
+        text: { tr: "Elektriği Komşudan Al", en: "Buy Their Power", de: "Den Strom dort kaufen" },
+        effects: { budget: -50, happiness: +2, cleanliness: +7 },
+        outcome: {
+          what: { tr: "Eski santralin bir kazanı söndürüldü. Her ay giden fatura, kazancı ve işleri de yanında götürdü.", en: "One boiler of the old plant was shut down. The bill that goes out every month takes the income and the jobs with it.", de: "Ein Kessel des alten Kraftwerks wurde abgeschaltet. Mit der monatlichen Rechnung gehen auch Einnahmen und Arbeitsplätze zu den Nachbarn." },
+          why: { tr: "Elektriği kim üretirse üretsin, sönen kazan havayı temizler. Ama panel kiminse gelir de onundur.", en: "Whoever makes the power, a boiler that goes out cleans the air. But the income belongs to whoever owns the panels.", de: "Ein abgeschalteter Kessel macht die Luft sauberer, egal wer den Strom erzeugt. Die Einnahmen gehören aber dem, dem die Module gehören." }
+        }
+      },
+      {
+        text: { tr: "Eski Santralle Devam Et", en: "Stay with the Old Plant", de: "Beim alten Kraftwerk bleiben" },
+        effects: { budget: 0, happiness: -8, cleanliness: -10 },
+        outcome: {
+          what: { tr: "Kâğıt üzerinde hiçbir şey değişmedi. Duman da yakıt faturası da kaldı.", en: "Nothing changed on paper. The smoke stayed, and so did the fuel bill.", de: "Auf dem Papier änderte sich nichts. Der Rauch blieb, die Brennstoffrechnung auch." },
+          why: { tr: "Bir teklifi reddetmek bedava görünür, çünkü bedeli ayrı bir yerde birikir. Burada yakıt parası ve kirli hava olarak birikiyor.", en: "Turning down an offer looks free because the cost piles up somewhere else. Here it piles up as fuel money and dirty air.", de: "Ein Angebot abzulehnen wirkt kostenlos, weil sich der Preis woanders ansammelt. Hier sind es Brennstoffkosten und schlechte Luft." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'ewaste-idle-belts',
+    follows: { eventId: 'ewaste-dump', choices: [0], afterDays: 5 },
+    title: { tr: "Tesis Açık, Bantlar Boş", en: "The Plant Is Open, the Belts Are Empty", de: "Die Anlage läuft, die Bänder sind leer" },
+    description: { tr: "Kurduğunuz elektronik atık tesisi açıldı ama bantların yarısı duruyor. Eski cihazları sokak toplayıcıları kapıda nakit ödeyip alıyor, kabloları da eski deponun arkasında yakıyor.", en: "The e-waste plant you built is open, but half its belts stand still. Street collectors pay cash for old devices at the door and burn the cables behind the old depot.", de: "Ihre Anlage für Elektroschrott ist offen, aber die Hälfte der Bänder steht still. Straßensammler kaufen alte Geräte bar an der Haustür und verbrennen die Kabel hinter dem alten Depot." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['waste', 'air'] },
+    sources: [
+      { label: "UNITAR: Küresel E-atık İzleme Raporu 2024", url: 'https://unitar.org/about/news-stories/press/global-e-waste-monitor-2024-electronic-waste-rising-five-times-faster-documented-e-waste-recycling', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Toplayıcıları Tesiste İşe Al", en: "Hire the Collectors", de: "Die Sammler einstellen" },
+        effects: { budget: -40, happiness: +9, cleanliness: +8 },
+        outcome: {
+          what: { tr: "Toplayıcılar eldiven, maaş ve düzenli bir güzergâh aldı. Birkaçı kendi başına çalışmayı sürdürdü.", en: "The collectors got gloves, a wage and a fixed route. A few preferred to go on working for themselves.", de: "Die Sammler bekamen Handschuhe, Lohn und eine feste Route. Einige arbeiteten lieber weiter auf eigene Rechnung." },
+          why: { tr: "2022’de dünyadaki elektronik atığın yalnızca yüzde 22,3’ünün usulünce toplanıp geri dönüştürüldüğü belgelendi. Her kapıyı bilen toplayıcılardır, tesisin makineler kadar onlara da ihtiyacı var.", en: "In 2022 only 22.3 percent of the world’s e-waste was documented as properly collected and recycled. The collectors know every door, and the plant needs them as much as it needs its machines.", de: "2022 wurden weltweit nur 22,3 Prozent des Elektroschrotts nachweislich ordentlich gesammelt und recycelt. Die Sammler kennen jede Tür, und die Anlage braucht sie ebenso wie ihre Maschinen." }
+        }
+      },
+      {
+        text: { tr: "Cihazlara Depozito Koy", en: "Put a Deposit on Devices", de: "Pfand auf Geräte einführen" },
+        effects: { budget: -25, happiness: -7, cleanliness: +12 },
+        outcome: {
+          what: { tr: "Yeni cihazlar biraz pahalandı, eskisini getiren parasını geri aldı. Çekmecelerde unutulmuş telefonlar tesise aktı.", en: "New devices got a little dearer, and whoever brought back an old one got the money back. Forgotten phones streamed out of the drawers and into the plant.", de: "Neue Geräte wurden etwas teurer, und wer ein altes zurückbrachte, bekam das Geld wieder. Vergessene Handys wanderten aus den Schubladen in die Anlage." },
+          why: { tr: "Üstünde para yazan şey çöpe atılmaz. Depozito, ödülü hurdacıdan alıp cihazı geri getiren kişiye verir.", en: "Nobody throws away something with money on it. A deposit takes the reward from the scrap dealer and gives it to the person who brings the device back.", de: "Was Geld wert ist, wirft niemand weg. Das Pfand nimmt den Lohn vom Schrotthändler und gibt ihn der Person, die das Gerät zurückbringt." }
+        }
+      },
+      {
+        text: { tr: "Bantları Başka Yerin Atığıyla Doldur", en: "Fill the Belts with Waste from Elsewhere", de: "Die Bänder mit fremdem Abfall füllen" },
+        effects: { budget: +35, happiness: -6, cleanliness: -9 },
+        outcome: {
+          what: { tr: "Dışarıdan gelen kamyonlar tesisi doldurdu ve iyi ödedi. Geri kazanılamayan kısım ise burada kaldı.", en: "Trucks from elsewhere filled the plant and paid well. What could not be recovered stayed here.", de: "Lastwagen von auswärts füllten die Anlage und zahlten gut. Was sich nicht verwerten ließ, blieb hier." },
+          why: { tr: "Her yükün sonunda kimsenin istemediği bir artık kalır. Başkasının atığını almak, parayla birlikte o artığı da getirir.", en: "Every load leaves a remainder that nobody wants. Taking in other people’s waste brings that remainder along with the money.", de: "Von jeder Ladung bleibt ein Rest, den niemand will. Wer fremden Abfall annimmt, bekommt mit dem Geld auch diesen Rest." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'ewaste-online-sellers',
+    follows: { eventId: 'ewaste-dump', choices: [2], afterDays: 5 },
+    title: { tr: "Adresi Olmayan Satıcılar", en: "Sellers Without an Address", de: "Verkäufer ohne Adresse" },
+    description: { tr: "Üreticiye eski cihazları geri alma zorunluluğu getirdiniz. Mahalledeki dükkânlar uyuyor. İnternetten ucuza alınan cihazların satıcısı ise burada yok, onları kimse geri almıyor.", en: "You made producers take old devices back. The local shops comply. But the sellers of cheap devices bought online have no address here, and nobody takes those back.", de: "Sie haben die Hersteller zur Rücknahme alter Geräte verpflichtet. Die Läden vor Ort halten sich daran. Doch wer billige Geräte im Internet verkauft, hat hier keine Adresse, und diese Geräte nimmt niemand zurück." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['waste'] },
+    sources: [
+      { label: "OECD: üretici sorumluluğu ve internet satışları (2019)", url: 'https://www.oecd.org/en/publications/2019/01/extended-producer-responsibility-epr-and-the-impact-of-online-sales_3475ee23.html', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Satış Platformunu Sorumlu Tut", en: "Make the Platforms Responsible", de: "Die Plattformen in die Pflicht nehmen" },
+        effects: { budget: -20, happiness: -7, cleanliness: +11 },
+        outcome: {
+          what: { tr: "Platformlar satıcılarını kaydetmek ya da onların yerine ödemek zorunda kaldı. En ucuz ilanların bir kısmı kayboldu, alıcılar bunu fark etti.", en: "The platforms had to register their sellers or pay in their place. Some of the cheapest offers disappeared, and buyers noticed.", de: "Die Plattformen mussten ihre Verkäufer registrieren oder an deren Stelle zahlen. Einige der billigsten Angebote verschwanden, und das fiel den Käufern auf." },
+          why: { tr: "OECD buna bedavacılık diyor: internetteki satıcıların çoğu zaman alıcının ülkesinde bir şirketi yok ve geri alma sistemine kayıtlı değiller. Platform, bulunabilen tek adrestir.", en: "The OECD calls this free-riding: online sellers often have no legal entity in the buyer’s country and are not registered with its take-back scheme. The platform is the one address that can be found.", de: "Die OECD nennt das Trittbrettfahren: Online-Verkäufer haben im Land der Käufer oft keine Firma und sind dort bei keinem Rücknahmesystem registriert. Die Plattform ist die einzige Adresse, die sich finden lässt." }
+        }
+      },
+      {
+        text: { tr: "Belediye Toplasın", en: "Let the Council Collect Them", de: "Die Kommune sammeln lassen" },
+        effects: { budget: -50, happiness: +6, cleanliness: +7 },
+        outcome: {
+          what: { tr: "Mahallelere konan kutular her markayı kabul etti. Bu cihazlardan kazanan satıcılar faturayı hiç görmedi.", en: "The boxes put up in each neighbourhood took every brand. The sellers who had earned money on those devices never saw the bill.", de: "Die Behälter in den Vierteln nahmen jede Marke an. Die Verkäufer, die daran verdient hatten, sahen die Rechnung nie." },
+          why: { tr: "Cihaz toplandı, yani toprak korundu. Ama masrafı kirleten değil herkes ödedi, bu yüzden daha dayanıklı cihaz yapmak için bir sebep oluşmadı.", en: "The devices were collected, so the soil was protected. But everyone paid instead of the polluter, so nobody gained a reason to build devices that last.", de: "Die Geräte wurden gesammelt, der Boden blieb geschützt. Doch gezahlt haben alle statt der Verursacher, und so hat niemand einen Grund, haltbarere Geräte zu bauen." }
+        }
+      },
+      {
+        text: { tr: "Dükkânları da Muaf Tut", en: "Exempt the Local Shops Too", de: "Auch die Läden befreien" },
+        effects: { budget: +20, happiness: +4, cleanliness: -12 },
+        outcome: {
+          what: { tr: "Dükkân sahipleri rahatladı, rekabet yeniden eşitlendi. Eski cihazlar da yeniden çöp kutusuna döndü.", en: "The shopkeepers were relieved, and competition was even again. The old devices went back into the rubbish bin.", de: "Die Ladenbesitzer atmeten auf, der Wettbewerb war wieder gleich. Die alten Geräte landeten wieder in der Mülltonne." },
+          why: { tr: "Yalnızca dürüst olanın uyduğu kural, dürüstlüğü cezalandırır. Kuralı herkes için kaldırmak adildir ama atık yeniden sahipsiz kalır.", en: "A rule that only the honest follow punishes honesty. Dropping it for everyone is fair, but then the waste belongs to nobody again.", de: "Eine Regel, die nur Ehrliche befolgen, bestraft Ehrlichkeit. Sie für alle abzuschaffen ist gerecht, aber dann gehört der Abfall wieder niemandem." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'heat-glowing-asphalt',
+    follows: { eventId: 'urban-heatwave', choices: [0], afterDays: 3 },
+    title: { tr: "Salonlar Serin, Sokaklar Kızgın", en: "Cool Halls, Hot Streets", de: "Kühle Säle, heiße Straßen" },
+    description: { tr: "Açtığınız soğuma merkezleri en sıcak saatlerde doldu. Şehir plancıları ise uyarıyor: salonlar tek bir sokağı bile serinletmiyor ve bir sonraki sıcak dalgası gelecek.", en: "The cooling centres you opened were full in the hottest hours. The city’s planners have a warning: the halls do not cool a single street, and the next heatwave will come.", de: "Ihre Kühlzentren waren in den heißesten Stunden voll. Die Stadtplaner warnen aber: Die Säle kühlen keine einzige Straße, und die nächste Hitzewelle kommt bestimmt." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['air', 'landuse'] },
+    sources: [
+      { label: "Avrupa Komisyonu: şehirlerde %30 ağaç örtüsü sıcak adası ölümlerini azaltabilir (2023)", url: 'https://environment.ec.europa.eu/news/increasing-tree-coverage-30-european-cities-could-reduce-deaths-linked-urban-heat-island-effect-2023-06-21_en', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "En Sıcak Sokaklara Ağaç Dik", en: "Plant Trees on the Hottest Streets", de: "Bäume in die heißesten Straßen pflanzen" },
+        effects: { budget: -55, happiness: -3, cleanliness: +12 },
+        outcome: {
+          what: { tr: "Park yerlerinin bir kısmı fidanlara verildi, sürücüler itiraz etti. Gölgenin gelmesi yıllar alacak.", en: "Some parking spaces were given to saplings, and drivers objected. The shade will take years to arrive.", de: "Einige Parkplätze wichen jungen Bäumen, und die Autofahrer protestierten. Bis es Schatten gibt, dauert es Jahre." },
+          why: { tr: "93 Avrupa şehrini inceleyen bir araştırmaya göre yüzde 30 ağaç örtüsü, kentsel ısı adasına bağlı ölümlerin yaklaşık yüzde 40’ını önleyebilirdi. Ağaç her gün çalışır ama önce büyümesi gerekir.", en: "A study of 93 European cities found that 30 percent tree cover could have prevented nearly 40 percent of the deaths linked to the urban heat island. A tree works every day, but it has to grow first.", de: "Laut einer Studie zu 93 europäischen Städten hätten 30 Prozent Baumbedeckung fast 40 Prozent der Todesfälle durch städtische Wärmeinseln verhindern können. Ein Baum wirkt jeden Tag, aber erst muss er wachsen." }
+        }
+      },
+      {
+        text: { tr: "Çatıları Beyaza Boya", en: "Paint the Roofs White", de: "Dächer weiß streichen" },
+        effects: { budget: -25, happiness: +4, cleanliness: +5 },
+        outcome: {
+          what: { tr: "Gönüllüler okulun ve hastanenin çatısını bir hafta sonunda boyadı. Üst katlar serinledi, aşağıdaki sokak aynı kaldı.", en: "Volunteers painted the roofs of the school and the hospital in a weekend. The top floors got cooler, the street below did not.", de: "Freiwillige strichen die Dächer von Schule und Krankenhaus an einem Wochenende. Die oberen Stockwerke wurden kühler, die Straße darunter nicht." },
+          why: { tr: "Beyaz yüzey güneşi geri yansıtır, koyu yüzey ısı olarak saklar. Hızlı ve ucuzdur ama gölge vermez.", en: "A white surface sends sunlight back, a dark one stores it as heat. It is quick and cheap, but it gives no shade.", de: "Eine weiße Fläche wirft Sonnenlicht zurück, eine dunkle speichert es als Wärme. Das geht schnell und günstig, spendet aber keinen Schatten." }
+        }
+      },
+      {
+        text: { tr: "Daha Çok Merkez Aç", en: "Open More Centres", de: "Mehr Kühlzentren öffnen" },
+        effects: { budget: -35, happiness: +10, cleanliness: -5 },
+        outcome: {
+          what: { tr: "Yeni salonlar açıldı ve hemen doldu. Klimaların dış üniteleri sıcak havayı sokağa üfledi.", en: "New halls opened and filled at once. The outdoor units of their air conditioners blew hot air into the street.", de: "Neue Säle öffneten und waren sofort voll. Die Außengeräte der Klimaanlagen bliesen heiße Luft auf die Straße." },
+          why: { tr: "Klima ısıyı yok etmez, içeriden dışarıya taşır ve bunun için elektrik harcar. İçerideki insanı korur, dışarıdaki sokağı ısıtır.", en: "Air conditioning does not destroy heat. It moves it from inside to outside and uses power to do so. It protects the people indoors and warms the street outdoors.", de: "Eine Klimaanlage vernichtet Wärme nicht, sie bringt sie mit Strom von drinnen nach draußen. Sie schützt die Menschen drinnen und heizt die Straße draußen auf." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'heat-alone-at-home',
+    follows: { eventId: 'urban-heatwave', choices: [1], afterDays: 3 },
+    title: { tr: "Kapısını Kimsenin Çalmadığı Evler", en: "The Doors Nobody Knocked On", de: "Türen, an die niemand klopfte" },
+    description: { tr: "Sıcak dalgasında herkesten elektrik tasarrufu istediniz. Hemşireler anlatıyor: yalnız yaşayan pek çok yaşlı klimasını kapatmış ve ne kadar kötüleştiğini kimseye söylememiş.", en: "In the heatwave you asked everyone to save power. Nurses now report that many older people living alone switched off their air conditioning and told nobody how unwell they felt.", de: "In der Hitzewelle haben Sie alle zum Stromsparen aufgerufen. Pflegekräfte berichten nun: Viele ältere Menschen, die allein leben, schalteten ihre Klimaanlage ab und sagten niemandem, wie schlecht es ihnen ging." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['hazard'] },
+    sources: [
+      { label: "DSÖ Avrupa: yaz sıcağı sağlığı nasıl etkiler (2025)", url: 'https://www.who.int/europe/news/item/23-06-2025-how-summer-heat-impacts-health-and-how-to--keepcool', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Kapı Kapı Ziyaret Başlat", en: "Start a Visiting Service", de: "Einen Besuchsdienst einrichten" },
+        effects: { budget: -50, happiness: +12, cleanliness: 0 },
+        outcome: {
+          what: { tr: "Gönüllüler sıcak günlerde kapıları çalıyor ve telefon ediyor. Çoğu kişi en çok birinin sormasına seviniyor.", en: "Volunteers knock on doors and phone people on hot days. Most are simply glad that someone asks.", de: "Freiwillige klopfen an heißen Tagen an Türen und rufen an. Die meisten freuen sich einfach, dass jemand fragt." },
+          why: { tr: "Yaşlanan vücut daha az terler ve ısısını daha zor ayarlar. Dünya Sağlık Örgütü sıcak günler için, zamanının çoğunu yalnız geçiren aile üyelerini, arkadaşları ve komşuları yoklamayı öneriyor.", en: "An ageing body sweats less and finds it harder to regulate its temperature. For hot days, the World Health Organization advises checking on family, friends and neighbours who spend much of their time alone.", de: "Ein alternder Körper schwitzt weniger und reguliert seine Temperatur schlechter. Die Weltgesundheitsorganisation rät, an heißen Tagen nach Verwandten, Freunden und Nachbarn zu sehen, die viel allein sind." }
+        }
+      },
+      {
+        text: { tr: "Evlerine Gölgelik ve Yalıtım Yap", en: "Fit Shutters and Insulation", de: "Rollläden und Dämmung einbauen" },
+        effects: { budget: -95, happiness: +4, cleanliness: +10 },
+        outcome: {
+          what: { tr: "En sıcak dairelerden başlandı, panjurlar ve yalıtım takıldı. Liste bütçeden uzun, iş yavaş ilerliyor.", en: "Work began in the hottest flats, with shutters and insulation. The list is longer than the budget, and progress is slow.", de: "In den heißesten Wohnungen ging es los, mit Rollläden und Dämmung. Die Liste ist länger als das Budget, und es geht langsam voran." },
+          why: { tr: "Kendi kendine serin kalan ev ne çağrıya ne klimaya ihtiyaç duyar. Hem elektriği hem insanı korur ama en pahalı yol budur.", en: "A home that stays cool by itself needs neither an appeal nor an air conditioner. It saves power and protects people, but it is the most expensive way.", de: "Eine Wohnung, die von selbst kühl bleibt, braucht weder Aufruf noch Klimaanlage. Das spart Strom und schützt Menschen, ist aber der teuerste Weg." }
+        }
+      },
+      {
+        text: { tr: "Daha İyi Bir Broşür Bas", en: "Print a Better Leaflet", de: "Ein besseres Faltblatt drucken" },
+        effects: { budget: -5, happiness: -9, cleanliness: +4 },
+        outcome: {
+          what: { tr: "Broşür doğru ve anlaşılırdı. Asıl ulaşması gerekenler ilkini de okumamıştı.", en: "The leaflet was correct and easy to understand. The people it was meant for had not read the first one either.", de: "Das Faltblatt war richtig und gut verständlich. Die Menschen, für die es gedacht war, hatten schon das erste nicht gelesen." },
+          why: { tr: "Bilgi en kolay, onu zaten arayana ulaşır. Yalnız kalan birine kâğıttan önce bir insan gerekir.", en: "Information most easily reaches those who are already looking for it. Someone who is alone needs a person before they need a piece of paper.", de: "Informationen erreichen am leichtesten die, die schon danach suchen. Wer allein ist, braucht zuerst einen Menschen und dann ein Blatt Papier." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'microplastic-sludge',
+    follows: { eventId: 'microplastic-water', choices: [0], afterDays: 5 },
+    title: { tr: "Filtrede Kalan Nereye Gidiyor?", en: "Where Does the Filter’s Catch Go?", de: "Wohin mit dem, was im Filter bleibt?" },
+    description: { tr: "Kurduğunuz filtreler plastik parçacıkları tutuyor. Tutulanlar arıtma çamurunda birikiyor, çiftçiler de bu çamuru ucuz gübre diye tarlaya seriyor.", en: "The filters you paid for are catching plastic particles. What they catch builds up in the treatment sludge, and farmers spread that sludge on their fields as cheap fertiliser.", de: "Ihre Filter halten Plastikteilchen zurück. Was hängen bleibt, sammelt sich im Klärschlamm, und den verteilen Bauern als billigen Dünger auf ihren Feldern." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['soil', 'waste'] },
+    sources: [
+      { label: "Cardiff Üniversitesi: Avrupa tarlaları mikroplastik deposu olabilir (2022)", url: 'https://www.cardiff.ac.uk/news/view/2623372-european-farmland-could-be-biggest-global-reservoir-of-microplastics,-study-suggests', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Çamuru Tarlaya Sermeyi Yasakla", en: "Stop Spreading It on Fields", de: "Das Ausbringen verbieten" },
+        effects: { budget: -50, happiness: -7, cleanliness: +12 },
+        outcome: {
+          what: { tr: "Çamur kapalı bir tesise gitti. Gübre almak zorunda kalan çiftçiler faturayı size gönderdi.", en: "The sludge went to a closed facility. The farmers now had to buy fertiliser, and they sent you the bill.", de: "Der Schlamm kam in eine geschlossene Anlage. Die Bauern mussten Dünger kaufen und schickten Ihnen die Rechnung." },
+          why: { tr: "Cardiff Üniversitesi araştırmacıları, bu yolla Avrupa topraklarına yılda 31 bin ile 42 bin ton arası mikroplastik ulaştığını tahmin ediyor. Filtre plastiği yok etmez, yerini değiştirir.", en: "Researchers at Cardiff University estimate that 31,000 to 42,000 tonnes of microplastics reach Europe’s soils this way every year. A filter does not make plastic vanish, it moves it.", de: "Forschende der Universität Cardiff schätzen, dass auf diesem Weg jedes Jahr 31.000 bis 42.000 Tonnen Mikroplastik in Europas Böden gelangen. Ein Filter lässt Plastik nicht verschwinden, er verlagert es." }
+        }
+      },
+      {
+        text: { tr: "Çamaşır Makinelerine Filtre Dağıt", en: "Hand Out Washing Machine Filters", de: "Filter für Waschmaschinen verteilen" },
+        effects: { budget: -35, happiness: +5, cleanliness: +6 },
+        outcome: {
+          what: { tr: "Evlere makine filtresi dağıtıldı. Kimi düzenli temizliyor, kimi çoktan söküp attı.", en: "Households were given a filter for their machine. Some clean it regularly, others have already taken it out.", de: "Die Haushalte bekamen einen Filter für ihre Maschine. Manche reinigen ihn regelmäßig, andere haben ihn längst ausgebaut." },
+          why: { tr: "Sentetik kumaşlar her yıkamada lif döker. Evde tutulan lif ne çamura ne tarlaya ulaşır, yeter ki filtre takılı kalsın.", en: "Synthetic fabrics shed fibres in every wash. Fibres caught at home reach neither the sludge nor the field, as long as the filter stays in.", de: "Synthetische Stoffe verlieren bei jeder Wäsche Fasern. Was zu Hause hängen bleibt, erreicht weder Schlamm noch Feld, solange der Filter drinbleibt." }
+        }
+      },
+      {
+        text: { tr: "Sermeye Devam Edilsin", en: "Let Them Keep Spreading It", de: "Weiter ausbringen lassen" },
+        effects: { budget: +30, happiness: +4, cleanliness: -12 },
+        outcome: {
+          what: { tr: "Hasat iyiydi, kimse bir fark görmedi. Sağanaktan sonra parçacıklar yeniden derede bulundu.", en: "The harvest was good and nobody noticed a difference. After a downpour, the particles turned up in the stream again.", de: "Die Ernte war gut, niemand merkte einen Unterschied. Nach einem Wolkenbruch fanden sich die Teilchen wieder im Bach." },
+          why: { tr: "Yağmur, tarladaki parçacıkları derelere ve yeraltı suyuna geri taşır. Böylece plastik süzüldüğü suya döner, yol boyunca toprağa da karışmış olur.", en: "Rain carries the particles from the fields back into streams and groundwater. The plastic returns to the water it was filtered from, and on the way it has got into the soil as well.", de: "Regen trägt die Teilchen von den Feldern zurück in Bäche und Grundwasser. Das Plastik kehrt in das Wasser zurück, aus dem es gefiltert wurde, und steckt nun auch im Boden." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'microplastic-leaked-study',
+    follows: { eventId: 'microplastic-water', choices: [1], afterDays: 5 },
+    title: { tr: "Gizlediğiniz Rapor Gazetede", en: "The Study You Hid Is in the Paper", de: "Die verschwiegene Studie steht in der Zeitung" },
+    description: { tr: "Mikroplastik araştırmasını halka açıklamamıştınız. Araştırma ekibinden biri raporu gazeteye verdi. Manşet soruyor: “Suyumuzda başka ne var?”", en: "You did not publish the microplastics study. Someone from the research team has given it to a newspaper. The headline asks: “What else is in our water?”", de: "Sie haben die Mikroplastik-Studie nicht veröffentlicht. Jemand aus dem Forschungsteam hat sie einer Zeitung gegeben. Die Schlagzeile fragt: „Was ist noch in unserem Wasser?“" },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['water'] },
+    sources: [
+      { label: "Michigan Public: Flint su krizi görev gücü raporu (2016)", url: 'https://www.michiganpublic.org/politics-government/2016-03-23/flint-task-force-report-says-gov-snyder-relied-on-bad-information-from-state-agencies', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Her Ölçümü Her Hafta Yayımla", en: "Publish Every Result Every Week", de: "Alle Messwerte wöchentlich veröffentlichen" },
+        effects: { budget: -40, happiness: -3, cleanliness: +10 },
+        outcome: {
+          what: { tr: "İlk tablolar insanları korkuttu. Birkaç hafta sonra daha iyi sorular sormaya başladılar.", en: "The first tables frightened people. After a few weeks they began to ask better questions.", de: "Die ersten Tabellen machten den Leuten Angst. Nach ein paar Wochen stellten sie bessere Fragen." },
+          why: { tr: "Güveni iyi sayılar değil, kontrol edilebilen sayılar kurar. Kaybetmesi bir gün, geri kazanması aylar sürer.", en: "Trust does not come from good numbers but from numbers that can be checked. It is lost in a day and takes far longer to win back.", de: "Vertrauen entsteht nicht durch gute Zahlen, sondern durch überprüfbare. Verloren ist es an einem Tag, zurückgewonnen erst viel später." }
+        }
+      },
+      {
+        text: { tr: "Özür Dile, Şişe Su Dağıt", en: "Apologise and Hand Out Bottled Water", de: "Sich entschuldigen und Flaschenwasser verteilen" },
+        effects: { budget: -70, happiness: +8, cleanliness: -7 },
+        outcome: {
+          what: { tr: "Özür ve bedava su ortalığı yatıştırdı. Boş şişeler çöp kutularından taştı.", en: "The apology and the free water calmed things down. Empty bottles spilled out of the bins.", de: "Die Entschuldigung und das kostenlose Wasser beruhigten die Lage. Aus den Mülleimern quollen leere Flaschen." },
+          why: { tr: "Sudaki plastiğe karşı plastik şişe dağıttınız. Musluktan akan su ise hiç değişmedi.", en: "You answered plastic in the water with plastic bottles. What comes out of the tap has not changed at all.", de: "Auf Plastik im Wasser haben Sie mit Plastikflaschen geantwortet. Am Leitungswasser hat sich nichts geändert." }
+        }
+      },
+      {
+        text: { tr: "Araştırmanın Güvenilmez Olduğunu Söyle", en: "Call the Study Unreliable", de: "Die Studie für unseriös erklären" },
+        effects: { budget: 0, happiness: -16, cleanliness: -6 },
+        outcome: {
+          what: { tr: "İki gün boyunca konuşulan buydu. Sonra başka bir üniversite testi tekrarladı ve aynı sonucu buldu.", en: "For two days that was the story. Then another university repeated the test and found the same thing.", de: "Zwei Tage lang war das die Nachricht. Dann wiederholte eine andere Universität den Test und fand dasselbe." },
+          why: { tr: "ABD’nin Flint kentinde valilik, halkın aylarca süren şikâyetlerine rağmen kendi kurumlarından gelen yanlış bilgiye dayandı. Ancak sudaki kurşun resmen kabul edilince yön değiştirdi.", en: "In Flint, in the US, the governor’s office went on relying on wrong information from its own agencies despite months of complaints from residents. It changed course only when the lead in the water was finally acknowledged.", de: "In Flint in den USA verließ sich das Büro des Gouverneurs trotz monatelanger Beschwerden auf falsche Angaben der eigenen Behörden. Den Kurs änderte es erst, als das Blei im Wasser endlich eingeräumt wurde." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'green-jobs-poached',
+    follows: { eventId: 'green-jobs-training', choices: [0], afterDays: 6 },
+    title: { tr: "Mezunlara Başka Yerden Teklif Var", en: "The Graduates Have Other Offers", de: "Angebote von anderswo" },
+    description: { tr: "Parasını verdiğiniz yeşil iş programı ilk mezunlarını verdi. Başka bölgelerden şirketler onları daha yüksek maaşla çağırıyor.", en: "The green jobs programme you funded has its first graduates. Companies in other regions are already calling them with better pay.", de: "Ihr Programm für grüne Berufe hat die ersten Absolventinnen und Absolventen. Firmen aus anderen Regionen rufen schon mit höheren Löhnen an." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['energy'] },
+    sources: [
+      { label: "Uluslararası Enerji Ajansı: Dünya Enerji İstihdamı 2025", url: 'https://www.iea.org/reports/world-energy-employment-2025/executive-summary', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Kamu Çatılarını Onlara Ver", en: "Give Them the Public Roofs", de: "Ihnen die öffentlichen Dächer geben" },
+        effects: { budget: -40, happiness: +6, cleanliness: +7 },
+        outcome: {
+          what: { tr: "Okulların çatısına panelleri mahallenin gençleri taktı. En ucuz teklif bu değildi.", en: "Young people from the neighbourhood fitted the panels on the schools. It was not the cheapest bid.", de: "Junge Leute aus dem Viertel montierten die Module auf den Schulen. Das günstigste Angebot war es nicht." },
+          why: { tr: "Uluslararası Enerji Ajansı’nın anketinde şirketlerin yaklaşık yüzde 60’ı işçi sıkıntısı bildirdi, yani eğitimli insan her yerde aranıyor. Eğitim beceri kazandırır, kalmak için ise iş gerekir.", en: "In a survey by the International Energy Agency, around 60 percent of companies reported labour shortages, so trained people are wanted everywhere. Training gives people skills. To stay, they need work.", de: "In einer Umfrage der Internationalen Energieagentur meldeten rund 60 Prozent der Firmen Arbeitskräftemangel, Fachleute sind also überall gefragt. Eine Ausbildung schafft Können. Zum Bleiben braucht es Arbeit." }
+        }
+      },
+      {
+        text: { tr: "İki Yıl Kalma Şartı Koy", en: "Make Them Stay for Two Years", de: "Zwei Jahre Bleibepflicht" },
+        effects: { budget: +20, happiness: -11, cleanliness: +5 },
+        outcome: {
+          what: { tr: "Çoğu imzaladı ve kaldı, gönüllü olanı azdı. Bir sonraki kursa daha az kişi başvurdu.", en: "Most of them signed and stayed, few of them gladly. Fewer people applied for the next course.", de: "Die meisten unterschrieben und blieben, gern taten es wenige. Für den nächsten Kurs bewarben sich weniger." },
+          why: { tr: "Sözleşme insanı tutar ama ikna etmez. Kursa gelmenin bedeli artınca gelen azalır.", en: "A contract holds people, it does not win them over. When joining costs more, fewer people join.", de: "Ein Vertrag hält Menschen fest, überzeugt sie aber nicht. Wenn die Teilnahme mehr kostet, nehmen weniger teil." }
+        }
+      },
+      {
+        text: { tr: "Gitsinler, Yeni Sınıf Aç", en: "Let Them Go and Train the Next Class", de: "Gehen lassen und neu ausbilden" },
+        effects: { budget: -25, happiness: +9, cleanliness: -3 },
+        outcome: {
+          what: { tr: "Uğurlama güzel geçti, yeni sınıf da hemen doldu. Buradaki çatılar ise hâlâ bekliyor.", en: "The send-off was warm, and the next class filled up at once. The roofs here are still waiting.", de: "Der Abschied war herzlich, und der nächste Kurs war sofort voll. Die Dächer hier warten noch immer." },
+          why: { tr: "Başka yere takılan panel de havayı temizler. Ama eğitimin parasını bu bölge verdi, ilk faydasını başkası gördü.", en: "A panel fitted somewhere else cleans the air too. But this region paid for the training, and another one got the first benefit.", de: "Auch ein Modul, das anderswo montiert wird, hilft der Luft. Bezahlt hat die Ausbildung aber diese Region, und den ersten Nutzen hat eine andere." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'green-jobs-smoking-roof',
+    follows: { eventId: 'green-jobs-training', choices: [1], afterDays: 5 },
+    title: { tr: "Okulun Çatısından Duman", en: "Smoke from the School Roof", de: "Rauch vom Schuldach" },
+    description: { tr: "Yeşil iş eğitimini şirketlere bıraktınız. Acele eden bir şirket çatıya eğitimsiz işçi çıkardı. Bugün okulun çatısındaki panellerden duman yükseldi.", en: "You left green jobs training to the companies. One of them was in a hurry and sent untrained workers up on the roof. Today, smoke rose from the panels on the school.", de: "Sie haben die Ausbildung für grüne Berufe den Firmen überlassen. Eine hatte es eilig und schickte ungelernte Kräfte aufs Dach. Heute stieg Rauch von den Modulen auf der Schule auf." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['energy', 'hazard'] },
+    sources: [
+      { label: "Solar Power Portal: güneş paneli yangınlarında montaj hatası (BRE raporu)", url: 'https://www.solarpowerportal.co.uk/solar-pv/solar-pv-fires-predominantly-caused-by-installer-error-government-report-concludes', status: 'partly-verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Bütün Çatıları Denetle", en: "Inspect Every Roof", de: "Alle Dächer prüfen" },
+        effects: { budget: -70, happiness: -5, cleanliness: +9 },
+        outcome: {
+          what: { tr: "Denetçiler başka çatılarda da gevşek bağlantı buldu. Onarılana kadar paneller kapalı kaldı.", en: "The inspectors found loose connections on other roofs too. The panels stayed off until they were repaired.", de: "Die Prüfer fanden auch auf anderen Dächern lose Anschlüsse. Bis zur Reparatur blieben die Module abgeschaltet." },
+          why: { tr: "Birleşik Krallık hükümeti için incelenen güneş paneli yangınlarının yüzde 36’sı montaj hatasına, yüzde 12’si ürün hatasına bağlandı. Yaklaşık yarısında ise tek bir neden bulunamadı.", en: "Of the solar fires examined for the UK government, 36 percent were put down to faulty installation and 12 percent to faulty products. For almost half, no single cause could be found.", de: "Von den Solarbränden, die für die britische Regierung untersucht wurden, gingen 36 Prozent auf Montagefehler und 12 Prozent auf fehlerhafte Produkte zurück. Bei fast der Hälfte fand sich keine eindeutige Ursache." }
+        }
+      },
+      {
+        text: { tr: "Eğitimi Şimdi Kamu Versin", en: "Fund the Training After All", de: "Die Ausbildung doch bezahlen" },
+        effects: { budget: -95, happiness: +9, cleanliness: +5 },
+        outcome: {
+          what: { tr: "Kurs açıldı ve aynı gün doldu. Öğrencilerin ilk ödevi okulun çatısı oldu.", en: "The course opened and filled up the same day. The first assignment was the school roof.", de: "Der Kurs startete und war am selben Tag voll. Die erste Übungsaufgabe war das Schuldach." },
+          why: { tr: "Eğitimin parasını bir şirket verir, faydasını hepsi görür. Bu yüzden her biri ötekini bekler ve iş kamuya kalır.", en: "One company pays for training and all of them benefit. So each waits for the others, and the task falls to the public.", de: "Eine Firma bezahlt die Ausbildung, alle profitieren davon. Deshalb wartet jede auf die andere, und die Aufgabe bleibt bei der öffentlichen Hand." }
+        }
+      },
+      {
+        text: { tr: "Çatı Panellerini Yasakla", en: "Ban Panels on Roofs", de: "Module auf Dächern verbieten" },
+        effects: { budget: 0, happiness: -6, cleanliness: -11 },
+        outcome: {
+          what: { tr: "O günden sonra hiçbir çatıdan duman çıkmadı. Elektrik yeniden eski santralden gelmeye başladı.", en: "No roof has smoked since that day. The power came from the old plant again.", de: "Seitdem rauchte kein Dach mehr. Der Strom kam wieder aus dem alten Kraftwerk." },
+          why: { tr: "Sorun panelde değil, nasıl takıldığındaydı. Yasak, dumanı çatıdan alıp santralin bacasına taşıdı.", en: "The problem was not the panel but the way it was fitted. The ban moved the smoke from the roof to the chimney of the power plant.", de: "Das Problem war nicht das Modul, sondern die Montage. Das Verbot hat den Rauch vom Dach in den Schornstein des Kraftwerks verlegt." }
+        }
+      }
+    ]
+  },
+
+  // --- Sonuçlar: kooperatif büyüyünce, bir proje açılınca, Kara Holding büyüyünce ---
+  {
+    id: 'coop-compost-depot',
+    requiresCoop: 2,
+    title: { tr: "Kooperatif Eski Depoyu İstiyor", en: "The Co-op Wants the Old Depot", de: "Die Genossenschaft will das alte Depot" },
+    description: { tr: "Temiz seçimlerinizle büyüyen Yeşil Kooperatif, kasabanın yemek atığını komposta çevirmek için boş depoyu istiyor. Aynı arsaya bir market zinciri de para öneriyor.", en: "The Green Co-op has grown with your clean choices. It wants the empty depot to turn the town’s food waste into compost. A supermarket chain is offering money for the same plot.", de: "Die Grüne Genossenschaft ist mit Ihren sauberen Entscheidungen gewachsen. Sie will im leeren Depot aus Essensresten Kompost machen. Für dasselbe Grundstück bietet eine Supermarktkette Geld." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['waste', 'soil'] },
+    sources: [
+      { label: "UNEP: dünya günde 1 milyardan fazla öğünü çöpe atıyor (2024)", url: 'https://www.unep.org/en/news-and-stories/press-release/world-squanders-over-1-billion-meals-day-un-report', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Depoyu Kooperatife Ver", en: "Give It to the Co-op", de: "Das Depot der Genossenschaft geben" },
+        effects: { budget: -30, happiness: -4, cleanliness: +11 },
+        outcome: {
+          what: { tr: "İlk haftalarda koku yüzünden şikâyet geldi, sonra düzen oturdu. Mahalle bahçeleri artık kendi toprağını alıyor.", en: "There were complaints about the smell in the first weeks, then things settled down. The allotments now get their own soil.", de: "In den ersten Wochen gab es Beschwerden über den Geruch, dann lief es. Die Kleingärten bekommen jetzt eigene Erde." },
+          why: { tr: "BM Çevre Programı’na göre gıda kaybı ve israfı, küresel sera gazı salımının yüzde 8 ile 10’unu oluşturuyor. Kompost israfı geri almaz ama yemek artığındaki besini toprağa döndürür.", en: "According to the UN Environment Programme, food loss and waste cause 8 to 10 percent of global greenhouse gas emissions. Compost does not undo the waste, but it returns the nutrients in the scraps to the soil.", de: "Laut UN-Umweltprogramm verursachen Lebensmittelverluste und -abfälle 8 bis 10 Prozent der weltweiten Treibhausgase. Kompost macht die Verschwendung nicht rückgängig, bringt aber die Nährstoffe in den Boden zurück." }
+        }
+      },
+      {
+        text: { tr: "Arsayı İkiye Böl", en: "Split the Plot", de: "Das Grundstück teilen" },
+        effects: { budget: +20, happiness: +6, cleanliness: +3 },
+        outcome: {
+          what: { tr: "Market de kompost alanı da açıldı, ikisi de dar geldi. Kooperatif artıkların yarısını alabiliyor.", en: "Both the shop and the compost yard opened, and both are short of space. The co-op can take half of the scraps.", de: "Supermarkt und Kompostplatz eröffneten, und beiden fehlt Platz. Die Genossenschaft kann die Hälfte der Reste annehmen." },
+          why: { tr: "Uzlaşma iki tarafı da biraz memnun eder. Ama yemek artığının miktarı arsanın boyuna göre azalmaz.", en: "A compromise makes both sides a little happy. But the amount of food scraps does not shrink to fit the plot.", de: "Ein Kompromiss macht beide Seiten ein wenig zufrieden. Die Menge der Essensreste richtet sich aber nicht nach der Größe des Grundstücks." }
+        }
+      },
+      {
+        text: { tr: "Zincire Sat", en: "Sell It to the Chain", de: "An die Kette verkaufen" },
+        effects: { budget: +35, happiness: -7, cleanliness: -6 },
+        outcome: {
+          what: { tr: "Para kasaya girdi, market açıldı. Kooperatif kompostu bahçelerde sürdürmeye çalıştı ve yarıda bıraktı.", en: "The money came in and the shop opened. The co-op tried to go on composting in back gardens and gave up halfway.", de: "Das Geld kam, der Supermarkt öffnete. Die Genossenschaft versuchte es in Hinterhöfen weiter und gab auf halbem Weg auf." },
+          why: { tr: "Gönüllü emek bedavadır ama yere ihtiyacı vardır. Yeri satınca o emeği de kaybedersiniz.", en: "Volunteer work is free, but it needs a place. Sell the place and you lose the work as well.", de: "Ehrenamtliche Arbeit kostet nichts, braucht aber einen Ort. Wer den Ort verkauft, verliert auch die Arbeit." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'coop-shared-sun',
+    requiresCoop: 3,
+    title: { tr: "Komşular da Ortak Olmak İstiyor", en: "The Neighbours Want a Share", de: "Die Nachbarn wollen mitmachen" },
+    description: { tr: "Temiz seçimlerinizle büyüyen Yeşil Kooperatif’in okul çatısındaki panelleri, okulun ihtiyacından fazlasını üretiyor. Komşular ortak olup bu elektriği kullanmak istiyor. Dağıtım şirketi karşı çıkıyor.", en: "The Green Co-op has grown with your clean choices, and its panels on the school roof make more power than the school needs. The neighbours want to buy in and use it. The grid company objects.", de: "Die Grüne Genossenschaft ist mit Ihren sauberen Entscheidungen gewachsen. Ihre Module auf dem Schuldach liefern mehr Strom, als die Schule braucht. Die Nachbarn wollen einsteigen und ihn nutzen. Der Netzbetreiber ist dagegen." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['energy'] },
+    sources: [
+      { label: "Avrupa Komisyonu: enerji toplulukları", url: 'https://energy.ec.europa.eu/topics/markets-and-consumers/energy-consumers-and-prosumers/energy-communities_en', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Komşular Ortak Olsun", en: "Let the Neighbours Buy In", de: "Die Nachbarn beteiligen" },
+        effects: { budget: -35, happiness: +8, cleanliness: +6 },
+        outcome: {
+          what: { tr: "İmzalar spor salonunda atıldı. İlk fatura kısaldı, ilk toplantı uzadı.", en: "They signed up in the school gym. The first bill was smaller, and the first meeting was longer.", de: "Unterschrieben wurde in der Turnhalle. Die erste Rechnung fiel kleiner aus, die erste Versammlung länger." },
+          why: { tr: "Avrupa Birliği buna enerji topluluğu diyor: insanlar enerjiyi birlikte üretip paylaşıyor. Avrupa Komisyonu’na göre bu, faturaları düşürebilir, yerel iş yaratabilir ve yenilenebilir enerjiye desteği artırabilir.", en: "The European Union calls this an energy community: people produce and share energy together. According to the European Commission it can lower bills, create local jobs and increase support for renewable energy.", de: "Die Europäische Union nennt das eine Energiegemeinschaft: Menschen erzeugen und teilen Energie gemeinsam. Laut EU-Kommission kann das Rechnungen senken, Arbeitsplätze vor Ort schaffen und die Zustimmung zu Ökostrom erhöhen." }
+        }
+      },
+      {
+        text: { tr: "Dağıtım Şirketi İşletsin", en: "Let the Grid Company Run It", de: "Den Netzbetreiber machen lassen" },
+        effects: { budget: +25, happiness: -5, cleanliness: +7 },
+        outcome: {
+          what: { tr: "Sistem sessizce ve düzenli çalışıyor. Kazanç artık başka bir defterde yazıyor.", en: "The system runs quietly and reliably. The income now stands in somebody else’s books.", de: "Die Anlage läuft leise und zuverlässig. Die Einnahmen stehen jetzt in fremden Büchern." },
+          why: { tr: "Aynı panel aynı elektriği üretir, hava için fark etmez. Fark, gelirin kime kaldığında ve kimin karar verdiğindedir.", en: "The same panel makes the same power, so the air does not care. What differs is who keeps the income and who decides.", de: "Dasselbe Modul liefert denselben Strom, für die Luft ist das gleich. Der Unterschied liegt darin, wer verdient und wer entscheidet." }
+        }
+      },
+      {
+        text: { tr: "Yalnız Okul Kullansın", en: "Keep It for the School", de: "Nur für die Schule" },
+        effects: { budget: 0, happiness: +1, cleanliness: -4 },
+        outcome: {
+          what: { tr: "Okulun ışıkları bedava yanıyor. Tatilde ve öğlen üretilen fazlası kullanılmadan kalıyor.", en: "The school’s lights burn for free. The surplus at noon and in the holidays goes unused.", de: "In der Schule brennt das Licht umsonst. Der Überschuss am Mittag und in den Ferien bleibt ungenutzt." },
+          why: { tr: "Paylaşılmayan güneş elektriği birikmez, o an kullanılmazsa kaybolur. Mahalle de o saatte eski santralin elektriğini kullanır.", en: "Solar power that is not shared does not pile up. If nobody uses it at that moment, it is lost, and the neighbourhood runs on the old power plant instead.", de: "Solarstrom, der nicht geteilt wird, sammelt sich nicht an. Nutzt ihn in dem Moment niemand, ist er verloren, und das Viertel läuft mit dem alten Kraftwerk." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'coop-repair-evenings',
+    requiresCoop: 4,
+    title: { tr: "Tamir Akşamlarına Yetişilemiyor", en: "The Repair Evenings Are Overrun", de: "Der Reparaturabend platzt aus allen Nähten" },
+    description: { tr: "Yeşil Kooperatif’i temiz seçimleriniz büyüttü, şimdi tamir akşamlarında kuyruk kapıya taşıyor. Birkaç gönüllü herkese yetişmeye çalışıyor, yedek parça da zor bulunuyor.", en: "Your clean choices made the Green Co-op grow, and now the queue at its repair evenings reaches out of the door. A handful of volunteers are trying to serve everyone, and spare parts are hard to find.", de: "Ihre sauberen Entscheidungen haben die Grüne Genossenschaft wachsen lassen, und jetzt reicht die Schlange beim Reparaturabend bis vor die Tür. Eine Handvoll Freiwilliger kommt kaum hinterher, und Ersatzteile sind schwer zu finden." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['waste'] },
+    sources: [
+      { label: "Avrupa Komisyonu: tamir hakkı önerisi (2023)", url: 'https://malta.representation.ec.europa.eu/news/right-repair-commission-introduces-new-consumer-rights-easy-and-attractive-repairs-2023-03-22_sk', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Gönüllülere Maaş Bağla", en: "Pay the Volunteers", de: "Die Freiwilligen bezahlen" },
+        effects: { budget: -40, happiness: +8, cleanliness: +7 },
+        outcome: {
+          what: { tr: "Atölye artık her gün açık ve kuyruk eridi. Maaşlar her ay bütçeden çıkıyor.", en: "The workshop is now open every day, and the queue has gone. The wages come out of the budget every month.", de: "Die Werkstatt ist jetzt täglich offen, die Schlange ist weg. Die Löhne kommen jeden Monat aus der Kasse." },
+          why: { tr: "Avrupa Komisyonu, tamir edilebilecek ürünlerin erkenden atılmasının AB’de yılda 35 milyon ton atık çıkardığını ve tüketiciye yaklaşık 12 milyar avroya mal olduğunu hesaplıyor. Tamir edilen her tost makinesi, üretilmesi gerekmeyen bir tane demektir.", en: "The European Commission estimates that throwing away repairable products too early creates 35 million tonnes of waste a year in the EU and costs consumers almost 12 billion euros. Every toaster that is repaired is one that does not have to be built.", de: "Die EU-Kommission schätzt, dass zu früh weggeworfene, reparierbare Produkte in der EU jährlich 35 Millionen Tonnen Abfall verursachen und Verbraucher fast 12 Milliarden Euro kosten. Jeder reparierte Toaster ist einer, der nicht gebaut werden muss." }
+        }
+      },
+      {
+        text: { tr: "Satıcılara Yedek Parça Zorunluluğu Getir", en: "Make Sellers Supply Spare Parts", de: "Händler zu Ersatzteilen verpflichten" },
+        effects: { budget: -10, happiness: -7, cleanliness: +10 },
+        outcome: {
+          what: { tr: "Dükkânlar yaygın modellerin parçasını bulundurmaya başladı. Fiyatlar biraz arttı, tamirler kısaldı.", en: "Shops began to stock parts for the common models. Prices went up a little, and repairs got quicker.", de: "Die Läden führten nun Teile für gängige Modelle. Die Preise stiegen etwas, die Reparaturen gingen schneller." },
+          why: { tr: "Tamir çoğu kez bulunamayan küçük bir parça yüzünden yarım kalır. Parçayı en kolay, cihazı satan sağlar.", en: "Many repairs fail because of one small part that cannot be found. The one who sells the device can supply it most easily.", de: "Viele Reparaturen scheitern an einem kleinen Teil, das nicht zu finden ist. Am leichtesten kann es der liefern, der das Gerät verkauft." }
+        }
+      },
+      {
+        text: { tr: "Atölyeyi Kapat, Dinlensinler", en: "Close It and Let Them Rest", de: "Schließen und sie ausruhen lassen" },
+        effects: { budget: +20, happiness: -8, cleanliness: -7 },
+        outcome: {
+          what: { tr: "Gönüllüler akşamlarına kavuştu. Kuyruktaki tost makineleri çöpe gitti.", en: "The volunteers got their evenings back. The toasters in the queue went into the rubbish.", de: "Die Freiwilligen hatten ihre Abende zurück. Die Toaster aus der Schlange landeten im Müll." },
+          why: { tr: "Gönüllü iş çok şey taşır ama bir yere kadar. Desteklenmeyince biter, atık da eski yerine döner.", en: "Volunteer work carries a great deal, but only up to a point. Without support it ends, and the waste goes back to where it was.", de: "Ehrenamt trägt viel, aber nur bis zu einem gewissen Punkt. Ohne Unterstützung endet es, und der Abfall ist wieder da." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'recycling-battery-fire',
+    followsProject: { projectId: 'recycle-plant', afterDays: 4 },
+    title: { tr: "Ayrıştırma Hattında Yangın", en: "Fire on the Sorting Line", de: "Feuer in der Sortieranlage" },
+    description: { tr: "Açtığınız geri dönüşüm tesisinde gece yangın çıktı. İtfaiye nedenini buldu: geri dönüşüm kutusuna atılmış bir telefon bataryası.", en: "There was a fire in the night at the recycling plant you opened. The fire brigade found the cause: a phone battery that someone had thrown into the recycling bin.", de: "In der Recyclinganlage, die Sie eröffnet haben, brannte es in der Nacht. Die Feuerwehr fand die Ursache: einen Handyakku, den jemand in die Wertstofftonne geworfen hatte." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['waste', 'hazard'] },
+    sources: [
+      { label: "Material Focus: atık sisteminde yılda 1.200 batarya yangını (2024)", url: 'https://materialfocus.org.uk/?p=23757', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Her Dükkâna Batarya Kutusu Koy", en: "Put Battery Boxes in Every Shop", de: "Akkuboxen in jedem Laden aufstellen" },
+        effects: { budget: -30, happiness: +2, cleanliness: +9 },
+        outcome: {
+          what: { tr: "Kutular birkaç günde doldu. Banda yine de ara sıra batarya düşüyor.", en: "The boxes filled up within days. A battery still ends up on the belt now and then.", de: "Die Boxen waren nach wenigen Tagen voll. Ab und zu landet trotzdem noch ein Akku auf dem Band." },
+          why: { tr: "Lityum bataryalar çöp kamyonunda ya da bantta ezilince alev alabilir. Birleşik Krallık’ta bir yılda çöp kamyonlarında ve atık sahalarında 1.200’den fazla batarya yangını sayıldı, 2022’ye göre yüzde 71 artış.", en: "Lithium batteries can catch fire when they are crushed in a bin lorry or on a sorting line. In the UK, more than 1,200 battery fires were counted in bin lorries and waste sites in one year, 71 percent more than in 2022.", de: "Lithium-Akkus können Feuer fangen, wenn sie im Müllwagen oder auf dem Band zerquetscht werden. In Großbritannien zählte man in einem Jahr mehr als 1.200 Akkubrände in Müllwagen und Abfallanlagen, 71 Prozent mehr als 2022." }
+        }
+      },
+      {
+        text: { tr: "Hatta Isı Kamerası Tak", en: "Fit Heat Cameras on the Line", de: "Wärmekameras am Band einbauen" },
+        effects: { budget: -50, happiness: +7, cleanliness: +5 },
+        outcome: {
+          what: { tr: "Kızışan bataryalar artık alev almadan ayıklanıyor. Bant daha sık duruyor, işçiler ise daha rahat.", en: "Batteries that heat up are now picked out before they burn. The belt stops more often, but the workers feel safer.", de: "Heiß werdende Akkus werden jetzt vor dem Brand aussortiert. Das Band steht öfter still, dafür fühlen sich die Beschäftigten sicherer." },
+          why: { tr: "Kamera tehlikeyi erken görür ama bataryayı kutudan uzak tutmaz. En ucuz yangın, hiç başlamayandır ve o evde, ayırırken önlenir.", en: "A camera sees the danger early, but it does not keep batteries out of the bin. The cheapest fire is the one that never starts, and that is prevented at home, when people sort their waste.", de: "Eine Kamera erkennt die Gefahr früh, hält Akkus aber nicht aus der Tonne fern. Am billigsten ist das Feuer, das nie entsteht, und das verhindert man zu Hause beim Trennen." }
+        }
+      },
+      {
+        text: { tr: "Küçük Parçaları Artık Alma", en: "Stop Accepting Small Items", de: "Kleinteile nicht mehr annehmen" },
+        effects: { budget: +20, happiness: -5, cleanliness: -10 },
+        outcome: {
+          what: { tr: "Hat bir daha yanmadı. Kabul edilmeyen her şey, bataryalarla birlikte çöplüğe gidiyor.", en: "The line has not burned again. Everything it turns away goes to landfill, batteries included.", de: "Die Anlage brannte nicht wieder. Alles, was sie ablehnt, geht samt Akkus auf die Deponie." },
+          why: { tr: "Tehlikeli parçayı geri çevirmek onu yok etmez. Yalnızca kameranın ve itfaiyenin olmadığı bir yere gönderir.", en: "Turning a dangerous item away does not make it disappear. It only sends it to a place with no cameras and no fire crew.", de: "Ein gefährliches Teil abzulehnen lässt es nicht verschwinden. Es landet nur dort, wo keine Kamera und keine Feuerwehr ist." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'park-rising-rents',
+    followsProject: { projectId: 'public-park', afterDays: 5 },
+    title: { tr: "Parkın Çevresinde Kiralar Artıyor", en: "Rents Are Rising Around the Park", de: "Rund um den Park steigen die Mieten" },
+    description: { tr: "Yaptığınız şehir parkı her akşam dolu. Ev sahipleri de bunu fark etti: çevredeki kiralar artıyor, eski kiracılar taşınmaya başladı.", en: "The city park you built is full every evening. The landlords have noticed too: rents around it are going up, and long-time tenants have begun to move out.", de: "Der Stadtpark, den Sie gebaut haben, ist jeden Abend voll. Das haben auch die Vermieter bemerkt: Ringsum steigen die Mieten, und langjährige Mieter ziehen weg." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['landuse'] },
+    sources: [
+      { label: "Nature Communications: Avrupa ve Kuzey Amerika’da yeşil soylulaştırma (2022)", url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9250502', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Kiralara Sınır Koy", en: "Cap the Rents", de: "Die Mieten deckeln" },
+        effects: { budget: -30, happiness: +9, cleanliness: 0 },
+        outcome: {
+          what: { tr: "Kiracılar yerinde kaldı ve parkta bir şenlik yaptı. Ev sahipleri tadilatları erteledi.", en: "The tenants stayed and held a party in the park. The landlords put off their renovations.", de: "Die Mieter blieben und feierten ein Fest im Park. Die Vermieter verschoben ihre Renovierungen." },
+          why: { tr: "28 şehri inceleyen bir araştırma, 17’sinde 1990’lar ve 2000’lerdeki yeşillendirme ile soylulaştırma arasında en az on yıl süren bir bağ buldu. Araştırmacılar parkın yanına kiracıyı koruyan politikalar da öneriyor.", en: "A study of 28 cities found that in 17 of them, greening in the 1990s and 2000s was linked to gentrification for at least a decade. The researchers call for policies that protect residents to go with the parks.", de: "Eine Studie zu 28 Städten fand in 17 davon für mindestens ein Jahrzehnt einen Zusammenhang zwischen Begrünung in den 1990ern und 2000ern und Verdrängung. Die Forschenden fordern, neben den Parks auch die Bewohner zu schützen." }
+        }
+      },
+      {
+        text: { tr: "Her Mahalleye Küçük Park Yap", en: "Build Small Parks Everywhere", de: "Kleine Parks in allen Vierteln" },
+        effects: { budget: -60, happiness: +3, cleanliness: +11 },
+        outcome: {
+          what: { tr: "Boş arsalar birer birer yeşillendi. Parkın çevresindeki kiralar hemen düşmedi ama artış yavaşladı.", en: "Empty plots turned green one by one. Rents around the big park did not fall at once, but they rose more slowly.", de: "Eine Brache nach der anderen wurde grün. Die Mieten am großen Park sanken nicht sofort, stiegen aber langsamer." },
+          why: { tr: "Yeşil az bulunduğunda, yanında oturmak ayrıcalık olur ve fiyatı artar. Her sokakta varsa hiçbir sokak özel değildir.", en: "When green space is rare, living next to it is a privilege, and the price goes up. When every street has some, no street is special.", de: "Ist Grün selten, wird das Wohnen daneben zum Vorrecht, und der Preis steigt. Gibt es überall welches, ist keine Straße mehr besonders." }
+        }
+      },
+      {
+        text: { tr: "Piyasaya Bırak", en: "Leave It to the Market", de: "Dem Markt überlassen" },
+        effects: { budget: +40, happiness: -13, cleanliness: 0 },
+        outcome: {
+          what: { tr: "Yeni gelenler daha çok vergi ödedi. Parkı isteyen ailelerin çoğu artık ona otobüsle geliyor.", en: "The newcomers paid more tax. Many of the families who had asked for the park now come to it by bus.", de: "Die Neuen zahlten mehr Steuern. Viele der Familien, die sich den Park gewünscht hatten, kommen jetzt mit dem Bus." },
+          why: { tr: "Park herkes için yapıldı ama yanında kimin yaşayabileceğine fiyat karar verdi. Çevreyi iyileştirmek, kimin yararlanacağını kendiliğinden çözmez.", en: "The park was built for everyone, but the price decided who can live next to it. Improving the environment does not by itself settle who gets to enjoy it.", de: "Der Park war für alle gedacht, doch der Preis entschied, wer daneben wohnen kann. Eine bessere Umwelt klärt nicht von selbst, wer etwas davon hat." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'solar-farm-weeds',
+    followsProject: { projectId: 'solar-farm', afterDays: 4 },
+    title: { tr: "Panellerin Arasında Ot Bitti", en: "Weeds Between the Panels", de: "Wildwuchs zwischen den Modulen" },
+    description: { tr: "Kurduğunuz güneş santralinde sıraların arasını ot bürüdü, alt paneller gölgede kalıyor. İşletmeci ilaçlamak istiyor, bir arıcının ise başka bir fikri var.", en: "Weeds have grown between the rows of the solar plant you built, and the lower panels are in shade. The operator wants to spray them. A beekeeper has another idea.", de: "Zwischen den Reihen Ihres Solarkraftwerks wuchert es, und die unteren Module liegen im Schatten. Der Betreiber will spritzen. Eine Imkerei hat eine andere Idee." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['biodiversity', 'energy'] },
+    sources: [
+      { label: "Argonne Ulusal Laboratuvarı: güneş santrallerinde yerli bitkiler ve böcekler", url: 'https://www.anl.gov/node/423596/', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Yerli Çiçek ve Ot Ek", en: "Sow Native Flowers and Grasses", de: "Heimische Blumen und Gräser säen" },
+        effects: { budget: -35, happiness: +2, cleanliness: +11 },
+        outcome: {
+          what: { tr: "İlk yıl çıplak görünen sıralar sonra çiçek açtı. Arıcı kovanlarını çitin yanına taşıdı.", en: "The rows looked bare at first, then they came into flower. The beekeeper moved the hives up to the fence.", de: "Erst sahen die Reihen kahl aus, dann blühten sie. Die Bienenstöcke stehen jetzt direkt am Zaun." },
+          why: { tr: "ABD’de 2018’de yerli ot ve çiçek ekilen iki güneş santralinde araştırmacılar sonraki yıllarda böcek sayısının üçe, yerli arıların yirmiye katlandığını gördü. Aynı arazi hem elektrik hem yaşam alanı oldu.", en: "At two solar sites in the US sown with native grasses and flowers in 2018, researchers saw insect numbers triple over the following years and native bees increase twentyfold. The same land gave both power and habitat.", de: "An zwei Solaranlagen in den USA, wo 2018 heimische Gräser und Blumen gesät wurden, verdreifachte sich in den Folgejahren die Zahl der Insekten, die der Wildbienen stieg auf das Zwanzigfache. Dasselbe Land lieferte Strom und Lebensraum." }
+        }
+      },
+      {
+        text: { tr: "Koyun Otlat", en: "Let Sheep Graze", de: "Schafe weiden lassen" },
+        effects: { budget: -20, happiness: +7, cleanliness: +4 },
+        outcome: {
+          what: { tr: "Koyunlar otu kısa tuttu, çoban da gölgeyi sevdi. Bir kabloyu kemirdikleri gün üretim durdu.", en: "The sheep kept the grass short, and the shepherd liked the shade. On the day they chewed through a cable, production stopped.", de: "Die Schafe hielten das Gras kurz, und im Schatten ließ es sich gut hüten. An dem Tag, als sie ein Kabel durchbissen, stand die Anlage still." },
+          why: { tr: "Otu makine ya da ilaç yerine hayvan biçer, arazi hem elektrik hem hayvancılık için kullanılır. Ama sürekli otlanan yerde çiçek açmaya fırsat bulamaz.", en: "Animals do the work of a mower or a chemical, and the land serves both power and farming. But where sheep graze all the time, flowers rarely get a chance to bloom.", de: "Tiere ersetzen Mäher und Chemie, und die Fläche dient Strom und Landwirtschaft. Wo aber ständig geweidet wird, kommen Blumen kaum zum Blühen." }
+        }
+      },
+      {
+        text: { tr: "İlaçla", en: "Spray Weedkiller", de: "Unkrautvernichter spritzen" },
+        effects: { budget: 0, happiness: -4, cleanliness: -12 },
+        outcome: {
+          what: { tr: "Sıraların arası birkaç günde bomboş kaldı. Arıcı kovanlarını toplayıp gitti.", en: "Within days the ground between the rows was bare. The beekeeper packed up the hives and left.", de: "Nach wenigen Tagen war der Boden zwischen den Reihen kahl. Die Bienenstöcke wurden abgeholt." },
+          why: { tr: "İlaç otla birlikte böceğin yiyeceğini de yok eder. Temiz enerji üreten arazi, kirli bir bakımla boş bir alana dönebilir.", en: "Weedkiller removes the insects’ food together with the weeds. Land that makes clean power can end up empty of life if it is looked after the wrong way.", de: "Das Mittel vernichtet mit dem Unkraut auch die Nahrung der Insekten. Land, das sauberen Strom liefert, kann durch falsche Pflege leer werden." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'eco-park-night-lights',
+    followsProject: { projectId: 'eco-park', afterDays: 4 },
+    title: { tr: "Ekolojik Park Aydınlatılsın mı?", en: "Lights for the Eco Park?", de: "Licht für den Ökopark?" },
+    description: { tr: "İnsanlar yaptığınız ekolojik parka akşam da gelmek istiyor ve lamba talep ediyor. Parkın biyologları ise itiraz ediyor: gece böcekleri için karanlık da bir yaşam alanı.", en: "People want to use the eco park you built in the evening too, and they are asking for lamps. The park’s biologists object: for night insects, darkness is a habitat as well.", de: "Die Leute wollen den Ökopark, den Sie gebaut haben, auch abends nutzen und verlangen Lampen. Die Biologen des Parks sind dagegen: Für Nachtinsekten ist auch die Dunkelheit ein Lebensraum." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['light', 'biodiversity'] },
+    sources: [
+      { label: "Newcastle Üniversitesi: LED sokak lambaları ve tırtıllar (2021)", url: 'https://www.ncl.ac.uk/press/articles/archive/2021/08/ledstreetlights/', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Kısık, Sıcak Renkli ve Gece Yarısı Sönen Lamba", en: "Dim, Warm Lamps, Off at Midnight", de: "Gedimmte, warme Lampen bis Mitternacht" },
+        effects: { budget: -40, happiness: +4, cleanliness: +7 },
+        outcome: {
+          what: { tr: "Ana yol loş bir ışıkla aydınlandı, gece yarısı park karardı. Bazı ziyaretçiler ışığı yetersiz buldu.", en: "The main path was lit softly, and at midnight the park went dark. Some visitors found the light too weak.", de: "Der Hauptweg war sanft beleuchtet, um Mitternacht wurde der Park dunkel. Manchen Gästen war das Licht zu schwach." },
+          why: { tr: "Böceklere en çok ışığın mavi kısmı zarar verir. Kısmak, maviyi süzmek ve lambayı sınırlı saatlerde yakmak zararı azaltır, sıfırlamaz.", en: "The blue part of the light harms insects most. Dimming it, filtering out the blue and limiting the hours reduce the damage without removing it.", de: "Am schädlichsten für Insekten ist der blaue Anteil. Dimmen, Blaufilter und begrenzte Zeiten verringern den Schaden, beseitigen ihn aber nicht." }
+        }
+      },
+      {
+        text: { tr: "Bütün Parkı Aydınlat", en: "Light the Whole Park", de: "Den ganzen Park beleuchten" },
+        effects: { budget: -30, happiness: +11, cleanliness: -11 },
+        outcome: {
+          what: { tr: "Park gece yarısına kadar koşanlarla doldu. Işıklı yolun yanındaki çalılarda daha az tırtıl sayıldı.", en: "The park was full of joggers until midnight. Fewer caterpillars were counted in the bushes beside the lit path.", de: "Bis Mitternacht war der Park voller Jogger. In den Büschen am beleuchteten Weg zählte man weniger Raupen." },
+          why: { tr: "İngiltere’deki bir araştırmada LED sokak lambası altındaki çitlerde, karanlıktakilere göre yüzde 52 daha az tırtıl bulundu. Tırtıl azalınca onunla beslenen kuş da azalır.", en: "In a study in England, hedgerows under LED street lamps had 52 percent fewer caterpillars than unlit ones. Fewer caterpillars mean less food for birds.", de: "In einer Studie in England gab es in Hecken unter LED-Straßenlampen 52 Prozent weniger Raupen als in unbeleuchteten. Weniger Raupen bedeuten weniger Futter für Vögel." }
+        }
+      },
+      {
+        text: { tr: "Park Karanlık Kalsın", en: "Keep the Park Dark", de: "Den Park dunkel lassen" },
+        effects: { budget: 0, happiness: -9, cleanliness: +6 },
+        outcome: {
+          what: { tr: "Gece kelebekleri ve yarasalar parkta kaldı. Akşam yürüyenler caddeye döndü.", en: "The moths and bats kept their park. The evening walkers went back to the road.", de: "Nachtfalter und Fledermäuse behielten ihren Park. Die Abendspaziergänger gingen zurück auf die Straße." },
+          why: { tr: "Karanlık da korunması gereken bir şeydir, yalnızca görünmez. Ama doğayı koruyan karar, parkı kullanan insanın akşamını alır.", en: "Darkness is worth protecting too, it is just harder to see. But the decision that protects nature takes the evening away from the people who use the park.", de: "Auch Dunkelheit ist schützenswert, man sieht es nur nicht. Die Entscheidung für die Natur nimmt den Menschen aber den Abend im Park." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'kara-holding-green-ad',
+    requiresHolding: 1,
+    title: { tr: "Kara Holding’in Yeşil Yaprağı", en: "Kara Holding’s Green Leaf", de: "Das grüne Blatt von Kara Holding" },
+    description: { tr: "Siz paranın tarafını tuttukça Kara Holding büyüdü. Şimdi şehrin otobüslerine yeşil yapraklı bir reklam vermek istiyor: “Kara Holding, %100 doğa dostu.” İyi de ödüyor.", en: "Kara Holding has grown each time you sided with the money. Now it wants an advert with a green leaf on the town’s buses: “Kara Holding, 100% nature friendly.” It pays well.", de: "Immer wenn Sie sich für das Geld entschieden, wuchs Kara Holding. Jetzt will die Firma auf den Stadtbussen mit einem grünen Blatt werben: „Kara Holding, 100 % naturfreundlich.“ Sie zahlt gut." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['air'] },
+    sources: [
+      { label: "Avrupa Komisyonu: çevreci iddiaların %53’ü belirsiz ya da yanıltıcı", url: 'https://environment.ec.europa.eu/topics/circular-economy/green-claims_en', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Önce Kanıt İste", en: "Ask for Proof First", de: "Erst Belege verlangen" },
+        effects: { budget: -10, happiness: +1, cleanliness: +8 },
+        outcome: {
+          what: { tr: "Ağaç resimli bir broşür geldi, içinde tek bir ölçüm yoktu. Reklam hiç yayımlanmadı.", en: "A brochure with pictures of trees arrived, without a single measurement in it. The advert never ran.", de: "Es kam eine Broschüre mit Baumbildern, aber ohne einen einzigen Messwert. Die Werbung erschien nie." },
+          why: { tr: "Avrupa Komisyonu’na göre çevreci iddiaların yüzde 53’ü belirsiz, yanıltıcı ya da dayanaksız, yüzde 40’ının ise hiç kanıtı yok. “Doğa dostu” sözü ancak ardında ölçüm varsa bir şey söyler.", en: "According to the European Commission, 53 percent of green claims are vague, misleading or unfounded, and 40 percent have no supporting evidence. “Nature friendly” only means something if there is a measurement behind it.", de: "Laut EU-Kommission sind 53 Prozent der Umweltaussagen vage, irreführend oder unbegründet, und für 40 Prozent gibt es keinerlei Belege. „Naturfreundlich“ sagt nur etwas aus, wenn eine Messung dahintersteht." }
+        }
+      },
+      {
+        text: { tr: "Reklamın Yanına Gerçek Salımı Yaz", en: "Print the Real Emissions Beside It", de: "Die echten Emissionen danebenschreiben" },
+        effects: { budget: -40, happiness: +9, cleanliness: +4 },
+        outcome: {
+          what: { tr: "Otobüslerde yaprağın yanında bacanın ölçümü de göründü. İnsanlar durakta rakamı konuşmaya başladı.", en: "On the buses, the chimney’s readings appeared next to the leaf. People at the stops began to talk about the figure.", de: "Auf den Bussen standen neben dem Blatt die Messwerte des Schornsteins. An den Haltestellen sprach man über die Zahl." },
+          why: { tr: "Bir iddia ile ölçüm yan yana durunca karşılaştırma okura kalır. Şirketin reklamını yasaklamadan da gerçeği görünür kılabilirsiniz.", en: "When a claim and a measurement stand side by side, readers can compare for themselves. You can make the truth visible without banning the advert.", de: "Stehen Behauptung und Messwert nebeneinander, können alle selbst vergleichen. Man kann die Wahrheit sichtbar machen, ohne die Werbung zu verbieten." }
+        }
+      },
+      {
+        text: { tr: "Parayı Al, Yayımla", en: "Take the Money and Run It", de: "Geld nehmen und werben lassen" },
+        effects: { budget: +80, happiness: -4, cleanliness: -9 },
+        outcome: {
+          what: { tr: "Otobüsler yeşile döndü, baca dönmedi. Dumanı soranların sayısı azaldı.", en: "The buses turned green, the chimney did not. Fewer people asked about the smoke.", de: "Die Busse wurden grün, der Schornstein nicht. Nach dem Rauch fragten weniger Leute." },
+          why: { tr: "Yeşil görünmek çoğu zaman yeşil olmaktan ucuzdur. Görüntü işe yarayınca, filtreye para harcamak için sebep kalmaz.", en: "Looking green is often cheaper than being green. Once the image works, there is no reason left to spend money on a filter.", de: "Grün auszusehen ist oft billiger, als grün zu sein. Wenn das Bild wirkt, gibt es keinen Grund mehr, Geld für einen Filter auszugeben." }
+        }
+      }
+    ]
+  },
+  {
+    id: 'kara-holding-lone-inspector',
+    requiresHolding: 3,
+    title: { tr: "Bölgenin Tek Denetçisi İstifa Etti", en: "The Only Inspector Has Resigned", de: "Die einzige Kontrollkraft hat gekündigt" },
+    description: { tr: "Siz paranın tarafını tuttukça büyüyen Kara Holding, her denetimi önceden öğreniyordu. Bölgenin tek çevre denetçisi istifa etti ve mektubunu herkese açık yayımladı.", en: "Kara Holding has grown each time you sided with the money, and it always knew about inspections in advance. The region’s only environmental inspector has resigned and made the letter public.", de: "Immer wenn Sie sich für das Geld entschieden, wuchs Kara Holding, und die Firma wusste von jeder Kontrolle im Voraus. Die einzige Person, die hier Umweltkontrollen machte, hat gekündigt und ihren Brief veröffentlicht." },
+    location: { provinces: [], nationwide: true },
+    tags: { pollution: ['air', 'water'] },
+    sources: [
+      { label: "UNEP: çevre yasaları arttı, uygulama geride (2019)", url: 'https://www.unep.org/news-and-stories/press-release/dramatic-growth-laws-protect-environment-widespread-failure-enforce', status: 'verified' }
+    ],
+    choices: [
+      {
+        text: { tr: "Bağımsız Denetim Bürosu Kur", en: "Set Up an Independent Office", de: "Eine unabhängige Behörde aufbauen" },
+        effects: { budget: -100, happiness: +3, cleanliness: +13 },
+        outcome: {
+          what: { tr: "Yeni büro ilk ziyaretini haber vermeden yaptı. Kara Holding’in avukatları da aynı hafta aradı.", en: "The new office made its first visit without warning. Kara Holding’s lawyers called that same week.", de: "Die neue Behörde kam beim ersten Mal unangemeldet. In derselben Woche riefen die Anwälte von Kara Holding an." },
+          why: { tr: "BM Çevre Programı’na göre çevre yasalarının sayısı 1972’den beri 38 katına çıktı, ama uygulanmamaları en büyük sorunlardan biri. Yasa, gidip bakan kişi kadar güçlüdür.", en: "According to the UN Environment Programme, the number of environmental laws has grown 38-fold since 1972, but failure to enforce them is one of the greatest challenges. A law is only as strong as the person who goes and looks.", de: "Laut UN-Umweltprogramm hat sich die Zahl der Umweltgesetze seit 1972 verachtunddreißigfacht, doch ihre mangelnde Durchsetzung ist eines der größten Probleme. Ein Gesetz ist nur so stark wie der Mensch, der nachsieht." }
+        }
+      },
+      {
+        text: { tr: "Bütün Denetim Raporlarını Yayımla", en: "Publish Every Inspection Report", de: "Alle Prüfberichte veröffentlichen" },
+        effects: { budget: -25, happiness: +8, cleanliness: +4 },
+        outcome: {
+          what: { tr: "Raporlar internete kondu ve bir gecede okundu. Yeni denetçi gelene kadar yenisi yazılmadı.", en: "The reports went online and were read overnight. Until a new inspector came, no more were written.", de: "Die Berichte kamen ins Netz und wurden über Nacht gelesen. Bis jemand Neues kam, entstand kein weiterer." },
+          why: { tr: "Halkın görebildiği bir rapor çekmeceye konamaz. Ama eski raporu yayımlamak, bugün ne aktığını ölçmez.", en: "A report the public can read cannot be left in a drawer. But publishing old reports does not measure what is flowing today.", de: "Ein Bericht, den alle lesen können, verschwindet nicht in der Schublade. Alte Berichte messen aber nicht, was heute fließt." }
+        }
+      },
+      {
+        text: { tr: "Şirket Kendini Denetlesin", en: "Let the Company Inspect Itself", de: "Die Firma sich selbst prüfen lassen" },
+        effects: { budget: +60, happiness: -9, cleanliness: -14 },
+        outcome: {
+          what: { tr: "Kara Holding’in raporları hep zamanında ve tertemiz geldi. Dere ise raporlardaki kadar temiz değildi.", en: "Kara Holding’s reports always arrived on time and were always spotless. The stream was not as clean as the reports.", de: "Die Berichte von Kara Holding kamen immer pünktlich und waren immer makellos. Der Bach war es nicht." },
+          why: { tr: "Kendi sınavına not veren, kötü notu saklamak için her sebebe sahiptir. Denetim ancak bir başkası yaptığında denetimdir.", en: "Whoever marks their own exam has every reason to hide a bad result. An inspection is only an inspection if somebody else does it.", de: "Wer die eigene Prüfung benotet, hat allen Grund, eine schlechte Note zu verschweigen. Eine Kontrolle ist nur dann eine, wenn jemand anderes sie macht." }
+        }
+      }
+    ]
+  },
+
   // ---------------------------------------------------------------------------
   // More Türkiye crises, so a region's bag holds enough for a whole run.
   // ---------------------------------------------------------------------------
