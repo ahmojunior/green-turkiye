@@ -37,7 +37,6 @@ export function letterText(letter: Letter, letters: Letter[], lang: Lang) {
         body: fill(part.body[lang], params),
         line: fill(line?.[lang] ?? '', params),
         closing: CLOSING[good ? 'good' : 'bad'][lang],
-        ps: good ? voice.ps[lang] : null,
         name: character?.name ?? '',
         role: character?.role[lang] ?? '',
         province: character?.province ?? '',

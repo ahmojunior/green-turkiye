@@ -74,7 +74,6 @@ export function LetterModal({ letter, letters, countryId, regionId, onClose }: {
                             <p>{l.closing}</p>
                             <p className="text-[1.5em] h-[calc(2*var(--line))] leading-[calc(2*var(--line))] pr-3"><span className="inline-block -rotate-3">{l.name}</span></p>
                         </div>
-                        {l.ps && <p>{t('letter.ps')} {l.ps}</p>}
                     </div>
                 </article>
             </div>
